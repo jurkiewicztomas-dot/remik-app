@@ -120,6 +120,9 @@ Zasady:
   Aplikacja wczytuje plik „wstaw albo nadpisz po `id`” i odrzuca nieznaną `wersja`;
   rekord z pliku nadpisuje lokalny tylko, gdy jego `zmieniono` nie jest starsze.
 - Historia: `miejscePrzyStole` i `rozdawal` = null (nieznane), gry mają status `zakonczona`.
+- Błędy w historii poprawiamy w `import-config.json` (np. `scalGry` – gra zapisana jako dwie),
+  nie w Excelu. Usunięte gry trafiają do importu jako `usunieto: true` z czasem poprawki,
+  więc po ponownym wczytaniu znikają też z telefonu. Opis: `docs/model-danych.md`, rozdz. 9.
 - Stare pliki (Excel, arkusze Google) zostają bez zmian jako archiwum. Miejsca policzone z rund
   mogą się nieznacznie różnić od dawnego arkusza statystyk (brał je z `BAZA_GIER`) – to zamierzone.
 

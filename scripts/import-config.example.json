@@ -19,5 +19,8 @@
       "kolumny": { "Bartek": "bartek", "Celina": "celina" }
     }
   ],
-  "lokalizacje": { "KAWIARNIA TESTOWA": "Kawiarnia Testowa", "PARK MIEJSKI": "Park Miejski" }
+  "lokalizacje": { "KAWIARNIA TESTOWA": "Kawiarnia Testowa", "PARK MIEJSKI": "Park Miejski" },
+  "scalGry": [
+    { "grupa": "paczka-a", "gra": "20240301", "dolacz": "20240302", "zmieniono": "2024-04-01T10:00:00.000Z" }
+  ]
 }

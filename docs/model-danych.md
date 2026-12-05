@@ -283,12 +283,26 @@ z fikcyjnymi danymi:
 
 - `kolumny` – nagłówek kolumny w Excelu → `klucz` gracza; ten sam klucz w dwóch plikach = ta sama osoba.
 - `lokalizacje` – poprawiona pisownia nazw; ta sama nazwa w różnych plikach = jedna lokalizacja.
+- `scalGry` (opcjonalne) – poprawki błędów w starych plikach, bez ruszania Excela:
+
+  ```json
+  "scalGry": [
+    { "grupa": "paczka-a", "gra": "20240301", "dolacz": "20240302", "zmieniono": "2024-04-01T10:00:00.000Z" }
+  ]
+  ```
+
+  Gra `dolacz` to dalszy ciąg gry `gra` (np. gra przeciągnęła się po północy i w Excelu
+  zapisano ją jako dwie). Jej rundy dopisujemy na końcu gry `gra` (numery n+1, n+2…),
+  a ją samą – ze składem i wynikami – zapisujemy jako `usunieto: true` z czasem `zmieniono`.
+  Dzięki temu po ponownym wczytaniu pliku znika też z telefonu, który miał ją wcześniej.
+  `zmieniono` = chwila dodania poprawki; musi być późniejsze niż dołączana gra.
+  Gra scalona jest w raporcie porównywana z sumą obu wierszy `BAZA_GIER` (bez miejsc).
 
 ### Kroki
 
 1. **Odczyt** arkuszy `BAZA_RUND` i `BAZA_GIER`. Graczy rozpoznajemy po nagłówkach
    `*_Status` / `*_Pkt` – w kodzie nie ma żadnych imion.
-2. **Walidacja** każdej rundy wg rozdziału 4 (statusy ujednolicone: wielkość liter, polskie znaki).
+2. **Poprawki** `scalGry`, potem **walidacja** każdej rundy wg rozdziału 4 (statusy ujednolicone: wielkość liter, polskie znaki).
    Błąd zatrzymuje import z numerem wiersza.
 3. **Budowa rekordów:**
    - grupa i `grupa_gracze` (`kolejnosc` = kolejność kolumn),
@@ -336,3 +350,4 @@ na fikcyjnych wierszach zapisanych w kodzie testu, bez żadnego pliku Excel.
 | 10 | ID | Losowe z przedrostkiem; złożone w tabelach łączących; deterministyczne w imporcie. |
 | 11 | Dane prywatne | Plik importu, raport i konfiguracja tylko poza repo; w repo wyłącznie fikcyjne przykłady. |
 | 12 | Wczytywanie importu | Rekord z pliku nadpisuje lokalny tylko, gdy jego `zmieniono` nie jest starsze (test w `src/model/scalanie.test.ts`). |
+| 13 | Błędy w historii | Poprawiane w lokalnej konfiguracji importu (`scalGry`), nie w Excelu. Gra dołączona do innej zostaje w imporcie jako usunięta, żeby zniknęła z telefonu. |

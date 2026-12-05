@@ -28,12 +28,27 @@ export interface KonfigGrupy {
   kolumny: Record<string, string>
 }
 
+/**
+ * Poprawka historii: gra `dolacz` to w rzeczywistości dalszy ciąg gry `gra`
+ * (np. gra przeciągnęła się po północy). Jej rundy dopisujemy na końcu gry `gra`,
+ * a ją samą zapisujemy jako usuniętą – żeby zniknęła z telefonu przy ponownym wczytaniu.
+ */
+export interface ScalenieGier {
+  grupa: string // klucz grupy
+  gra: string // stare ID gry, która zostaje
+  dolacz: string // stare ID gry, której rundy są dopisywane
+  /** czas poprawki (ISO UTC) – musi być nowszy niż rekordy wczytane wcześniej */
+  zmieniono: string
+}
+
 export interface KonfigImportu {
   wyjscie: string
   gracze: { klucz: string; imie: string }[]
   grupy: KonfigGrupy[]
   /** nazwa z Excela → poprawiona pisownia */
   lokalizacje: Record<string, string>
+  /** poprawki błędów w starych plikach (Excel zostaje bez zmian) */
+  scalGry?: ScalenieGier[]
 }
 
 // ---------- Odczytane arkusze ----------
@@ -72,8 +87,9 @@ export type FunkcjaSkrotu = (klucz: string) => Uint8Array
 export interface PodsumowanieGrupy {
   klucz: string
   grupaId: string
-  gier: number
-  rund: number
+  gier: number // po scaleniach, bez usuniętych
+  rund: number // wiersze BAZA_RUND
+  scalonych: number
   niezgodneSumy: number
 }
 
@@ -181,6 +197,31 @@ export function zbudujImport(
       rundyGier.set(r.idGry, lista)
     }
 
+    // --- Poprawki: scalanie gier (rundy dołączanej gry dopisane na końcu) ---
+    const czasPrzeniesienia = new Map<WierszRundy, string>() // przeniesiona runda → czas poprawki
+    const dolaczoneDo = new Map<string, string[]>() // stare ID gry → stare ID gier do niej dołączonych
+    const usuniete: { stareId: string; rundy: WierszRundy[]; zmieniono: string }[] = []
+    for (const s of (konfig.scalGry ?? []).filter((x) => x.grupa === kg.klucz)) {
+      const cel = rundyGier.get(s.gra)
+      const dol = rundyGier.get(s.dolacz)
+      if (!cel || !dol) throw blad(null, `scalGry: brak gry ${cel ? s.dolacz : s.gra} w BAZA_RUND.`)
+      const dataDol = dataZeStaregoId(s.dolacz)
+      // Czas poprawki musi być nowszy niż rekordy z importu (data gry, 12:00 UTC),
+      // inaczej telefon uzna swoją wersję za nowszą i nie usunie dołączonej gry
+      if (!dataDol || !(Date.parse(s.zmieniono) > Date.parse(znacznikCzasu(dataDol)))) {
+        throw blad(null, `scalGry: "zmieniono" (${s.zmieniono}) musi być datą późniejszą niż gra ${s.dolacz}.`)
+      }
+      const ostatnia = Math.max(...cel.map((r) => r.nrRundy))
+      for (const r of [...dol].sort((a, b) => a.nrRundy - b.nrRundy)) {
+        const kopia = { ...r, idGry: s.gra, nrRundy: ostatnia + r.nrRundy }
+        czasPrzeniesienia.set(kopia, s.zmieniono)
+        cel.push(kopia)
+      }
+      rundyGier.delete(s.dolacz)
+      dolaczoneDo.set(s.gra, [...(dolaczoneDo.get(s.gra) ?? []), s.dolacz])
+      usuniete.push({ stareId: s.dolacz, rundy: dol, zmieniono: s.zmieniono })
+    }
+
     let niezgodneSumy = 0
     for (const [stareId, rundy] of rundyGier) {
       const data = dataZeStaregoId(stareId)
@@ -212,6 +253,8 @@ export function zbudujImport(
             throw blad(r.wiersz, `gra ${stareId}, runda ${r.nrRundy}, ${k}: status "${kom.status}" nie pasuje do punktów ${kom.punkty}.`)
           }
           const graczId = graczKolumny.get(k) as string
+          // Runda przeniesiona z innej gry to nowy rekord – dostaje czas poprawki
+          const czasRundy = czasPrzeniesienia.get(r) ?? czas
           wynikiGry.push({
             id: idRundaWynik(graId, r.nrRundy, graczId),
             graId,
@@ -220,8 +263,8 @@ export function zbudujImport(
             punkty: kom.punkty as number,
             status,
             rozdawal: null,
-            utworzono: czas,
-            zmieniono: czas,
+            utworzono: czasRundy,
+            zmieniono: czasRundy,
             usunieto: false,
           })
         }
@@ -260,32 +303,83 @@ export function zbudujImport(
 
       // --- Raport niezgodności z BAZA_GIER (rundy wygrywają) ---
       if (wg) {
+        // Gra scalona: porównujemy z sumą wierszy BAZA_GIER obu gier; miejsc nie da się porównać
+        const dolaczone = dolaczoneDo.get(stareId) ?? []
+        const wiersze = [wg, ...dolaczone.map((x) => gryArkusz.get(x)).filter((x) => x !== undefined)]
+        const zsumuj = (wartosci: (number | null)[]) =>
+          wartosci.some((v) => v === null) || wiersze.length !== dolaczone.length + 1
+            ? null
+            : wartosci.reduce<number>((a, v) => a + (v as number), 0)
         const sumy = sumyGraczy(wynikiGry)
         const msc = miejsca(sumy)
         const roznice: string[] = []
         const rund = liczbaRund(wynikiGry)
-        if (wg.liczbaRund !== null && wg.liczbaRund !== rund) roznice.push(`liczba rund ${wg.liczbaRund} → ${rund}`)
+        const rundArkusz = zsumuj(wiersze.map((w) => w.liczbaRund))
+        if (rundArkusz !== null && rundArkusz !== rund) roznice.push(`liczba rund ${rundArkusz} → ${rund}`)
         let sumaInna = false
         for (const k of sklad) {
           const graczId = graczKolumny.get(k) as string
           const s = sumy.get(graczId)
-          if (wg.sumy[k] !== s) {
+          const sumaArkusz = zsumuj(wiersze.map((w) => w.sumy[k] ?? null))
+          if (sumaArkusz !== s) {
             sumaInna = true
-            roznice.push(`suma ${k} ${wg.sumy[k]} → ${s}`)
+            roznice.push(`suma ${k} ${sumaArkusz} → ${s}`)
           }
           const m = msc.get(graczId)
-          if (wg.miejsca[k] !== m) roznice.push(`miejsce ${k} ${wg.miejsca[k]} → ${m}`)
+          if (!dolaczone.length && wg.miejsca[k] !== m) roznice.push(`miejsce ${k} ${wg.miejsca[k]} → ${m}`)
+        }
+        if (dolaczone.length) {
+          raport.push(`[${kg.klucz}] gra ${stareId}: dołączono rundy gier ${dolaczone.join(', ')} (poprawka scalGry).`)
         }
         if (sumaInna) niezgodneSumy++
         if (roznice.length) raport.push(`[${kg.klucz}] gra ${stareId} (BAZA_GIER → z rund): ${roznice.join(', ')}.`)
       }
     }
 
+    const idUsunietych = new Set(usuniete.map((u) => u.stareId))
     for (const stareId of gryArkusz.keys()) {
-      if (!rundyGier.has(stareId)) raport.push(`[${kg.klucz}] gra ${stareId}: jest w BAZA_GIER, ale nie ma rund – pominięta.`)
+      if (!rundyGier.has(stareId) && !idUsunietych.has(stareId)) {
+        raport.push(`[${kg.klucz}] gra ${stareId}: jest w BAZA_GIER, ale nie ma rund – pominięta.`)
+      }
     }
 
-    podsumowanie.push({ klucz: kg.klucz, grupaId, gier: rundyGier.size, rund: ark.rundy.length, niezgodneSumy })
+    // --- Gry dołączone do innych: zapisane jako usunięte (razem ze składem i wynikami),
+    // z czasem poprawki – dzięki temu znikną z telefonu, który wczytał je wcześniej ---
+    for (const u of usuniete) {
+      const data = dataZeStaregoId(u.stareId)
+      if (!data) throw blad(u.rundy[0].wiersz, `ID gry "${u.stareId}" nie jest datą RRRRMMDD.`)
+      const graId = id('ga_', `gra|${kg.klucz}|${u.stareId}`)
+      const pierwotny = { utworzono: znacznikCzasu(data), zmieniono: u.zmieniono, usunieto: true }
+      gry.push({ id: graId, grupaId, data, lokalizacjaId: null, status: 'zakonczona', ...pierwotny })
+      for (const k of ark.kolumny) {
+        const wyniki = u.rundy.filter((r) => r.wyniki[k]?.punkty != null)
+        if (!wyniki.length) continue
+        const graczId = graczKolumny.get(k) as string
+        graGracze.push({ id: idGraGracz(graId, graczId), graId, graczId, miejscePrzyStole: null, ...pierwotny })
+        for (const r of wyniki) {
+          const punkty = r.wyniki[k].punkty as number
+          rundyWyniki.push({
+            id: idRundaWynik(graId, r.nrRundy, graczId),
+            graId,
+            nrRundy: r.nrRundy,
+            graczId,
+            punkty,
+            status: statusZPunktow(punkty, DOMYSLNE_PROGI) as StatusRundy,
+            rozdawal: null,
+            ...pierwotny,
+          })
+        }
+      }
+    }
+
+    podsumowanie.push({
+      klucz: kg.klucz,
+      grupaId,
+      gier: rundyGier.size,
+      rund: ark.rundy.length,
+      scalonych: usuniete.length,
+      niezgodneSumy,
+    })
   }
 
   // Znaczniki czasu rekordów słownikowych = najwcześniejsza gra, w której występują

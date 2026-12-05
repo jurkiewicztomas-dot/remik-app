@@ -164,12 +164,21 @@ async function main() {
   )
 
   const d = wynik.dane
+  /** "aktywne" albo "aktywne (+ N usuniętych)" */
+  const ile = (lista: { usunieto: boolean }[]) => {
+    const usuniete = lista.filter((r) => r.usunieto).length
+    return `${lista.length - usuniete}${usuniete ? ` (+ ${usuniete} usuniętych)` : ''}`
+  }
   console.log('Import gotowy.')
   console.log(`  grupy: ${d.grupy.length}, gracze: ${d.gracze.length}, lokalizacje: ${d.lokalizacje.length}`)
   for (const p of wynik.podsumowanie) {
-    console.log(`  grupa "${p.klucz}": gier ${p.gier}, rund ${p.rund}, gier z niezgodną sumą w BAZA_GIER: ${p.niezgodneSumy}`)
+    console.log(
+      `  grupa "${p.klucz}": gier ${p.gier}, rund ${p.rund}` +
+        (p.scalonych ? `, scalonych gier ${p.scalonych}` : '') +
+        `, gier z niezgodną sumą w BAZA_GIER: ${p.niezgodneSumy}`,
+    )
   }
-  console.log(`  gra_gracze: ${d.graGracze.length}, rundy_wyniki: ${d.rundyWyniki.length}`)
+  console.log(`  gry: ${ile(d.gry)}, gra_gracze: ${ile(d.graGracze)}, rundy_wyniki: ${ile(d.rundyWyniki)}`)
   console.log(`  wpisów w raporcie: ${wynik.raport.length}`)
   console.log(`Zapisano: ${sciezkaJson}`)
   console.log(`          ${sciezkaRaportu}`)
