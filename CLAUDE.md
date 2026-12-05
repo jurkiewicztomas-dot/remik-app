@@ -29,6 +29,16 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Wersja na ekranie: `version` z `package.json` + skrót commita + data builda
   (stałe `__APP_VERSION__`, `__APP_COMMIT__`, `__BUILD_DATE__` z `define` w `vite.config.ts`).
 - `base: '/remik-app/'` – ścieżka strony na GitHub Pages.
+- `npm audit` zgłasza ostrzeżenia (moderate) w `glob`/`minimatch` z `workbox-build` –
+  tylko narzędzia builda, nie trafiają do aplikacji. Nie używać `npm audit fix --force`
+  (cofa `vite-plugin-pwa` do starej wersji).
+
+## Struktura plików
+
+- `src/` – kod aplikacji (`main.tsx` start, `App.tsx` ekran, `index.css` style).
+- `public/` – pliki kopiowane bez zmian (ikony, favicon).
+- `vite.config.ts` – build, `base`, manifest i service worker.
+- `.github/workflows/deploy.yml` – publikacja na GitHub Pages.
 
 ## Komendy
 
@@ -45,7 +55,11 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 
 - Workflow `.github/workflows/deploy.yml`: każdy push na `main` → `npm ci` → `npm run build`
   → publikacja `dist/` na GitHub Pages (można też uruchomić ręcznie z zakładki Actions).
-- Jednorazowo w repo na GitHubie: Settings → Pages → Source: **GitHub Actions**.
+- W repo na GitHubie: Settings → Pages → Source: **GitHub Actions** (ustawione).
+- Push na `main` = publikacja dla wszystkich – commit i push tylko po pokazaniu listy zmian
+  i zgodzie właściciela. Git commituje z adresu noreply GitHuba (już skonfigurowane).
+- Service workera (offline) nie da się sprawdzić w przeglądarce wbudowanej w Claude –
+  testować na iPhonie (tryb samolotowy) po publikacji.
 - Adres: `https://jurkiewicztomas-dot.github.io/remik-app/`.
 - Na iPhonie: Safari → Udostępnij → „Do ekranu początkowego”. Nowa wersja wczytuje się
   po ponownym otwarciu aplikacji (czasem trzeba ją zamknąć i otworzyć drugi raz).
@@ -98,9 +112,9 @@ Zasady:
 
 ## Etapy
 
-0. Przygotowanie
-1. Szkielet PWA
-2. Model danych i import historii
+0. Przygotowanie ✅
+1. Szkielet PWA ✅ (opublikowany, działa na iPhonie: offline i autoaktualizacja)
+2. Model danych i import historii ← następny
 3. Gra na żywo i synchronizacja
 4. Statystyki
 5. Gość i kopie zapasowe
