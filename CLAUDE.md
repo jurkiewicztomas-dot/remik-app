@@ -29,6 +29,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Wersja na ekranie: `version` z `package.json` + skrót commita + data builda
   (stałe `__APP_VERSION__`, `__APP_COMMIT__`, `__BUILD_DATE__` z `define` w `vite.config.ts`).
 - `base: '/remik-app/'` – ścieżka strony na GitHub Pages.
+- Planowane zależności (etap 2): `idb` (IndexedDB w aplikacji); tylko do narzędzi:
+  `exceljs` (odczyt xlsx w skrypcie importu), `vitest` (testy).
 - `npm audit` zgłasza ostrzeżenia (moderate) w `glob`/`minimatch` z `workbox-build` –
   tylko narzędzia builda, nie trafiają do aplikacji. Nie używać `npm audit fix --force`
   (cofa `vite-plugin-pwa` do starej wersji).
@@ -39,6 +41,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `public/` – pliki kopiowane bez zmian (ikony, favicon).
 - `vite.config.ts` – build, `base`, manifest i service worker.
 - `.github/workflows/deploy.yml` – publikacja na GitHub Pages.
+- `docs/` – dokumentacja projektowa (`model-danych.md`).
 
 ## Komendy
 
@@ -67,22 +70,47 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 
 ## Model danych (format długi)
 
+Pełny projekt: [`docs/model-danych.md`](docs/model-danych.md) (typy TS, IndexedDB, import).
+
 | Tabela | Pola |
 |---|---|
-| `grupy` | id, nazwa, progi punktów |
+| `grupy` | id, nazwa, progi (zakresy punktów statusów) |
 | `gracze` | id, imię |
-| `grupa_gracze` | grupa, gracz, kolejność |
-| `lokalizacje` | grupa, nazwa |
+| `grupa_gracze` | grupa, gracz, kolejność (wyświetlania) |
+| `lokalizacje` | id, nazwa – wspólny słownik dla wszystkich grup |
 | `gry` | id, grupa, data, lokalizacja, status (w toku / zakończona) |
-| `rundy_wyniki` | gra, nr rundy, gracz, punkty, status, czy rozdawał |
+| `gra_gracze` | gra, gracz, miejsce przy stole (null w historii) |
+| `rundy_wyniki` | gra, nr rundy, gracz, punkty, status, czy rozdawał (null w historii) |
+
+Każdy rekord ma też: `utworzono`, `zmieniono` (ISO UTC, przy konflikcie wygrywa nowszy), `usunieto`.
 
 Zasady:
 
-- Sumy i miejsca liczone z rund – nigdy nie przechowywane.
-- Wiele grup od początku.
-- ID gry nie może być datą.
-- Unikalne ID rund.
-- Brak twardego usuwania.
+- Sumy, miejsca i składy liczone z rund / `gra_gracze` – nigdy nie przechowywane.
+- Wiele grup od początku. **Grupa** = paczka organizująca grę (lista graczy, progi, gość);
+  **skład** = faktyczni gracze gry (bywa inny niż grupa). Do gry można dodać dowolnego gracza.
+- ID: losowe z przedrostkiem (`gr_`, `gc_`, `lk_`, `ga_`); tabele łączące mają ID złożone
+  (`grupaId:graczId`, `graId:graczId`, `graId:nrRundy:graczId`). ID nie może być datą.
+- Brak twardego usuwania (`usunieto: true`).
+- Data gry: tekst `RRRR-MM-DD` (data lokalna). Wiele gier jednego dnia – sortowane po `utworzono`.
+- Ten sam człowiek = jeden rekord `gracze`, nawet gdy gra w kilku grupach.
+- Statystyki: globalnie (po `graczId`), według składu (zbiór graczy gry – odpowiednik dawnych
+  osobnych plików Excel) oraz z filtrami (lokalizacja, okres, grupa).
+  Remis w miejscach: ranking „1, 1, 3, 4”. Wygrana runda = win albo super win.
+
+## Import historii (etap 2)
+
+- Źródło: stare pliki Excel (arkusze `BAZA_RUND`, `BAZA_GIER`) w `C:\Projekty\remik-dane\` – tylko do odczytu.
+- Skrypt `scripts/import-historii.ts` (plan) → `remik-import.json` (z polem `wersja`) + raport
+  niezgodności. Wyniki i konfiguracja z prawdziwymi imionami leżą **poza repo**, w `C:\Projekty\remik-dane\`.
+- Rundy są źródłem prawdy; `BAZA_GIER` tylko do raportu niezgodności i jako źródło lokalizacji.
+- Jeden plik Excel = jedna grupa; te same osoby z różnych plików scalane w jednego gracza
+  (mapowanie w lokalnej konfiguracji). Lokalizacje o tej samej nazwie scalane w jedną.
+- ID z importu są deterministyczne (skrót klucza źródłowego) – ponowny import nie dubluje danych.
+  Aplikacja wczytuje plik „wstaw albo nadpisz po `id`” i odrzuca nieznaną `wersja`.
+- Historia: `miejscePrzyStole` i `rozdawal` = null (nieznane), gry mają status `zakonczona`.
+- Stare pliki (Excel, arkusze Google) zostają bez zmian jako archiwum. Miejsca policzone z rund
+  mogą się nieznacznie różnić od dawnego arkusza statystyk (brał je z `BAZA_GIER`) – to zamierzone.
 
 ## Reguły gry
 
@@ -93,9 +121,16 @@ Zasady:
   - `2–80` → wyjście,
   - `81–300` → bez wyjścia,
   - inne wartości → blokować.
-- W każdej rundzie dokładnie jeden gracz ma win albo super win.
-- Rozdający: kolejność graczy ustalana w rundzie 1; rozdaje gracz nr
-  `((nr_rundy - 1) mod liczba_graczy) + 1`. Informację zapisywać w bazie.
+- W każdej rundzie dokładnie jeden gracz ma win albo super win (oba = wygrana runda,
+  różnią się sposobem wygrania i punktami).
+- Progi statusów są ustawieniem grupy organizującej grę (powyżej wartości domyślne).
+- Status ustawia aplikacja na podstawie punktów – nie wybiera się go ręcznie.
+- Poprawna runda: każdy gracz gry ma dokładnie jeden wynik (liczba całkowita), numery rund 1, 2, 3… bez luk.
+- Rozdający: kolejność przy stole wpisywana **przy zakładaniu gry**, w kierunku rozdawania;
+  miejsce 1 rozdaje w rundzie 1; w rundzie n rozdaje miejsce `((n - 1) mod liczba_graczy) + 1`.
+  Na ekranie znaczek „R”, zapis w `rundy_wyniki.rozdawal`. Bez ręcznej zmiany rozdającego.
+- Wpisywanie rundy: przyciski SUPER WIN / WIN przy graczach, reszcie wpisuje się punkty,
+  „Zapisz” aktywne tylko dla poprawnej rundy.
 
 ## Gość
 
@@ -108,13 +143,17 @@ Zasady:
 - Nigdy nie commituj kluczy dostępu, haseł ani adresu API z kluczem – klucz użytkownik wpisuje w aplikacji.
 - Nigdy nie commituj historii gier, eksportów arkuszy ani ID plików Google.
 - W kodzie, testach i dokumentacji używaj tylko fikcyjnych graczy, grup i miejsc.
+- Nie wpisuj do repo nazw plików źródłowych z danymi (mogą zawierać inicjały) ani wyników ich analizy.
+- `remik-import.json`, raport importu i `import-config.json` zapisywane tylko poza repo
+  (`C:\Projekty\remik-dane\`); dodatkowo blokuje je `.gitignore`. W repo tylko
+  `import-config.example.json` z fikcyjnymi danymi.
 - Przed każdym commitem sprawdź, czy te zasady są spełnione.
 
 ## Etapy
 
 0. Przygotowanie ✅
 1. Szkielet PWA ✅ (opublikowany, działa na iPhonie: offline i autoaktualizacja)
-2. Model danych i import historii ← następny
+2. Model danych i import historii ← w toku (część 1: projekt ✅; dalej: typy, IndexedDB, skrypt importu)
 3. Gra na żywo i synchronizacja
 4. Statystyki
 5. Gość i kopie zapasowe

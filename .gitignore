@@ -165,6 +165,9 @@ vite.config.ts.timestamp-*
 *.ods
 # Wyjątek: fikcyjne dane testowe
 !tests/fixtures/*.csv
+# Wyniki i konfiguracja importu historii (prawdziwe dane)
+remik-import*
+import-config.json
 
 # Vite / PWA – pliki generowane lokalnie
 dev-dist/
