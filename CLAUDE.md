@@ -167,9 +167,9 @@ Zasady:
 
 0. Przygotowanie ✅
 1. Szkielet PWA ✅ (opublikowany, działa na iPhonie: offline i autoaktualizacja)
-2. Model danych i import historii ← w toku (część 1: projekt ✅; część 2: typy, IndexedDB,
-   skrypt importu, przycisk „Importuj”, lista gier ✅; do sprawdzenia: import na iPhonie)
-3. Gra na żywo i synchronizacja
+2. Model danych i import historii ✅ (typy, IndexedDB, skrypt importu, przycisk „Importuj”,
+   lista gier; import sprawdzony na iPhonie)
+3. Gra na żywo i synchronizacja ← następny
 4. Statystyki
 5. Gość i kopie zapasowe
 6. Zarządzanie grupami
