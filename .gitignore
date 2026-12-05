@@ -165,3 +165,19 @@ vite.config.ts.timestamp-*
 *.ods
 # Wyjątek: fikcyjne dane testowe
 !tests/fixtures/*.csv
+
+# Vite / PWA – pliki generowane lokalnie
+dev-dist/
+*.local
+
+# Ustawienia lokalne edytora i Claude Code
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.claude/settings.local.json
+
+# Klucze i sekrety – nigdy w repo
+*.pem
+*.key
+secrets.*
+klucz*.txt

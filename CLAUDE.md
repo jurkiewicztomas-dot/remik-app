@@ -14,10 +14,42 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 
 ## Architektura
 
-- PWA: Vite + TypeScript (propozycja: React – decyzja w etapie 1).
+- PWA: Vite + React + TypeScript (decyzja z etapu 1).
 - Hosting: GitHub Pages.
 - Źródło prawdy: Google Sheets + API w Apps Script (JSON).
 - Na telefonie: IndexedDB – kopia robocza i kolejka offline.
+
+## Stos technologiczny
+
+- Vite 8, React 19, TypeScript 7, lint: oxlint.
+- PWA: `vite-plugin-pwa` (Workbox), `registerType: 'autoUpdate'` – service worker
+  cache'uje wszystkie pliki (offline) i sam podmienia aplikację na nową wersję.
+- Ikony: źródło `public/favicon.svg`; PNG (w tym `apple-touch-icon-180x180.png`)
+  generuje `@vite-pwa/assets-generator` wg `pwa-assets.config.ts`. Wygenerowane PNG są w repo.
+- Wersja na ekranie: `version` z `package.json` + skrót commita + data builda
+  (stałe `__APP_VERSION__`, `__APP_COMMIT__`, `__BUILD_DATE__` z `define` w `vite.config.ts`).
+- `base: '/remik-app/'` – ścieżka strony na GitHub Pages.
+
+## Komendy
+
+| Komenda | Co robi |
+|---|---|
+| `npm install` | instaluje zależności (raz, po sklonowaniu) |
+| `npm run dev` | serwer deweloperski z podglądem na żywo |
+| `npm run build` | sprawdzenie typów + build produkcyjny do `dist/` |
+| `npm run preview` | podgląd zbudowanej wersji (z service workerem) |
+| `npm run lint` | oxlint |
+| `npm run ikony` | regeneruje ikony PNG po zmianie `public/favicon.svg` |
+
+## Publikacja
+
+- Workflow `.github/workflows/deploy.yml`: każdy push na `main` → `npm ci` → `npm run build`
+  → publikacja `dist/` na GitHub Pages (można też uruchomić ręcznie z zakładki Actions).
+- Jednorazowo w repo na GitHubie: Settings → Pages → Source: **GitHub Actions**.
+- Adres: `https://jurkiewicztomas-dot.github.io/remik-app/`.
+- Na iPhonie: Safari → Udostępnij → „Do ekranu początkowego”. Nowa wersja wczytuje się
+  po ponownym otwarciu aplikacji (czasem trzeba ją zamknąć i otworzyć drugi raz).
+- Przy publikowaniu nowej wersji warto podbić `version` w `package.json`.
 
 ## Model danych (format długi)
 

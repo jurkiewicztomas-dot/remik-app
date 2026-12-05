@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Prosta ikona: zielone sukno, karta z literą R i kierem -->
+  <rect width="512" height="512" fill="#0f5132"/>
+  <g transform="rotate(-8 256 256)">
+    <rect x="146" y="96" width="220" height="320" rx="26" fill="#ffffff"/>
+    <text x="186" y="196" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="700" fill="#c1121f">R</text>
+    <path d="M256 360 C 200 318 196 268 228 262 C 244 259 254 270 256 280 C 258 270 268 259 284 262 C 316 268 312 318 256 360 Z" fill="#c1121f"/>
+  </g>
+</svg>
