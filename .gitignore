@@ -155,3 +155,13 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Dane prywatne – nigdy nie commitować (repo jest publiczne)
+/dane/
+/import/
+*.csv
+*.tsv
+*.xlsx
+*.ods
+# Wyjątek: fikcyjne dane testowe
+!tests/fixtures/*.csv
