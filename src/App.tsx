@@ -1,13 +1,111 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { ChangeEvent } from 'react'
+import { pobierzDane, wczytajImport } from './db/baza.ts'
+import { listaGier } from './model/listaGier.ts'
+import { sprawdzPlikImportu } from './model/scalanie.ts'
+import type { DaneRemika } from './model/typy.ts'
+
 const dataBuilda = new Date(__BUILD_DATE__).toLocaleString('pl-PL', {
   dateStyle: 'short',
   timeStyle: 'short',
 })
 
+/** "2024-03-01" → "01.03.2024" */
+const dataPL = (data: string) => data.split('-').reverse().join('.')
+
+/** Znak minus zamiast łącznika – ładniej wygląda przy liczbach ujemnych */
+const punkty = (n: number) => (n < 0 ? `−${-n}` : String(n))
+
 function App() {
+  const [dane, setDane] = useState<DaneRemika | null>(null)
+  const [grupaId, setGrupaId] = useState<string | null>(null)
+  const [komunikat, setKomunikat] = useState<string | null>(null)
+  const [trwa, setTrwa] = useState(false)
+
+  useEffect(() => {
+    pobierzDane()
+      .then(setDane)
+      .catch((e: unknown) => setKomunikat(`Nie udało się otworzyć bazy: ${String(e)}`))
+  }, [])
+
+  async function importuj(e: ChangeEvent<HTMLInputElement>) {
+    const plik = e.target.files?.[0]
+    e.target.value = '' // pozwala wybrać ten sam plik jeszcze raz
+    if (!plik) return
+    setTrwa(true)
+    setKomunikat(null)
+    try {
+      const zawartosc = sprawdzPlikImportu(JSON.parse(await plik.text()))
+      const w = await wczytajImport(zawartosc)
+      setDane(await pobierzDane())
+      setKomunikat(
+        `Wczytano. Nowe: ${w.dodane}, nadpisane: ${w.nadpisane}` +
+          (w.pominiete ? `, pominięte (w telefonie są nowsze): ${w.pominiete}` : '') +
+          '.',
+      )
+    } catch (blad) {
+      setKomunikat(`Błąd importu: ${blad instanceof Error ? blad.message : String(blad)}`)
+    } finally {
+      setTrwa(false)
+    }
+  }
+
+  const gry = useMemo(() => (dane ? listaGier(dane, grupaId) : []), [dane, grupaId])
+  const grupy = dane ? [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')) : []
+
   return (
     <main className="ekran">
-      <h1>Remik</h1>
-      <p className="wkrotce">Wkrótce</p>
+      <header className="naglowek">
+        <h1>Remik</h1>
+        <label className={`przycisk${trwa ? ' wylaczony' : ''}`}>
+          {trwa ? 'Wczytuję…' : 'Importuj'}
+          <input type="file" accept=".json,application/json" onChange={importuj} disabled={trwa} hidden />
+        </label>
+      </header>
+
+      {komunikat && <p className="komunikat">{komunikat}</p>}
+
+      {grupy.length > 0 && (
+        <label className="filtr">
+          Grupa:{' '}
+          <select value={grupaId ?? ''} onChange={(e) => setGrupaId(e.target.value || null)}>
+            <option value="">wszystkie</option>
+            {grupy.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.nazwa}
+              </option>
+            ))}
+          </select>
+          <span className="licznik">gier: {gry.length}</span>
+        </label>
+      )}
+
+      {dane && gry.length === 0 && (
+        <p className="pusto">Brak gier. Wczytaj historię przyciskiem „Importuj”.</p>
+      )}
+
+      <ul className="gry">
+        {gry.map((g) => (
+          <li key={g.graId} className="gra">
+            <div className="gra-opis">
+              <strong>{dataPL(g.data)}</strong>
+              {g.lokalizacja && <span>{g.lokalizacja}</span>}
+              {grupaId === null && <span>{g.grupa}</span>}
+              <span>rund: {g.rund}</span>
+            </div>
+            <ol className="wyniki">
+              {g.wyniki.map((w) => (
+                <li key={w.graczId} className={w.miejsce === 1 ? 'zwyciezca' : undefined}>
+                  <span className="miejsce">{w.miejsce}.</span>
+                  <span className="imie">{w.imie}</span>
+                  <span className="suma">{punkty(w.suma)}</span>
+                </li>
+              ))}
+            </ol>
+          </li>
+        ))}
+      </ul>
+
       <footer className="wersja">
         wersja {__APP_VERSION__} · {__APP_COMMIT__} · {dataBuilda}
       </footer>

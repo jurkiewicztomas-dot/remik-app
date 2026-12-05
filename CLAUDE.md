@@ -29,15 +29,22 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Wersja na ekranie: `version` z `package.json` + skrót commita + data builda
   (stałe `__APP_VERSION__`, `__APP_COMMIT__`, `__BUILD_DATE__` z `define` w `vite.config.ts`).
 - `base: '/remik-app/'` – ścieżka strony na GitHub Pages.
-- Planowane zależności (etap 2): `idb` (IndexedDB w aplikacji); tylko do narzędzi:
-  `exceljs` (odczyt xlsx w skrypcie importu), `vitest` (testy).
-- `npm audit` zgłasza ostrzeżenia (moderate) w `glob`/`minimatch` z `workbox-build` –
-  tylko narzędzia builda, nie trafiają do aplikacji. Nie używać `npm audit fix --force`
+- Dane w telefonie: `idb` (IndexedDB). Tylko do narzędzi: `exceljs` (odczyt xlsx w skrypcie
+  importu), `vitest` (testy, konfiguracja w `vitest.config.ts`).
+- Skrypty w `scripts/` to TypeScript uruchamiany wprost przez Node (bez kompilacji) –
+  bez `enum` i innej składni wymagającej kompilacji; importy z rozszerzeniem `.ts`.
+- `npm audit` zgłasza ostrzeżenia (moderate) w `glob`/`minimatch`/`uuid` z `workbox-build`
+  i `exceljs` – tylko narzędzia, nie trafiają do aplikacji (`npm audit --omit=dev` = 0). Nie używać `npm audit fix --force`
   (cofa `vite-plugin-pwa` do starej wersji).
 
 ## Struktura plików
 
 - `src/` – kod aplikacji (`main.tsx` start, `App.tsx` ekran, `index.css` style).
+- `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
+  miejsca, ID, scalanie importu, lista gier) + testy `*.test.ts`.
+- `src/db/baza.ts` – IndexedDB (otwarcie bazy, wczytanie importu, odczyt danych).
+- `scripts/` – import historii: `import-historii.ts` (odczyt xlsx, zapis), `import-logika.ts`
+  (budowa rekordów, testowana na fikcyjnych wierszach), `import-config.example.json`.
 - `public/` – pliki kopiowane bez zmian (ikony, favicon).
 - `vite.config.ts` – build, `base`, manifest i service worker.
 - `.github/workflows/deploy.yml` – publikacja na GitHub Pages.
@@ -53,6 +60,9 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 | `npm run preview` | podgląd zbudowanej wersji (z service workerem) |
 | `npm run lint` | oxlint |
 | `npm run ikony` | regeneruje ikony PNG po zmianie `public/favicon.svg` |
+| `npm test` | testy (vitest) |
+| `npm run import` | import historii z Excela → `C:\Projekty\remik-dane\` (konfiguracja: `import-config.json` tamże) |
+emik-dane\` (konfiguracja: `import-config.json` tamże) |
 
 ## Publikacja
 
@@ -101,13 +111,14 @@ Zasady:
 ## Import historii (etap 2)
 
 - Źródło: stare pliki Excel (arkusze `BAZA_RUND`, `BAZA_GIER`) w `C:\Projekty\remik-dane\` – tylko do odczytu.
-- Skrypt `scripts/import-historii.ts` (plan) → `remik-import.json` (z polem `wersja`) + raport
+- Skrypt `scripts/import-historii.ts` (`npm run import`) → `remik-import.json` (z polem `wersja`) + raport
   niezgodności. Wyniki i konfiguracja z prawdziwymi imionami leżą **poza repo**, w `C:\Projekty\remik-dane\`.
 - Rundy są źródłem prawdy; `BAZA_GIER` tylko do raportu niezgodności i jako źródło lokalizacji.
 - Jeden plik Excel = jedna grupa; te same osoby z różnych plików scalane w jednego gracza
   (mapowanie w lokalnej konfiguracji). Lokalizacje o tej samej nazwie scalane w jedną.
 - ID z importu są deterministyczne (skrót klucza źródłowego) – ponowny import nie dubluje danych.
-  Aplikacja wczytuje plik „wstaw albo nadpisz po `id`” i odrzuca nieznaną `wersja`.
+  Aplikacja wczytuje plik „wstaw albo nadpisz po `id`” i odrzuca nieznaną `wersja`;
+  rekord z pliku nadpisuje lokalny tylko, gdy jego `zmieniono` nie jest starsze.
 - Historia: `miejscePrzyStole` i `rozdawal` = null (nieznane), gry mają status `zakonczona`.
 - Stare pliki (Excel, arkusze Google) zostają bez zmian jako archiwum. Miejsca policzone z rund
   mogą się nieznacznie różnić od dawnego arkusza statystyk (brał je z `BAZA_GIER`) – to zamierzone.
@@ -153,7 +164,8 @@ Zasady:
 
 0. Przygotowanie ✅
 1. Szkielet PWA ✅ (opublikowany, działa na iPhonie: offline i autoaktualizacja)
-2. Model danych i import historii ← w toku (część 1: projekt ✅; dalej: typy, IndexedDB, skrypt importu)
+2. Model danych i import historii ← w toku (część 1: projekt ✅; część 2: typy, IndexedDB,
+   skrypt importu, przycisk „Importuj”, lista gier ✅; do sprawdzenia: import na iPhonie)
 3. Gra na żywo i synchronizacja
 4. Statystyki
 5. Gość i kopie zapasowe

@@ -1,0 +1,23 @@
+{
+  "wyjscie": "C:/Projekty/remik-dane",
+  "gracze": [
+    { "klucz": "ala", "imie": "Ala" },
+    { "klucz": "bartek", "imie": "Bartek" },
+    { "klucz": "celina", "imie": "Celina" }
+  ],
+  "grupy": [
+    {
+      "klucz": "paczka-a",
+      "nazwa": "Paczka A",
+      "plik": "C:/Projekty/remik-dane/paczka-a.xlsx",
+      "kolumny": { "Ala": "ala", "Bartek": "bartek" }
+    },
+    {
+      "klucz": "paczka-b",
+      "nazwa": "Paczka B",
+      "plik": "C:/Projekty/remik-dane/paczka-b.xlsx",
+      "kolumny": { "Bartek": "bartek", "Celina": "celina" }
+    }
+  ],
+  "lokalizacje": { "KAWIARNIA TESTOWA": "Kawiarnia Testowa", "PARK MIEJSKI": "Park Miejski" }
+}

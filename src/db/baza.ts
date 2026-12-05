@@ -1,0 +1,146 @@
+// Baza IndexedDB na telefonie (docs/model-danych.md, rozdział 7).
+// Biblioteka `idb` zamienia zdarzenia IndexedDB na Promise i pilnuje typów.
+import { openDB } from 'idb'
+import type { DBSchema, IDBPDatabase } from 'idb'
+import { czyNadpisac } from '../model/scalanie.ts'
+import type {
+  DaneRemika,
+  Gra,
+  GraGracz,
+  Gracz,
+  Grupa,
+  GrupaGracz,
+  Lokalizacja,
+  PlikImportu,
+  Rekord,
+  RundaWynik,
+} from '../model/typy.ts'
+
+export interface WpisKolejki {
+  seq?: number
+  tabela: string
+  rekordId: string
+  rekord: Rekord
+  dodano: string
+}
+
+export interface WczytanyImport {
+  wygenerowano: string
+  wczytano: string
+  zrodla: PlikImportu['zrodla']
+}
+
+interface RemikDB extends DBSchema {
+  grupy: { key: string; value: Grupa }
+  gracze: { key: string; value: Gracz }
+  grupa_gracze: { key: string; value: GrupaGracz; indexes: { grupaId: string } }
+  lokalizacje: { key: string; value: Lokalizacja }
+  gry: { key: string; value: Gra; indexes: { grupaId: string; data: string; status: string } }
+  gra_gracze: { key: string; value: GraGracz; indexes: { graId: string; graczId: string } }
+  rundy_wyniki: { key: string; value: RundaWynik; indexes: { graId: string } }
+  kolejka: { key: number; value: WpisKolejki }
+  meta: { key: string; value: unknown }
+}
+
+/** Nazwy tabel w pliku importu → nazwy magazynów w IndexedDB */
+const MAGAZYNY = {
+  grupy: 'grupy',
+  gracze: 'gracze',
+  grupaGracze: 'grupa_gracze',
+  lokalizacje: 'lokalizacje',
+  gry: 'gry',
+  graGracze: 'gra_gracze',
+  rundyWyniki: 'rundy_wyniki',
+} as const satisfies Record<keyof DaneRemika, string>
+
+let polaczenie: Promise<IDBPDatabase<RemikDB>> | null = null
+
+export function baza(): Promise<IDBPDatabase<RemikDB>> {
+  polaczenie ??= openDB<RemikDB>('remik', 1, {
+    upgrade(db, staraWersja) {
+      // Wersja 1 – pierwsze utworzenie bazy. Kolejne wersje: nowe `if (staraWersja < 2)` itd.
+      if (staraWersja < 1) {
+        db.createObjectStore('grupy', { keyPath: 'id' })
+        db.createObjectStore('gracze', { keyPath: 'id' })
+        db.createObjectStore('grupa_gracze', { keyPath: 'id' }).createIndex('grupaId', 'grupaId')
+        db.createObjectStore('lokalizacje', { keyPath: 'id' })
+        const gry = db.createObjectStore('gry', { keyPath: 'id' })
+        gry.createIndex('grupaId', 'grupaId')
+        gry.createIndex('data', 'data')
+        gry.createIndex('status', 'status')
+        const graGracze = db.createObjectStore('gra_gracze', { keyPath: 'id' })
+        graGracze.createIndex('graId', 'graId')
+        graGracze.createIndex('graczId', 'graczId')
+        db.createObjectStore('rundy_wyniki', { keyPath: 'id' }).createIndex('graId', 'graId')
+        db.createObjectStore('kolejka', { keyPath: 'seq', autoIncrement: true })
+        db.createObjectStore('meta')
+      }
+    },
+  })
+  return polaczenie
+}
+
+export interface WynikWczytania {
+  dodane: number
+  nadpisane: number
+  pominiete: number // lokalny rekord był nowszy
+}
+
+/**
+ * Wczytuje plik importu: „wstaw albo nadpisz po id”, ale rekord z pliku
+ * zastępuje lokalny tylko, gdy jego `zmieniono` nie jest starsze (czyNadpisac).
+ * Wszystko w jednej transakcji – albo wczyta się całość, albo nic.
+ */
+export async function wczytajImport(plik: PlikImportu): Promise<WynikWczytania> {
+  const db = await baza()
+  const nazwy = Object.values(MAGAZYNY)
+  const tx = db.transaction([...nazwy, 'meta' as const], 'readwrite')
+  const wynik: WynikWczytania = { dodane: 0, nadpisane: 0, pominiete: 0 }
+
+  for (const [tabela, magazyn] of Object.entries(MAGAZYNY) as [keyof DaneRemika, (typeof nazwy)[number]][]) {
+    const store = tx.objectStore(magazyn)
+    for (const rekord of plik.dane[tabela]) {
+      const lokalny = await store.get(rekord.id)
+      if (!czyNadpisac(lokalny, rekord)) {
+        wynik.pominiete++
+        continue
+      }
+      if (lokalny) wynik.nadpisane++
+      else wynik.dodane++
+      // Typ rekordu zgadza się z magazynem dzięki mapie MAGAZYNY
+      await store.put(rekord as never)
+    }
+  }
+
+  const meta = tx.objectStore('meta')
+  const importy = ((await meta.get('importy')) as WczytanyImport[] | undefined) ?? []
+  importy.push({ wygenerowano: plik.wygenerowano, wczytano: new Date().toISOString(), zrodla: plik.zrodla })
+  await meta.put(importy, 'importy')
+
+  await tx.done
+  return wynik
+}
+
+/** Wszystkie nieusunięte rekordy (cała historia to kilka tysięcy wierszy – wystarczy pamięć) */
+export async function pobierzDane(): Promise<DaneRemika> {
+  const db = await baza()
+  const aktywne = <T extends Rekord>(lista: T[]) => lista.filter((r) => !r.usunieto)
+  const [grupy, gracze, grupaGracze, lokalizacje, gry, graGracze, rundyWyniki] = await Promise.all([
+    db.getAll('grupy'),
+    db.getAll('gracze'),
+    db.getAll('grupa_gracze'),
+    db.getAll('lokalizacje'),
+    db.getAll('gry'),
+    db.getAll('gra_gracze'),
+    db.getAll('rundy_wyniki'),
+  ])
+  return {
+    grupy: aktywne(grupy),
+    gracze: aktywne(gracze),
+    grupaGracze: aktywne(grupaGracze),
+    lokalizacje: aktywne(lokalizacje),
+    gry: aktywne(gry),
+    graGracze: aktywne(graGracze),
+    rundyWyniki: aktywne(rundyWyniki),
+  }
+}

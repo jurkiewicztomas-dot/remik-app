@@ -242,6 +242,9 @@ Biblioteka **`idb`** (mała nakładka z obsługą Promise i typów TS). Baza `re
 - `format` + `wersja` – aplikacja sprawdza je przed wczytaniem; nieznana wersja = odmowa.
 - `sha256` – odcisk pliku źródłowego (z której wersji xlsx powstał import).
 - Wczytanie = „wstaw albo nadpisz po `id`” → ponowne wczytanie nic nie dubluje.
+  Rekord z pliku **nadpisuje lokalny tylko, gdy jego `zmieniono` nie jest starsze**
+  (`plik.zmieniono >= lokalny.zmieniono`). Dzięki temu ponowny import nie cofa zmian
+  zrobionych później w aplikacji; przy równym `zmieniono` wygrywa plik.
 - Rekordy z importu mają `utworzono` = `zmieniono` = `<data gry>T12:00:00.000Z`,
   więc każda późniejsza zmiana w aplikacji jest „nowsza”.
 
@@ -332,3 +335,4 @@ na fikcyjnych wierszach zapisanych w kodzie testu, bez żadnego pliku Excel.
 | 9 | `BAZA_GIER` | Tylko raport niezgodności + źródło lokalizacji. Sumy i miejsca zawsze z rund. |
 | 10 | ID | Losowe z przedrostkiem; złożone w tabelach łączących; deterministyczne w imporcie. |
 | 11 | Dane prywatne | Plik importu, raport i konfiguracja tylko poza repo; w repo wyłącznie fikcyjne przykłady. |
+| 12 | Wczytywanie importu | Rekord z pliku nadpisuje lokalny tylko, gdy jego `zmieniono` nie jest starsze (test w `src/model/scalanie.test.ts`). |
