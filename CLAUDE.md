@@ -66,6 +66,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `.github/workflows/deploy.yml` – publikacja na GitHub Pages.
 - `docs/` – dokumentacja projektowa (`model-danych.md`, `synchronizacja.md`, `statystyki.md`) i lista kontrolna
   pełnego testu (`test-3.7.md`).
+- `docs/design/` – materiały do etapu 4W (nowy wygląd): `specyfikacja_wizualna.md`
+  i wzór ekranu głównego `wzor-ekran-glowny.jpeg`.
 
 ## Komendy
 
