@@ -27,6 +27,10 @@ export const SPOSOBY_ZAKONCZENIA: { status: StatusRundy; opis: string }[] = [
 export interface RundaWidok {
   nr: number
   rozdajacyId: string
+  /** Kto losował kartę przed rozdaniem (siedzi przed rozdającym) */
+  losujacyId: string
+  /** Czy losujący wylosował Jokera; null = nieznane (runda sprzed wersji 0.8.0) */
+  joker: boolean | null
   punkty: Record<string, number> // graczId → punkty
   statusy: Record<string, StatusRundy>
 }
@@ -41,10 +45,20 @@ export interface WidokGry {
   rundy: RundaWidok[]
   nastepnaRunda: number
   rozdajacyId: string // kto rozdaje w następnej rundzie
+  losujacyId: string // kto losuje kartę przed rozdaniem w następnej rundzie
 }
 
 /** Kto rozdaje w rundzie `nr` (1, 2, …): miejsce ((nr − 1) mod liczba graczy) + 1 */
 export const rozdajacyRundy = (kolejnosc: string[], nr: number): string => kolejnosc[(nr - 1) % kolejnosc.length]
+
+/**
+ * Kto losuje kartę przed rozdaniem w rundzie `nr`: gracz siedzący przy stole PRZED rozdającym
+ * (rozdaje miejsce 3 → losuje miejsce 2; rozdaje miejsce 1 → losuje ostatnie miejsce).
+ */
+export const losujacyRundy = (kolejnosc: string[], nr: number): string => {
+  const n = kolejnosc.length
+  return kolejnosc[(((nr - 2) % n) + n) % n]
+}
 
 function policzZakonczenia(wyniki: Pick<RundaWynik, 'status'>[]): Record<StatusRundy, number> {
   const liczby: Record<StatusRundy, number> = { super_win: 0, win: 0, wyjscie: 0, bez_wyjscia: 0 }
@@ -77,9 +91,12 @@ export function widokGry(dane: DaneRemika, graId: string): WidokGry | { blad: st
   const numery = [...new Set(wyniki.map((w) => w.nrRundy))].sort((a, b) => a - b)
   const rundy: RundaWidok[] = numery.map((nr) => {
     const rekordy = wyniki.filter((w) => w.nrRundy === nr)
+    const losujacyId = losujacyRundy(kolejnosc, nr)
     return {
       nr,
       rozdajacyId: rozdajacyRundy(kolejnosc, nr),
+      losujacyId,
+      joker: rekordy.find((w) => w.graczId === losujacyId)?.joker ?? null,
       punkty: Object.fromEntries(rekordy.map((w) => [w.graczId, w.punkty])),
       statusy: Object.fromEntries(rekordy.map((w) => [w.graczId, w.status])),
     }
@@ -102,6 +119,7 @@ export function widokGry(dane: DaneRemika, graId: string): WidokGry | { blad: st
     rundy,
     nastepnaRunda,
     rozdajacyId: rozdajacyRundy(kolejnosc, nastepnaRunda),
+    losujacyId: losujacyRundy(kolejnosc, nastepnaRunda),
   }
 }
 
@@ -158,13 +176,15 @@ export interface ZmianaRundy {
 }
 
 /**
- * Rekordy nowej rundy: po jednym wierszu na gracza, ze statusem z punktów i `rozdawal`
- * (true tylko dla rozdającego). Rzuca błąd, gdy gra nie jest w toku albo runda jest niepoprawna.
+ * Rekordy nowej rundy: po jednym wierszu na gracza, ze statusem z punktów, `rozdawal`
+ * (true tylko dla rozdającego) i `joker` (true tylko dla losującego, gdy wylosował Jokera; reszta false).
+ * Rzuca błąd, gdy gra nie jest w toku albo runda jest niepoprawna.
  */
 export function zbudujRunde(
   dane: DaneRemika,
   graId: string,
   teksty: Record<string, string>,
+  joker: boolean,
   teraz: Date = new Date(),
 ): { nr: number; zmiany: ZmianaRundy[] } {
   const widok = widokGry(dane, graId)
@@ -187,6 +207,7 @@ export function zbudujRunde(
         punkty,
         status: statusZPunktow(punkty, widok.progi)!,
         rozdawal: g.graczId === widok.rozdajacyId,
+        joker: joker && g.graczId === widok.losujacyId,
         utworzono: czas,
         zmieniono: czas,
         usunieto: false,

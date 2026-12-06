@@ -527,6 +527,45 @@ h2 {
   font-weight: 400;
 }
 
+/* Joker: „J” przy graczu, który losuje kartę przed rozdaniem; wypełnione, gdy wylosował Jokera */
+.joker-znak {
+  display: inline-block;
+  min-width: 1.6em;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 1px 5px;
+  color: var(--zloty);
+  border: 1px solid var(--zloty);
+}
+
+.joker-znak.wylosowany {
+  color: #3a2d00;
+  background: var(--zloty);
+}
+
+.joker-znak.mini {
+  min-width: 0;
+  margin-left: 4px;
+  padding: 0 4px;
+  font-size: 0.65rem;
+}
+
+.joker-wybor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 4px;
+  min-height: 44px; /* wygodny cel dotyku na iPhonie */
+}
+
+.joker-wybor input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--zloty);
+}
+
 .rozdajacy.mini {
   min-width: 0;
   margin-left: 4px;

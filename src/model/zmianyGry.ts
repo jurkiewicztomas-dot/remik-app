@@ -46,21 +46,34 @@ export function tekstyRundy(runda: RundaWidok): Record<string, string> {
   return Object.fromEntries(Object.entries(runda.punkty).map(([graczId, p]) => [graczId, String(p)]))
 }
 
+/** Stan przełącznika „Joker” w formularzu poprawki: nieznane (null) = wyłączony */
+export const jokerRundy = (runda: RundaWidok): boolean => runda.joker === true
+
 /** Czy formularz poprawki różni się od zapisanej rundy (inaczej „Zapisz poprawkę” nie ma sensu) */
-export function czyRundaZmieniona(widok: WidokGry, runda: RundaWidok, teksty: Record<string, string>): boolean {
-  return widok.gracze.some((g) => parsujPunkty(teksty[g.graczId] ?? '') !== (runda.punkty[g.graczId] ?? null))
+export function czyRundaZmieniona(
+  widok: WidokGry,
+  runda: RundaWidok,
+  teksty: Record<string, string>,
+  joker: boolean,
+): boolean {
+  return (
+    joker !== jokerRundy(runda) ||
+    widok.gracze.some((g) => parsujPunkty(teksty[g.graczId] ?? '') !== (runda.punkty[g.graczId] ?? null))
+  )
 }
 
 /**
  * Poprawka punktów w rundzie `nr` gry w toku. Te same reguły co przy wpisie (`ocenRunde`).
  * Zapisujemy całą rundę (wszystkie wiersze z jednym `zmieniono`): zostają ID, `utworzono`
- * i `rozdawal`, zmieniają się `punkty` i `status`.
+ * i `rozdawal`, zmieniają się `punkty`, `status` i `joker` (zapisuje się stan przełącznika –
+ * także w rundzie sprzed wersji 0.8.0, w której był nieznany).
  */
 export function zbudujPoprawkeRundy(
   dane: DaneRemika,
   graId: string,
   nr: number,
   teksty: Record<string, string>,
+  joker: boolean,
   teraz: Date = new Date(),
 ): ZmianaGry[] {
   const widok = widokLubBlad(dane, graId)
@@ -69,7 +82,7 @@ export function zbudujPoprawkeRundy(
   if (!runda) throw new Error(`Nie ma rundy ${nr}.`)
   const ocena = ocenRunde(widok, teksty)
   if (!ocena.poprawna) throw new Error(ocena.bledy.join(' '))
-  if (!czyRundaZmieniona(widok, runda, teksty)) throw new Error('Nic nie zmieniono w tej rundzie.')
+  if (!czyRundaZmieniona(widok, runda, teksty, joker)) throw new Error('Nic nie zmieniono w tej rundzie.')
 
   const stare = wynikiRundy(dane, graId, nr)
   const zmieniono = czasZmiany(stare, teraz)
@@ -79,7 +92,13 @@ export function zbudujPoprawkeRundy(
     const punkty = parsujPunkty(teksty[g.graczId])!
     return {
       tabela: 'rundy_wyniki',
-      rekord: { ...stary, punkty, status: statusZPunktow(punkty, widok.progi)!, zmieniono },
+      rekord: {
+        ...stary,
+        punkty,
+        status: statusZPunktow(punkty, widok.progi)!,
+        joker: joker && g.graczId === runda.losujacyId,
+        zmieniono,
+      },
     }
   })
 }

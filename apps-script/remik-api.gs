@@ -33,7 +33,7 @@ const TABELE = {
   gry: ['id', 'grupaId', 'data', 'lokalizacjaId', 'status', 'utworzono', 'zmieniono', 'usunieto'],
   gra_gracze: ['id', 'graId', 'graczId', 'miejscePrzyStole', 'utworzono', 'zmieniono', 'usunieto'],
   rundy_wyniki: [
-    'id', 'graId', 'nrRundy', 'graczId', 'punkty', 'status', 'rozdawal',
+    'id', 'graId', 'nrRundy', 'graczId', 'punkty', 'status', 'rozdawal', 'joker',
     'utworzono', 'zmieniono', 'usunieto',
   ],
 };

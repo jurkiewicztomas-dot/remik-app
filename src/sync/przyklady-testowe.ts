@@ -26,8 +26,8 @@ export const PRZYKLADY: Record<NazwaTabeli, Record<string, unknown>[]> = {
     { id: 'ga_bbbbbbbbbb:gc_aaaaaaaaaa', graId: 'ga_bbbbbbbbbb', graczId: 'gc_aaaaaaaaaa', miejscePrzyStole: 3, ...wspolne },
   ],
   rundy_wyniki: [
-    { id: 'ga_aaaaaaaaaa:1:gc_aaaaaaaaaa', graId: 'ga_aaaaaaaaaa', nrRundy: 1, graczId: 'gc_aaaaaaaaaa', punkty: -50, status: 'win', rozdawal: null, ...wspolne },
-    { id: 'ga_aaaaaaaaaa:2:gc_aaaaaaaaaa', graId: 'ga_aaaaaaaaaa', nrRundy: 2, graczId: 'gc_aaaaaaaaaa', punkty: 85, status: 'bez_wyjscia', rozdawal: false, ...wspolne },
-    { id: 'ga_aaaaaaaaaa:3:gc_aaaaaaaaaa', graId: 'ga_aaaaaaaaaa', nrRundy: 3, graczId: 'gc_aaaaaaaaaa', punkty: -100, status: 'super_win', rozdawal: true, ...wspolne },
+    { id: 'ga_aaaaaaaaaa:1:gc_aaaaaaaaaa', graId: 'ga_aaaaaaaaaa', nrRundy: 1, graczId: 'gc_aaaaaaaaaa', punkty: -50, status: 'win', rozdawal: null, joker: null, ...wspolne },
+    { id: 'ga_aaaaaaaaaa:2:gc_aaaaaaaaaa', graId: 'ga_aaaaaaaaaa', nrRundy: 2, graczId: 'gc_aaaaaaaaaa', punkty: 85, status: 'bez_wyjscia', rozdawal: false, joker: false, ...wspolne },
+    { id: 'ga_aaaaaaaaaa:3:gc_aaaaaaaaaa', graId: 'ga_aaaaaaaaaa', nrRundy: 3, graczId: 'gc_aaaaaaaaaa', punkty: -100, status: 'super_win', rozdawal: true, joker: true, ...wspolne },
   ],
 }

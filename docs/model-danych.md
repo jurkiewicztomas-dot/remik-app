@@ -120,6 +120,8 @@ export interface RundaWynik extends Rekord {     // id: `${graId}:${nrRundy}:${g
   punkty: number;
   status: StatusRundy;
   rozdawal: boolean | null;      // null = nieznane (historia)
+  joker: boolean | null;         // true = ten gracz losował przed rozdaniem i wylosował Jokera;
+                                 // null = nieznane (historia i rundy sprzed wersji 0.8.0)
 }
 ```
 
@@ -160,6 +162,21 @@ wartości logiczne = `TRUE`/`FALSE`.
 - **Brak ręcznej zmiany rozdającego** – „R” to przypomnienie, zapisuje się wartość wyliczona.
 - Historia z Excela: `miejscePrzyStole: null`, `rozdawal: null`.
 
+### Joker przed rozdaniem (od wersji 0.8.0)
+
+- Przed rozdaniem kart w każdej rundzie gracz siedzący **przed rozdającym** losuje jedną kartę z talii;
+  jeśli to Joker, zatrzymuje go. Losuje miejsce `rozdający − 1`; gdy rozdaje miejsce 1 – ostatnie miejsce
+  (`losujacyRundy` w `src/model/wpisRundy.ts`). Przy dwóch graczach losuje ten, który nie rozdaje.
+- Przy wpisie rundy przełącznik „Joker wylosowany”. Zapis w `rundy_wyniki.joker`: `true` tylko w wierszu
+  losującego, gdy wylosował Jokera; pozostałe wiersze rundy `false`. Kto losował, wynika z kolejności
+  przy stole (jak rozdający), więc nie jest zapisywany osobno.
+- `null` = nieznane: historia z Excela i rundy zapisane przed 0.8.0 (w IndexedDB nie mają tego pola,
+  `pobierzDane` zamienia brak na `null`; w arkuszu pusta komórka). Statystyki Jokera liczą tylko rundy,
+  w których `joker` nie jest `null`.
+- Poprawka rundy zapisuje stan przełącznika (także w rundzie, w której był nieznany).
+- Na ekranie: znaczek **„J”** przy losującym (wypełniony, gdy Joker wylosowany), w „Przebiegu gry” „J”
+  przy graczu, który wylosował Jokera.
+
 ---
 
 ## 5. Wymagania do ekranu gry (etap 3)
@@ -175,7 +192,8 @@ Szczegóły: `docs/synchronizacja.md`, „Nowa gra (krok 3.4)”.
 2. Przy każdym graczu przyciski **SUPER WIN** (wstawia −100) i **WIN** (wstawia −50).
 3. Pozostałym graczom wpisuje się punkty (2–300).
 4. **Zapisz** jest aktywne dopiero, gdy wszystkie punkty są poprawne i jest dokładnie jeden zwycięzca.
-5. Zapis tworzy wiersze `rundy_wyniki` (ze statusem i `rozdawal`) dla tej gry.
+5. Zapis tworzy wiersze `rundy_wyniki` (ze statusem, `rozdawal` i `joker`) dla tej gry.
+6. Przełącznik **„Joker wylosowany”** (od 0.8.0) – czy gracz siedzący przed rozdającym wylosował Jokera.
 
 ---
 
@@ -312,7 +330,7 @@ z fikcyjnymi danymi:
    - lokalizacje scalone po nazwie (z `BAZA_GIER.Miejsce_Rozgrywki`),
    - gry: data ze starego ID (`RRRRMMDD`, sprawdzona z kolumną `Data`), lokalizacja z `BAZA_GIER`, status `zakonczona`,
    - `gra_gracze` z `miejscePrzyStole: null`,
-   - `rundy_wyniki` z `rozdawal: null`.
+   - `rundy_wyniki` z `rozdawal: null` i `joker: null`.
 4. **Raport niezgodności** (`remik-import-raport.txt`): sumy, liczba rund i miejsca policzone
    z rund porównane z `BAZA_GIER`. Rundy wygrywają; raport tylko informuje.
 5. **Zapis** `remik-import.json` i raportu do folderu `wyjscie` (poza repo) + podsumowanie w konsoli.
@@ -353,3 +371,4 @@ na fikcyjnych wierszach zapisanych w kodzie testu, bez żadnego pliku Excel.
 | 11 | Dane prywatne | Plik importu, raport i konfiguracja tylko poza repo; w repo wyłącznie fikcyjne przykłady. |
 | 12 | Wczytywanie importu | Rekord z pliku nadpisuje lokalny tylko, gdy jego `zmieniono` nie jest starsze (test w `src/model/scalanie.test.ts`). |
 | 13 | Błędy w historii | Poprawiane w lokalnej konfiguracji importu (`scalGry`), nie w Excelu. Gra dołączona do innej zostaje w imporcie jako usunięta, żeby zniknęła z telefonu. |
+| 14 | Joker (2026-12-06) | Gracz przed rozdającym losuje kartę przed rozdaniem; wylosowany Joker zapisany w `rundy_wyniki.joker` (true u losującego). Losujący wyliczany z kolejności przy stole, bez osobnego pola. Historia i rundy sprzed 0.8.0: `null`. |

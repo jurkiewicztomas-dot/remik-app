@@ -310,6 +310,10 @@ Klucze w `meta`:
 - Podsumowanie (0.6.1): tabela pod formularzem, nad „Przebiegiem gry”: gracze w kolumnach, wiersze =
   miejsce, suma i liczba zakończeń rundy każdym sposobem (SUPER WIN / WIN / wyjście / bez wyjścia).
   Liczone z rund tej jednej gry (`widokGry`), nic nie jest zapisywane; statystyki z wielu gier – etap 4.
+- Joker (0.8.0): przełącznik „Joker wylosowany” pod listą graczy; losuje gracz przed rozdającym
+  (znaczek „J”). Pole `joker` w `rundy_wyniki` – opis w `docs/model-danych.md`, rozdz. 4. W arkuszu kolumna
+  `joker` powstaje sama przy pierwszym zapisie (nieznane pole → nowa kolumna), więc nowe wdrożenie
+  Apps Script nie jest potrzebne; `remik-api.gs` ma ją na liście tylko dla porządku kolumn w nowym arkuszu.
 - Poza zakresem (krok 3.6): edycja, cofnięcie ostatniej rundy, koniec i usunięcie gry.
 - Odłożone pomysły (nowy gracz, „Szybka gra”, „+ Dodaj grupę”, zmiana nazwy grupy): rozdział 10.
 
@@ -323,7 +327,7 @@ Klucze w `meta`:
 - **Poprawka rundy** (✎ przy każdej rundzie w „Przebiegu gry”, tylko gra w toku): formularz u góry
   zmienia się w „Poprawka rundy N” z obecnymi punktami i „R” rozdającego tej rundy. Te same reguły
   co przy wpisie; „Zapisz poprawkę” aktywne tylko dla poprawnej i zmienionej rundy. Zapisywana jest cała
-  runda: zostają ID, `utworzono` i `rozdawal`, zmieniają się `punkty`, `status`, `zmieniono`. Formularz
+  runda: zostają ID, `utworzono` i `rozdawal`, zmieniają się `punkty`, `status`, `joker`, `zmieniono`. Formularz
   nowej rundy ma osobny stan – wpisane w nim punkty nie przepadają w trakcie poprawki.
 - **Cofnij rundę N** (tylko ostatnia, z potwierdzeniem): wyniki rundy dostają `usunieto: true`; formularz
   nowej rundy znów ma numer N i jest pusty.

@@ -5,7 +5,7 @@ import type { DaneRemika, RundaWynik, StatusRundy } from './typy.ts'
 // Fikcyjne dane: dwie grupy, trzech graczy, jedno miejsce.
 const czas = (data: string) => ({ utworzono: `${data}T12:00:00.000Z`, zmieniono: `${data}T12:00:00.000Z`, usunieto: false })
 const wynik = (graId: string, nrRundy: number, graczId: string, punkty: number, status: StatusRundy): RundaWynik => ({
-  id: `${graId}:${nrRundy}:${graczId}`, graId, nrRundy, graczId, punkty, status, rozdawal: null, ...czas('2024-01-01'),
+  id: `${graId}:${nrRundy}:${graczId}`, graId, nrRundy, graczId, punkty, status, rozdawal: null, joker: null, ...czas('2024-01-01'),
 })
 
 const dane: DaneRemika = {

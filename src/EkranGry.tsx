@@ -11,6 +11,7 @@ import {
   cofnijOstatniaRunde,
   czyMoznaWznowic,
   czyRundaZmieniona,
+  jokerRundy,
   tekstyRundy,
   usunGre,
   wznowGre,
@@ -46,6 +47,9 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
   // Dwa osobne formularze: wpisane punkty nowej rundy nie przepadają, gdy poprawiamy starszą rundę
   const [tekstyNowej, setTekstyNowej] = useState<Record<string, string>>({})
   const [tekstyPoprawki, setTekstyPoprawki] = useState<Record<string, string>>({})
+  // Czy gracz siedzący przed rozdającym wylosował Jokera (osobno dla nowej rundy i poprawki)
+  const [jokerNowej, setJokerNowej] = useState(false)
+  const [jokerPoprawki, setJokerPoprawki] = useState(false)
   const [edytowana, setEdytowana] = useState<number | null>(null) // numer poprawianej rundy
   const [potwierdz, setPotwierdz] = useState<Potwierdzenie>(null)
   const [zapisuje, setZapisuje] = useState(false)
@@ -86,8 +90,12 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
   const setTeksty = runda ? setTekstyPoprawki : setTekstyNowej
   const ocena = ocenRunde(widok, teksty)
   const rozdajacyFormularza = runda ? runda.rozdajacyId : widok.rozdajacyId
-  const zmieniona = runda ? czyRundaZmieniona(widok, runda, tekstyPoprawki) : true
-  const niezapisane = Object.values(tekstyNowej).some((t) => t.trim() !== '')
+  const losujacyFormularza = runda ? runda.losujacyId : widok.losujacyId
+  const imieLosujacego = widok.gracze.find((g) => g.graczId === losujacyFormularza)?.imie ?? '?'
+  const joker = runda ? jokerPoprawki : jokerNowej
+  const setJoker = runda ? setJokerPoprawki : setJokerNowej
+  const zmieniona = runda ? czyRundaZmieniona(widok, runda, tekstyPoprawki, jokerPoprawki) : true
+  const niezapisane = jokerNowej || Object.values(tekstyNowej).some((t) => t.trim() !== '')
   const moznaWznowic = czyMoznaWznowic(widok.gra, otwarto)
 
   /** Wspólny zapis wszystkich zmian: rekordy + kolejka w jednej transakcji (zapiszRekordy) */
@@ -115,6 +123,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
   function zacznijPoprawke(r: RundaWidok) {
     if (zapisuje) return
     setTekstyPoprawki(tekstyRundy(r))
+    setJokerPoprawki(jokerRundy(r))
     setEdytowana(r.nr)
     setPotwierdz(null)
     setBlad(null)
@@ -123,6 +132,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
   function anulujPoprawke() {
     setEdytowana(null)
     setTekstyPoprawki({})
+    setJokerPoprawki(false)
     setBlad(null)
   }
 
@@ -133,15 +143,18 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
       void wykonaj(
         'formularz',
         'Nie udało się zapisać poprawki',
-        () => zbudujPoprawkeRundy(dane, graId, runda.nr, tekstyPoprawki),
+        () => zbudujPoprawkeRundy(dane, graId, runda.nr, tekstyPoprawki, jokerPoprawki),
         anulujPoprawke,
       )
     } else {
       void wykonaj(
         'formularz',
         'Nie udało się zapisać rundy',
-        () => zbudujRunde(dane, graId, tekstyNowej).zmiany,
-        () => setTekstyNowej({}),
+        () => zbudujRunde(dane, graId, tekstyNowej, jokerNowej).zmiany,
+        () => {
+          setTekstyNowej({})
+          setJokerNowej(false)
+        },
       )
     }
   }
@@ -185,6 +198,11 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                         R
                       </span>
                     )}
+                    {g.graczId === losujacyFormularza && (
+                      <span className={`joker-znak${joker ? ' wylosowany' : ''}`} title="Losuje kartę przed rozdaniem">
+                        J
+                      </span>
+                    )}
                     <span className="suma-gracza">
                       {punkty(g.suma)} · {g.miejsce}.
                     </span>
@@ -219,6 +237,14 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
               )
             })}
           </ul>
+
+          {/* Przed rozdaniem gracz siedzący przed rozdającym losuje jedną kartę – Joker zostaje u niego */}
+          <label className="joker-wybor">
+            <input type="checkbox" checked={joker} onChange={(e) => setJoker(e.target.checked)} />
+            <span>
+              Joker wylosowany <span className="podpowiedz">(losuje: {imieLosujacego})</span>
+            </span>
+          </label>
 
           {ocena.bledy.length > 0 && Object.keys(teksty).length > 0 && (
             <ul className="podpowiedz bledy-formularza">
@@ -307,6 +333,11 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                     <td key={g.graczId} className={r.statusy[g.graczId]?.endsWith('win') ? 'wygrana' : undefined}>
                       {r.punkty[g.graczId] === undefined ? '–' : punkty(r.punkty[g.graczId])}
                       {r.rozdajacyId === g.graczId && <span className="rozdajacy mini">R</span>}
+                      {r.joker === true && r.losujacyId === g.graczId && (
+                        <span className="joker-znak wylosowany mini" title="Wylosował(a) Jokera">
+                          J
+                        </span>
+                      )}
                     </td>
                   ))}
                   {wTrakcie && (
@@ -393,7 +424,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                 </div>
                 {niezapisane && (
                   <p className="podpowiedz">
-                    W formularzu są wpisane, niezapisane punkty – zapisz rundę albo wyczyść pola, żeby cofnąć rundę
+                    W formularzu są wpisane, niezapisane punkty lub Joker – zapisz rundę albo wyczyść pola, żeby cofnąć rundę
                     lub zakończyć grę.
                   </p>
                 )}

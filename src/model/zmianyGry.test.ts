@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { widokGry, zbudujRunde } from './wpisRundy.ts'
 import {
   cofnijOstatniaRunde,
+  jokerRundy,
   czasZmiany,
   czyMoznaWznowic,
   czyRundaZmieniona,
@@ -17,7 +18,7 @@ import type { DaneRemika, Gra, RundaWynik } from './typy.ts'
 const czas = { utworzono: '2024-05-01T18:00:00.000Z', zmieniono: '2024-05-01T18:00:00.000Z', usunieto: false }
 const progi = { superWin: -100, win: -50, wyjscieOd: 2, wyjscieDo: 80, bezWyjsciaOd: 81, bezWyjsciaDo: 300 }
 const wynik = (nr: number, graczId: string, punkty: number, status: RundaWynik['status'], rozdawal: boolean): RundaWynik => ({
-  id: `ga_1:${nr}:${graczId}`, graId: 'ga_1', nrRundy: nr, graczId, punkty, status, rozdawal, ...czas,
+  id: `ga_1:${nr}:${graczId}`, graId: 'ga_1', nrRundy: nr, graczId, punkty, status, rozdawal, joker: false, ...czas,
 })
 
 const dane: DaneRemika = {
@@ -83,13 +84,14 @@ describe('poprawka rundy', () => {
     const runda = widok().rundy[0]
     const t = tekstyRundy(runda)
     expect(t).toEqual(teksty('10', '-50', '100'))
-    expect(czyRundaZmieniona(widok(), runda, t)).toBe(false)
-    expect(czyRundaZmieniona(widok(), runda, { ...t, gc_ala: ' 10 ' })).toBe(false)
-    expect(czyRundaZmieniona(widok(), runda, { ...t, gc_ala: '15' })).toBe(true)
+    expect(czyRundaZmieniona(widok(), runda, t, false)).toBe(false)
+    expect(czyRundaZmieniona(widok(), runda, { ...t, gc_ala: ' 10 ' }, false)).toBe(false)
+    expect(czyRundaZmieniona(widok(), runda, { ...t, gc_ala: '15' }, false)).toBe(true)
+    expect(czyRundaZmieniona(widok(), runda, t, true)).toBe(true) // zmiana samego Jokera też jest zmianą
   })
 
   it('cała runda: nowe punkty i status, te same ID, utworzono i rozdawal', () => {
-    const zmiany = zbudujPoprawkeRundy(dane, 'ga_1', 1, teksty('-50', '15', '100'), teraz)
+    const zmiany = zbudujPoprawkeRundy(dane, 'ga_1', 1, teksty('-50', '15', '100'), false, teraz)
     expect(zmiany.map((z) => z.rekord)).toEqual([
       { ...wynik(1, 'gc_celina', 100, 'bez_wyjscia', true), zmieniono: T },
       { ...wynik(1, 'gc_ala', -50, 'win', false), zmieniono: T },
@@ -98,13 +100,27 @@ describe('poprawka rundy', () => {
     expect(zmiany.every((z) => z.tabela === 'rundy_wyniki')).toBe(true)
   })
 
+  it('Joker w poprawce: zapisuje się stan przełącznika, true tylko u losującego tej rundy', () => {
+    // runda 1: rozdaje Celina (miejsce 1), losuje Bartek (ostatni)
+    const runda = widok().rundy[0]
+    expect(jokerRundy(runda)).toBe(false)
+    const zmiany = zbudujPoprawkeRundy(dane, 'ga_1', 1, teksty('10', '-50', '100'), true, teraz)
+    expect(zmiany.map((z) => [(z.rekord as RundaWynik).graczId, (z.rekord as RundaWynik).joker])).toEqual([
+      ['gc_celina', false],
+      ['gc_ala', false],
+      ['gc_bartek', true],
+    ])
+    // runda sprzed 0.8.0 (joker nieznany) – przełącznik wyłączony
+    expect(jokerRundy({ ...runda, joker: null })).toBe(false)
+  })
+
   it('błędy: niepoprawna runda, brak zmian, brak rundy, gra zakończona, historia', () => {
-    expect(() => zbudujPoprawkeRundy(dane, 'ga_1', 1, teksty('10', '20', '100'), teraz)).toThrow(/Brak zwycięzcy/)
-    expect(() => zbudujPoprawkeRundy(dane, 'ga_1', 1, teksty('10', '-50', '100'), teraz)).toThrow(/Nic nie zmieniono/)
-    expect(() => zbudujPoprawkeRundy(dane, 'ga_1', 7, teksty('-50', '15', '100'), teraz)).toThrow(/Nie ma rundy 7/)
+    expect(() => zbudujPoprawkeRundy(dane, 'ga_1', 1, teksty('10', '20', '100'), false, teraz)).toThrow(/Brak zwycięzcy/)
+    expect(() => zbudujPoprawkeRundy(dane, 'ga_1', 1, teksty('10', '-50', '100'), false, teraz)).toThrow(/Nic nie zmieniono/)
+    expect(() => zbudujPoprawkeRundy(dane, 'ga_1', 7, teksty('-50', '15', '100'), false, teraz)).toThrow(/Nie ma rundy 7/)
     const zakonczona = zmienGre(dane, 'ga_1', { status: 'zakonczona' })
-    expect(() => zbudujPoprawkeRundy(zakonczona, 'ga_1', 1, teksty('-50', '15', '100'), teraz)).toThrow(/zakończona/)
-    expect(() => zbudujPoprawkeRundy(dane, 'ga_h', 1, {}, teraz)).toThrow(/kolejności przy stole/)
+    expect(() => zbudujPoprawkeRundy(zakonczona, 'ga_1', 1, teksty('-50', '15', '100'), false, teraz)).toThrow(/zakończona/)
+    expect(() => zbudujPoprawkeRundy(dane, 'ga_h', 1, {}, false, teraz)).toThrow(/kolejności przy stole/)
   })
 })
 
@@ -121,7 +137,7 @@ describe('cofnijOstatniaRunde', () => {
     expect(w.nastepnaRunda).toBe(2)
     expect(w.rozdajacyId).toBe('gc_ala') // runda 2 → miejsce 2
     // ponowny wpis rundy 2 nadpisuje te same ID, już jako nieusunięte
-    const { zmiany: ponownie } = zbudujRunde(po, 'ga_1', teksty('-50', '5', '6'), new Date('2024-05-01T20:01:00.000Z'))
+    const { zmiany: ponownie } = zbudujRunde(po, 'ga_1', teksty('-50', '5', '6'), false, new Date('2024-05-01T20:01:00.000Z'))
     expect(ponownie.map((z) => z.rekord.id).sort()).toEqual(zmiany.map((z) => z.rekord.id).sort())
     expect(ponownie.every((z) => !z.rekord.usunieto)).toBe(true)
   })

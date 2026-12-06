@@ -248,7 +248,7 @@ describe('zapisz – podstawy', () => {
         tabela: 'rundy_wyniki',
         rekord: {
           id: 'ga_x:1:gc_y', graId: 'ga_x', nrRundy: 1, graczId: 'gc_y', punkty: -50, status: 'win',
-          rozdawal: null, utworzono: T0, zmieniono: T0, usunieto: false,
+          rozdawal: null, joker: true, utworzono: T0, zmieniono: T0, usunieto: false,
         },
       },
       {
@@ -261,7 +261,7 @@ describe('zapisz – podstawy', () => {
       },
     ])
     const r = (s.arkusze.get('rundy_wyniki') as AtrapaArkusza).wiersze()[0]
-    expect(r).toMatchObject({ nrRundy: '1', punkty: '-50', rozdawal: '', usunieto: 'FALSE' })
+    expect(r).toMatchObject({ nrRundy: '1', punkty: '-50', rozdawal: '', joker: 'TRUE', usunieto: 'FALSE' })
     const g = (s.arkusze.get('grupy') as AtrapaArkusza).wiersze()[0]
     expect(JSON.parse(g.progi)).toEqual({ superWin: -100, win: -50 })
     expect(g.usunieto).toBe('TRUE')

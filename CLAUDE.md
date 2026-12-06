@@ -103,7 +103,7 @@ Pełny projekt: [`docs/model-danych.md`](docs/model-danych.md) (typy TS, Indexed
 | `lokalizacje` | id, nazwa – wspólny słownik dla wszystkich grup |
 | `gry` | id, grupa, data, lokalizacja, status (w toku / zakończona) |
 | `gra_gracze` | gra, gracz, miejsce przy stole (null w historii) |
-| `rundy_wyniki` | gra, nr rundy, gracz, punkty, status, czy rozdawał (null w historii) |
+| `rundy_wyniki` | gra, nr rundy, gracz, punkty, status, czy rozdawał, czy wylosował Jokera (oba null w historii) |
 
 Każdy rekord ma też: `utworzono`, `zmieniono` (ISO UTC, przy konflikcie wygrywa nowszy), `usunieto`.
 
@@ -132,7 +132,7 @@ Zasady:
 - ID z importu są deterministyczne (skrót klucza źródłowego) – ponowny import nie dubluje danych.
   Aplikacja wczytuje plik „wstaw albo nadpisz po `id`” i odrzuca nieznaną `wersja`;
   rekord z pliku nadpisuje lokalny tylko, gdy jego `zmieniono` nie jest starsze.
-- Historia: `miejscePrzyStole` i `rozdawal` = null (nieznane), gry mają status `zakonczona`.
+- Historia: `miejscePrzyStole`, `rozdawal` i `joker` = null (nieznane), gry mają status `zakonczona`.
 - Błędy w historii poprawiamy w `import-config.json` (np. `scalGry` – gra zapisana jako dwie),
   nie w Excelu. Usunięte gry trafiają do importu jako `usunieto: true` z czasem poprawki,
   więc po ponownym wczytaniu znikają też z telefonu. Opis: `docs/model-danych.md`, rozdz. 9.
@@ -213,6 +213,10 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 - Rozdający: kolejność przy stole wpisywana **przy zakładaniu gry**, w kierunku rozdawania;
   miejsce 1 rozdaje w rundzie 1; w rundzie n rozdaje miejsce `((n - 1) mod liczba_graczy) + 1`.
   Na ekranie znaczek „R”, zapis w `rundy_wyniki.rozdawal`. Bez ręcznej zmiany rozdającego.
+- Joker (od 0.8.0): przed rozdaniem gracz siedzący PRZED rozdającym (rozdaje miejsce 1 → ostatnie miejsce)
+  losuje kartę; Joker zostaje u niego. Przy wpisie rundy przełącznik „Joker wylosowany”, zapis
+  w `rundy_wyniki.joker` (true tylko u losującego; reszta false; null = nieznane – historia i rundy sprzed 0.8.0,
+  `pobierzDane` zamienia brak pola na null). Losujący wyliczany z kolejności (`losujacyRundy`).
 - Wpisywanie rundy: przyciski SUPER WIN / WIN przy graczach, reszcie wpisuje się punkty,
   „Zapisz” aktywne tylko dla poprawnej rundy.
 
@@ -243,6 +247,8 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
    włączona, test „nowego telefonu” przeszedł)
 4. Statystyki
 5. Gość i kopie zapasowe
+   Kroki: 4.0 Joker (0.8.0), 4a silnik, 4b Globalne, 4c Grupowe/Gracze, 4d Miejsca, 4e ciekawostki,
+   4f nowe statystyki.
 6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,
    zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 7. Kreator statystyk

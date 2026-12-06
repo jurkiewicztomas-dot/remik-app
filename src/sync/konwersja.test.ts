@@ -37,6 +37,11 @@ describe('wierszNaRekord – odtwarzanie typów', () => {
     expect(w).toMatchObject({ rekord: { lokalizacjaId: null } })
   })
 
+  it('wiersz rundy bez kolumny `joker` (sprzed 0.8.0) → joker: null', () => {
+    const { joker: _pominiety, ...bezJokera } = jakWArkuszu(PRZYKLADY.rundy_wyniki[2])
+    expect(wierszNaRekord('rundy_wyniki', bezJokera)).toMatchObject({ rekord: { joker: null, rozdawal: true } })
+  })
+
   it('ignoruje nieznane kolumny', () => {
     const w = wierszNaRekord('gracze', { ...jakWArkuszu(PRZYKLADY.gracze[0]), notatka: 'ręczna' })
     expect(w).toEqual({ rekord: PRZYKLADY.gracze[0] })

@@ -39,6 +39,7 @@ const SCHEMAT: Record<NazwaTabeli, Record<string, TypPola>> = {
     punkty: 'liczba',
     status: 'tekst',
     rozdawal: 'logicznaNull',
+    joker: 'logicznaNull', // brak kolumny (wiersze sprzed 0.8.0) = null
   },
 }
 

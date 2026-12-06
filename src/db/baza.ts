@@ -144,7 +144,8 @@ export async function pobierzDane(): Promise<DaneRemika> {
     lokalizacje: aktywne(lokalizacje),
     gry: aktywne(gry),
     graGracze: aktywne(graGracze),
-    rundyWyniki: aktywne(rundyWyniki),
+    // Rundy zapisane przed wersją 0.8.0 nie mają pola `joker` – to samo co null (nieznane)
+    rundyWyniki: aktywne(rundyWyniki).map((w) => (w.joker === undefined ? { ...w, joker: null } : w)),
   }
 }
 

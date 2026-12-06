@@ -72,6 +72,12 @@ export interface RundaWynik extends Rekord {
   punkty: number
   status: StatusRundy
   rozdawal: boolean | null // null = nieznane (historia)
+  /**
+   * Joker wylosowany przed rozdaniem przez gracza siedzącego przed rozdającym (docs/model-danych.md, rozdz. 4):
+   * true – ten gracz losował i wylosował Jokera; false – pozostałe wiersze rundy z aplikacji;
+   * null – nieznane (historia z Excela i rundy zapisane przed wersją 0.8.0)
+   */
+  joker: boolean | null
 }
 
 /** Wszystkie tabele danych (bez kolejki i meta) */

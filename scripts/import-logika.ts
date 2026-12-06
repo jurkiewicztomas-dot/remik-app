@@ -263,6 +263,7 @@ export function zbudujImport(
             punkty: kom.punkty as number,
             status,
             rozdawal: null,
+            joker: null,
             utworzono: czasRundy,
             zmieniono: czasRundy,
             usunieto: false,
@@ -366,6 +367,7 @@ export function zbudujImport(
             punkty,
             status: statusZPunktow(punkty, DOMYSLNE_PROGI) as StatusRundy,
             rozdawal: null,
+            joker: null,
             ...pierwotny,
           })
         }
