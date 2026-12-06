@@ -244,7 +244,14 @@ pod nazwą **„Remik kopia RRRR-MM-DD”**. Zostaje **30 ostatnich** kopii; sta
 1. Koło zębate (**Ustawienia projektu**) → **Strefa czasowa**: `(GMT+01:00) Warsaw` (Europe/Warsaw).
    Od niej zależy data w nazwie kopii i godzina wyzwalacza.
 2. Otwórz arkusz, którego kopie mają powstawać, i skopiuj jego adres z paska przeglądarki
-   (`…/spreadsheets/d/…/edit…`).
+   (`…/spreadsheets/d/…/edit…`). To arkusz, w którym siedzi API – jego nazwę aplikacja pokazuje
+   na pasku stanu:
+   - **teraz, podczas testu** (lista `docs/test-3.7.md`, punkt 10): arkusz **Remik TEST**,
+   - **po przejściu** (sekcja H7): arkusz **Remik** – wtedy podmieniasz adres na nowy.
+
+   Jak go znaleźć: <https://drive.google.com> → w polu wyszukiwania wpisz `Remik TEST` → otwórz arkusz.
+   Poznasz go po zakładkach na dole: `grupy`, `gracze`, …, `rundy_wyniki`, `_dziennik`.
+   (Nie chodzi o stare arkusze z wynikami ani o pliki Excel – tych kopia nie dotyczy.)
 3. Wróć do **Ustawień projektu** → na dole **Właściwości skryptu** → **Dodaj właściwość skryptu**:
    - **Właściwość**: `ID_ARKUSZA`
    - **Wartość**: wklej adres arkusza (cały adres albo samo ID – skrypt wyciągnie ID sam)

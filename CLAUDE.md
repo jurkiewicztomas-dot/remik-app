@@ -55,6 +55,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   `src/PasekStanu.tsx` – pasek stanu, `src/StrefaRyzyka.tsx` – „Wyczyść dane”.
 - `apps-script/` – kod API do wklejenia w edytor Apps Script (`remik-api.gs`), jego test na atrapie
   arkusza (`remik-api.test.ts`) i instrukcja wdrożenia (`README.md`). Bez adresu i klucza.
+  `remik-kopie.gs` – codzienna kopia arkusza (osobny projekt Apps Script, test `remik-kopie.test.ts`).
 - `scripts/` – import historii: `import-historii.ts` (odczyt xlsx, zapis), `import-logika.ts`
   (budowa rekordów, testowana na fikcyjnych wierszach), `import-config.example.json`.
 - `public/` – pliki kopiowane bez zmian (ikony, favicon).
@@ -171,7 +172,11 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
   Gier z historii aplikacja nie usuwa (poprawki w `import-config.json`).
 - Najpierw arkusz testowy; przed przejściem na właściwy czyścimy dane w telefonie.
   W 3.7: świeży eksport starych arkuszy, codzienna kopia arkusza na Drive (30 ostatnich),
-  test „nowego telefonu” (usunięcie ikony i ponowne dodanie).
+  test „nowego telefonu” (usunięcie ikony i ponowne dodanie). Przejście: `apps-script/README.md`, sekcja H;
+  gry z arkusza testowego nie przechodzą do właściwego (wszystkie są testowe – potwierdzone).
+- Kopie zapasowe: **osobny** projekt Apps Script „Remik Kopie” (`remik-kopie.gs`, bez wdrożenia), bo
+  kopiowanie wymaga uprawnienia do całego Dysku – API (dostęp „Każdy”) zostaje przy `@OnlyCurrentDoc`.
+  ID arkusza (`ID_ARKUSZA`) i folderu tylko we właściwościach skryptu. Stare kopie → kosz, nie trwałe usunięcie.
 - Kroki: 3.1 API ping + ustawienia; 3.2 wysyłanie i kolejka + historia (+ testy: edycja w trakcie
   wysyłania, HTML = błąd, brak wyniku dla `seq`, odrzucony nie blokuje); 3.3 pobieranie i pierwsze
   uruchomienie; 3.4 nowa gra; 3.5 wpis rundy; 3.6 edycja/cofanie/koniec/usunięcie;
