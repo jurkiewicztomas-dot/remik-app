@@ -7,6 +7,7 @@ import type { DaneRemika } from './model/typy.ts'
 import PasekStanu from './PasekStanu.tsx'
 import EkranGry from './EkranGry.tsx'
 import NowaGra from './NowaGra.tsx'
+import Statystyki from './Statystyki.tsx'
 import Ustawienia from './Ustawienia.tsx'
 
 const dataBuilda = new Date(__BUILD_DATE__).toLocaleString('pl-PL', {
@@ -25,7 +26,7 @@ function App() {
   const [grupaId, setGrupaId] = useState<string | null>(null)
   const [komunikat, setKomunikat] = useState<string | null>(null)
   const [trwa, setTrwa] = useState(false)
-  const [widok, setWidok] = useState<'gry' | 'ustawienia' | 'nowaGra' | 'gra'>('gry')
+  const [widok, setWidok] = useState<'gry' | 'ustawienia' | 'nowaGra' | 'gra' | 'statystyki'>('gry')
   const [otwartaGra, setOtwartaGra] = useState<string | null>(null)
 
   useEffect(() => {
@@ -70,6 +71,7 @@ function App() {
   const grupy = dane ? [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')) : []
 
   if (widok === 'ustawienia') return <Ustawienia onWroc={() => setWidok('gry')} />
+  if (widok === 'statystyki' && dane) return <Statystyki dane={dane} onWroc={() => setWidok('gry')} />
   if (widok === 'nowaGra' && dane) {
     // po założeniu gry od razu otwieramy jej ekran – można wpisywać pierwszą rundę
     return (
@@ -94,6 +96,9 @@ function App() {
         <div className="przyciski">
           <button type="button" className="przycisk" onClick={() => setWidok('nowaGra')} disabled={!dane}>
             Nowa gra
+          </button>
+          <button type="button" className="przycisk drugi" onClick={() => setWidok('statystyki')} disabled={!dane}>
+            Statystyki
           </button>
           <label className={`przycisk${trwa ? ' wylaczony' : ''}`}>
             {trwa ? 'Wczytuję…' : 'Importuj'}

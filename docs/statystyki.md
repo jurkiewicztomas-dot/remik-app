@@ -27,6 +27,7 @@ Kod (bez Reacta – w etapie 7 zbudujemy na nim kreator statystyk):
 |---|---|
 | `src/model/statystyki/zbiorGier.ts` | `przygotujGry` (gry do statystyk), `filtrujGry` (filtr), `porownajChronologicznie` |
 | `src/model/statystyki/silnik.ts` | `policzStatystyki(gry)` → `{ gier, rund, gracze[] }` |
+| `src/model/statystyki/karty.ts` | `kartyGraczy` – teksty kart na ekran |
 | `src/model/statystyki/daneTestowe.ts` | budowanie fikcyjnych gier do testów |
 | `*.test.ts` obok | testy z ręcznie policzonymi wynikami |
 
@@ -92,6 +93,14 @@ Szczegóły:
   różną liczbę rund), maksymalna liczba punktów (data), udziały + wygrana, średnie.
 
 Układ na iPhonie: rozwijana karta na gracza.
+
+**Wyświetlanie** (`src/model/statystyki/karty.ts` – wynik silnika → teksty; ekran `src/Statystyki.tsx`):
+
+- Karty w kolejności rankingu; przy remisie miejsc – alfabetycznie po imieniu.
+- Liczby po polsku: przecinek, minus „−”. Średnie i procenty z jednym miejscem po przecinku.
+- Cztery udziały sposobów pokazują razem dokładnie 100,0% (metoda największych reszt: każdy w dół,
+  brakujące dziesiąte dostają udziały z największą resztą). „Wygrana” % = suma pokazanych % super win i win.
+- Brak danych (także brak miejsca rozgrywek) → „—”.
 
 ---
 
@@ -171,3 +180,4 @@ Uzupełnione w kroku 4f. Uzgodnione założenia:
 | 5 | 2026-12-06 | Remis przy maksimach | Najnowszy wynik (gra, potem runda). |
 | 6 | 2026-12-06 | Joker | Liczone tylko rundy z zapisaną informacją (`joker` ≠ null). |
 | 7 | 2026-12-06 | Testy | Tylko dane fikcyjne (Gracz A–F, Miejsce X–Y), wyniki policzone ręcznie. Sprawdzenie na prawdziwych danych – jednorazowym skryptem poza repo, wyniki nie trafiają do repo. |
+| 8 | 2026-12-06 | Procenty | Jedno miejsce po przecinku; cztery udziały zawsze razem 100,0% (największe reszty). |

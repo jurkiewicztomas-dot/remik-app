@@ -648,3 +648,153 @@ h2 {
 .akcje-gry .komunikat {
   margin: 0;
 }
+
+/* --- Statystyki (krok 4b) --- */
+
+.przelacznik {
+  display: flex;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.przelacznik button {
+  flex: 1;
+  min-height: 40px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--tekst);
+  font: inherit;
+  font-weight: 600;
+}
+
+.przelacznik button[aria-pressed='true'] {
+  background: var(--tekst);
+  color: var(--sukno);
+}
+
+.przelacznik button:disabled {
+  color: var(--przygaszony);
+}
+
+.przelacznik small {
+  font-weight: 400;
+}
+
+.podsumowanie-statystyk {
+  margin: 16px 0 0;
+}
+
+.karty {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.karta {
+  border-radius: 12px;
+  background: var(--sukno-jasne);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Zwinięta karta: strzałka | miejsce | imię | suma, pod imieniem liczba gier */
+.karta summary {
+  display: grid;
+  grid-template-columns: 0.8em 1.8em 1fr auto;
+  gap: 0 8px;
+  padding: 10px 12px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.karta summary::-webkit-details-marker {
+  display: none;
+}
+
+.karta summary::before {
+  content: '▸';
+  color: var(--przygaszony);
+}
+
+.karta[open] summary::before {
+  content: '▾';
+}
+
+.karta summary .miejsce {
+  color: var(--przygaszony);
+}
+
+.karta summary .imie {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.karta summary .suma {
+  font-weight: 600;
+}
+
+.karta summary .gier {
+  grid-column: 3;
+  font-size: 0.8rem;
+  color: var(--przygaszony);
+}
+
+.karta dl,
+.karta table {
+  margin: 0 12px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 0.9rem;
+}
+
+.karta dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.karta dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.karta dt small {
+  display: block;
+  color: var(--przygaszony);
+}
+
+.karta table {
+  width: calc(100% - 24px);
+  border-collapse: collapse;
+}
+
+.karta th,
+.karta td {
+  padding: 3px 0;
+  text-align: right;
+  font-weight: 400;
+}
+
+.karta th:first-child {
+  text-align: left;
+}
+
+.karta thead th {
+  color: var(--przygaszony);
+}
+
+.karta td {
+  width: 4.5em;
+}
+
+.karta tfoot th,
+.karta tfoot td {
+  padding-top: 8px;
+  color: var(--zloty);
+}

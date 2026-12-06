@@ -43,7 +43,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
-  `silnik.ts`: `policzStatystyki`, `daneTestowe.ts`: fikcyjne gry do testów).
+  `silnik.ts`: `policzStatystyki`, `karty.ts`: teksty kart graczy, `daneTestowe.ts`: fikcyjne gry do testów).
+- `src/Statystyki.tsx` – ekran statystyk (przełącznik Globalne | Grupowe, rozwijana karta na gracza).
 - `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`).
 - `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
   (logika: `src/model/wpisRundy.ts`, `src/model/zmianyGry.ts`).

@@ -1,0 +1,120 @@
+// Testy kart graczy na fikcyjnych grach; oczekiwane teksty policzone ręcznie.
+import { describe, expect, it } from 'vitest'
+import { zbudujDane } from './daneTestowe.ts'
+import type { OpisGry } from './daneTestowe.ts'
+import { dziesiateProcenta, kartyGraczy, liczbaPL, sredniaPL } from './karty.ts'
+import { policzStatystyki } from './silnik.ts'
+import { przygotujGry } from './zbiorGier.ts'
+
+const karty = (gry: OpisGry[]) => {
+  const dane = zbudujDane(gry)
+  return kartyGraczy(policzStatystyki(przygotujGry(dane)), dane)
+}
+
+describe('formatowanie liczb', () => {
+  it('minus „−” i przecinek', () => {
+    expect([liczbaPL(-120), liczbaPL(0), liczbaPL(340)]).toEqual(['−120', '0', '340'])
+    expect([sredniaPL(54), sredniaPL(92.5), sredniaPL(-33.333), sredniaPL(null)]).toEqual(['54,0', '92,5', '−33,3', '—'])
+  })
+
+  it('wartość zaokrąglona do zera nie ma minusa', () => {
+    expect(sredniaPL(-0.04)).toBe('0,0')
+  })
+})
+
+describe('dziesiateProcenta – udziały razem dają 100,0%', () => {
+  it('trzy równe części: brakującą dziesiątą dostaje pierwsza', () => {
+    expect(dziesiateProcenta([0, 1, 1, 1])).toEqual([0, 334, 333, 333])
+  })
+
+  it('brakująca dziesiąta idzie do największej reszty', () => {
+    // 1/7 = 142,857…; 2/7 = 285,714…; 4/7 = 571,428… → w dół 998, dwie dziesiąte: reszty 0,857 i 0,714
+    expect(dziesiateProcenta([1, 2, 4])).toEqual([143, 286, 571])
+  })
+
+  it('brak rund → same null', () => {
+    expect(dziesiateProcenta([0, 0, 0, 0])).toEqual([null, null, null, null])
+  })
+})
+
+describe('kartyGraczy', () => {
+  // Gra z aplikacji: przy stole A(1) B(2) C(3). R1 rozdaje A, losuje C (Joker); R2 rozdaje B, losuje A;
+  // R3 rozdaje C, losuje B. Sumy: A −100+40+90 = 30, B 40−50+30 = 20, C 100+10−100 = 10
+  const gry: OpisGry[] = [
+    {
+      id: 'ga_1', grupa: 'gr_1', data: '2024-03-01', miejsce: 'lk_x', gracze: ['gc_a', 'gc_b', 'gc_c'],
+      przyStole: true, joker: [true, false, false],
+      rundy: [[-100, 40, 100], [40, -50, 10], [90, 30, -100]],
+    },
+  ]
+
+  it('kolejność wg rankingu sum', () => {
+    expect(karty(gry).map((k) => [k.miejsce, k.imie, k.suma])).toEqual([
+      [1, 'Gracz C', '10'],
+      [2, 'Gracz B', '20'],
+      [3, 'Gracz A', '30'],
+    ])
+  })
+
+  it('komplet tekstów karty', () => {
+    // Gracz A: −100 super win, 40 wyjście, 90 bez wyjścia
+    expect(karty(gry)[2]).toEqual({
+      graczId: 'gc_a',
+      imie: 'Gracz A',
+      miejsce: 3,
+      suma: '30',
+      gier: 1,
+      rund: 3,
+      sredniaNaRunde: '10,0',
+      maxRunda: { punkty: '90', kiedyGdzie: '01.03.2024 · Miejsce X' },
+      maxGra: { punkty: '30', kiedyGdzie: '01.03.2024 · Miejsce X' },
+      sposoby: [
+        { status: 'super_win', nazwa: 'Super win', liczba: 1, procent: '33,4%' },
+        { status: 'win', nazwa: 'Win', liczba: 0, procent: '0,0%' },
+        { status: 'wyjscie', nazwa: 'Wyjście', liczba: 1, procent: '33,3%' },
+        { status: 'bez_wyjscia', nazwa: 'Bez wyjścia', liczba: 1, procent: '33,3%' },
+      ],
+      wygrana: { liczba: 1, procent: '33,4%' },
+      sredniaWyjscie: '40,0',
+      sredniaBezWyjscia: '90,0',
+      joker: { razy: '1 / 0', procent: '0,0%' },
+    })
+  })
+
+  it('Joker wylosowany', () => {
+    expect(karty(gry)[0].joker).toEqual({ razy: '1 / 1', procent: '100,0%' }) // Gracz C
+  })
+
+  it('historia bez miejsca rozgrywek i bez Jokera; gracz bez rund ma same „—”', () => {
+    const [a, f, e] = karty([
+      { id: 'ga_2', grupa: 'gr_2', data: '2024-02-05', miejsce: null, gracze: ['gc_a', 'gc_e', 'gc_f'], rundy: [[-50, 300, null]] },
+    ])
+    expect(a.suma).toBe('−50')
+    expect(a.maxRunda).toEqual({ punkty: '−50', kiedyGdzie: '05.02.2024 · —' })
+    expect(a.joker).toEqual({ razy: '—', procent: '—' })
+    expect(e.imie).toBe('Gracz E')
+    expect(f).toMatchObject({
+      imie: 'Gracz F',
+      gier: 1,
+      rund: 0,
+      sredniaNaRunde: '—',
+      maxRunda: { punkty: '—', kiedyGdzie: null },
+      maxGra: { punkty: '—', kiedyGdzie: null },
+      wygrana: { liczba: 0, procent: '—' },
+      sredniaWyjscie: '—',
+    })
+    expect(f.sposoby.map((s) => s.procent)).toEqual(['—', '—', '—', '—'])
+  })
+
+  it('remis w rankingu: to samo miejsce, karty alfabetycznie po imieniu', () => {
+    const wynik = karty([
+      // D i B po 40, A −50
+      { id: 'ga_3', grupa: 'gr_1', data: '2024-01-10', miejsce: 'lk_y', gracze: ['gc_d', 'gc_b', 'gc_a'], rundy: [[40, 40, -50]] },
+    ])
+    expect(wynik.map((k) => [k.miejsce, k.imie])).toEqual([[1, 'Gracz A'], [2, 'Gracz B'], [2, 'Gracz D']])
+  })
+
+  it('brak gier → brak kart', () => {
+    expect(karty([])).toEqual([])
+  })
+})
