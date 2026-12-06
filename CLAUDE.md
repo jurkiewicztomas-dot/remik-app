@@ -42,6 +42,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/` – kod aplikacji (`main.tsx` start, `App.tsx` ekran, `index.css` style).
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
+- `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
+  `silnik.ts`: `policzStatystyki`, `daneTestowe.ts`: fikcyjne gry do testów).
 - `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`).
 - `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
   (logika: `src/model/wpisRundy.ts`, `src/model/zmianyGry.ts`).
@@ -61,7 +63,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `public/` – pliki kopiowane bez zmian (ikony, favicon).
 - `vite.config.ts` – build, `base`, manifest i service worker.
 - `.github/workflows/deploy.yml` – publikacja na GitHub Pages.
-- `docs/` – dokumentacja projektowa (`model-danych.md`, `synchronizacja.md`) i lista kontrolna
+- `docs/` – dokumentacja projektowa (`model-danych.md`, `synchronizacja.md`, `statystyki.md`) i lista kontrolna
   pełnego testu (`test-3.7.md`).
 
 ## Komendy
@@ -196,6 +198,19 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 - Po zmianie kodu Apps Script trzeba wdrożyć **nową wersję tego samego wdrożenia**
   (adres się nie zmienia) – instrukcja w `apps-script/README.md`.
 
+## Statystyki (etap 4)
+
+Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
+
+- Jeden silnik `policzStatystyki(gry)` w `src/model/statystyki/silnik.ts` (bez Reacta – baza pod kreator
+  w etapie 7). Widoki różnią się TYLKO zbiorem gier: `filtrujGry(przygotujGry(dane), { grupaId?, lokalizacjaId? })`.
+- Definicje w skrócie: liczą się tylko gry zakończone i nieusunięte rundy; gry gracza = gry, w których jest
+  w `gra_gracze`, rundy = jego wiersze `rundy_wyniki`; ranking = suma rosnąco, remis 1, 1, 3, 4 (we wszystkich
+  widokach); cztery udziały sposobów = 100%, „wygrana” (super win + win) osobno; maksima z datą i miejscem,
+  remis → najnowszy; Joker tylko z rund, gdzie `joker` ≠ null.
+- Testy statystyk WYŁĄCZNIE na danych fikcyjnych (Gracz A–F, Grupa 1–2, Miejsce X–Y) z ręcznie policzonymi
+  wynikami. Sprawdzenie na prawdziwych danych tylko skryptem poza repo; jego wyniki nie trafiają do repo.
+
 ## Reguły gry
 
 - Mniej punktów = lepiej.
@@ -247,7 +262,7 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
    włączona, test „nowego telefonu” przeszedł)
 4. Statystyki
 5. Gość i kopie zapasowe
-   Kroki: 4.0 Joker (0.8.0), 4a silnik, 4b Globalne, 4c Grupowe/Gracze, 4d Miejsca, 4e ciekawostki,
+   Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik (0.8.1), 4b Globalne, 4c Grupowe/Gracze, 4d Miejsca, 4e ciekawostki,
    4f nowe statystyki.
 6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,
    zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)

@@ -199,6 +199,9 @@ Szczegóły: `docs/synchronizacja.md`, „Nowa gra (krok 3.4)”.
 
 ## 6. Statystyki (etap 4) – jak liczyć
 
+> Aktualne, pełne definicje: [`statystyki.md`](statystyki.md). Poniżej pierwotny zarys z etapu 2
+> (widok „Skład” zastąpiły widoki grupy i miejsca – patrz `statystyki.md`).
+
 Każda statystyka to te same obliczenia na innym **wycinku gier**:
 
 | Widok | Które gry |
