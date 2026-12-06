@@ -284,6 +284,9 @@ Klucze w `meta`:
   (`bledyRundy` – te same reguły co przy imporcie).
 - Zapis: wszystkie wiersze rundy jedną transakcją przez `zapiszRekordy` (runda trafia do kolejki
   w całości albo wcale); podwójne dotknięcie jest zablokowane. Zmiana Apps Script nie jest potrzebna.
+- Podsumowanie (0.6.1): tabela pod formularzem, nad „Przebiegiem gry”: gracze w kolumnach, wiersze =
+  miejsce, suma i liczba zakończeń rundy każdym sposobem (SUPER WIN / WIN / wyjście / bez wyjścia).
+  Liczone z rund tej jednej gry (`widokGry`), nic nie jest zapisywane; statystyki z wielu gier – etap 4.
 - Poza zakresem (krok 3.6): edycja, cofnięcie ostatniej rundy, koniec i usunięcie gry.
 - Pomysł na później (etap 6): dodanie zupełnie nowego gracza przy zakładaniu gry.
 

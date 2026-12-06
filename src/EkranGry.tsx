@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { zapiszRekordy } from './db/baza.ts'
-import { ocenRunde, widokGry, zbudujRunde } from './model/wpisRundy.ts'
+import { SPOSOBY_ZAKONCZENIA, ocenRunde, widokGry, zbudujRunde } from './model/wpisRundy.ts'
 import type { DaneRemika } from './model/typy.ts'
 
 /** "2024-03-01" → "01.03.2024" */
@@ -148,6 +148,48 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
         </form>
       )}
 
+      <h2 className="podtytul">Podsumowanie</h2>
+      <div className="tabela-rund podsumowanie">
+        <table>
+          <thead>
+            <tr>
+              <th aria-label="Wiersz" />
+              {widok.gracze.map((g) => (
+                <th key={g.graczId}>{g.imie}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Miejsce</th>
+              {widok.gracze.map((g) => (
+                <td key={g.graczId} className={g.miejsce === 1 ? 'wygrana' : undefined}>
+                  {g.miejsce}.
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th>Suma</th>
+              {widok.gracze.map((g) => (
+                <td key={g.graczId} className={g.miejsce === 1 ? 'wygrana' : undefined}>
+                  <strong>{punkty(g.suma)}</strong>
+                </td>
+              ))}
+            </tr>
+            {SPOSOBY_ZAKONCZENIA.map(({ status, opis }) => (
+              <tr key={status}>
+                <th>{opis}</th>
+                {widok.gracze.map((g) => (
+                  <td key={g.graczId} className={g.zakonczenia[status] === 0 ? 'zero' : undefined}>
+                    {g.zakonczenia[status]}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
       <h2 className="podtytul">Przebieg gry</h2>
       {widok.rundy.length === 0 ? (
         <p className="pusto">Nie ma jeszcze żadnej rundy.</p>
@@ -175,22 +217,6 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                 </tr>
               ))}
             </tbody>
-            <tfoot>
-              <tr>
-                <th>Σ</th>
-                {widok.gracze.map((g) => (
-                  <td key={g.graczId}>
-                    <strong>{punkty(g.suma)}</strong>
-                  </td>
-                ))}
-              </tr>
-              <tr>
-                <th>msc</th>
-                {widok.gracze.map((g) => (
-                  <td key={g.graczId}>{g.miejsce}.</td>
-                ))}
-              </tr>
-            </tfoot>
           </table>
         </div>
       )}

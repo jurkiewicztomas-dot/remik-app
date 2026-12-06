@@ -12,7 +12,17 @@ export interface GraczWGrze {
   miejscePrzyStole: number
   suma: number
   miejsce: number // miejsce w rankingu po dotychczasowych rundach
+  /** Ile razy gracz zakończył rundę każdym ze sposobów */
+  zakonczenia: Record<StatusRundy, number>
 }
+
+/** Sposoby zakończenia rundy w kolejności wyświetlania w podsumowaniu */
+export const SPOSOBY_ZAKONCZENIA: { status: StatusRundy; opis: string }[] = [
+  { status: 'super_win', opis: 'SUPER WIN' },
+  { status: 'win', opis: 'WIN' },
+  { status: 'wyjscie', opis: 'wyjście' },
+  { status: 'bez_wyjscia', opis: 'bez wyjścia' },
+]
 
 export interface RundaWidok {
   nr: number
@@ -35,6 +45,12 @@ export interface WidokGry {
 
 /** Kto rozdaje w rundzie `nr` (1, 2, …): miejsce ((nr − 1) mod liczba graczy) + 1 */
 export const rozdajacyRundy = (kolejnosc: string[], nr: number): string => kolejnosc[(nr - 1) % kolejnosc.length]
+
+function policzZakonczenia(wyniki: Pick<RundaWynik, 'status'>[]): Record<StatusRundy, number> {
+  const liczby: Record<StatusRundy, number> = { super_win: 0, win: 0, wyjscie: 0, bez_wyjscia: 0 }
+  for (const w of wyniki) liczby[w.status]++
+  return liczby
+}
 
 /**
  * Wszystko, co potrzebne ekranowi gry. Zwraca opis błędu, gdy gry nie da się prowadzić w aplikacji
@@ -81,6 +97,7 @@ export function widokGry(dane: DaneRemika, graId: string): WidokGry | { blad: st
       miejscePrzyStole: i + 1,
       suma: sumy.get(graczId)!,
       miejsce: msc.get(graczId)!,
+      zakonczenia: policzZakonczenia(wyniki.filter((w) => w.graczId === graczId)),
     })),
     rundy,
     nastepnaRunda,

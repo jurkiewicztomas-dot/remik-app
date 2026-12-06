@@ -75,6 +75,18 @@ describe('widokGry', () => {
     expect(w.rundy[1].punkty).toEqual({ gc_ala: -100, gc_bartek: 20, gc_celina: 30 })
   })
 
+  it('liczy, ile razy gracz zakończył rundę każdym sposobem', () => {
+    const w = widok(zRundami)
+    const zakonczenia = Object.fromEntries(w.gracze.map((g) => [g.imie, g.zakonczenia]))
+    expect(zakonczenia).toEqual({
+      Ala: { super_win: 1, win: 0, wyjscie: 1, bez_wyjscia: 0 },
+      Bartek: { super_win: 0, win: 1, wyjscie: 1, bez_wyjscia: 0 },
+      Celina: { super_win: 0, win: 0, wyjscie: 1, bez_wyjscia: 1 },
+    })
+    // gra bez rund: same zera
+    expect(widok().gracze.every((g) => Object.values(g.zakonczenia).every((n) => n === 0))).toBe(true)
+  })
+
   it('następna runda = największy numer + 1 (nawet gdy w danych jest luka)', () => {
     const z = { ...dane, rundyWyniki: [wynik(1, 'gc_ala', -50, 'win'), wynik(4, 'gc_ala', -50, 'win')] }
     expect(widok(z).nastepnaRunda).toBe(5)

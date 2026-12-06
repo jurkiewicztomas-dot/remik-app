@@ -541,3 +541,18 @@ h2 {
 .tabela-rund thead th:first-child {
   text-align: left;
 }
+
+/* Podsumowanie gry: pierwsza kolumna (nazwy wierszy) zostaje na miejscu przy przewijaniu w bok */
+.podsumowanie th:first-child {
+  position: sticky;
+  left: 0;
+  white-space: nowrap;
+  text-align: left;
+  color: var(--przygaszony);
+  font-weight: 400;
+  background: var(--sukno);
+}
+
+.podsumowanie td.zero {
+  color: var(--przygaszony);
+}
