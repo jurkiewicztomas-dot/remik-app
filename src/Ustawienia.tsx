@@ -1,0 +1,215 @@
+// Ekran ustawień: adres API, klucz, „Sprawdź połączenie” (docs/synchronizacja.md, krok 3.1).
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import {
+  idUrzadzenia,
+  pobierzOstatniPing,
+  pobierzUstawienia,
+  poprosOPamiecTrwala,
+  zapiszOstatniPing,
+  zapiszUstawienia,
+} from './db/baza.ts'
+import type { OstatniPing } from './db/baza.ts'
+import { czyOstrzecOZegarze, oczyscKlucz, ping, uwagaDoAdresu } from './sync/api.ts'
+import type { Ustawienia as UstawieniaApi, WynikPing } from './sync/api.ts'
+
+type StanPolaczenia =
+  | { rodzaj: 'brak' }
+  | { rodzaj: 'trwa' }
+  | { rodzaj: 'ok'; wynik: WynikPing }
+  | { rodzaj: 'blad'; komunikat: string }
+
+const opisBledu = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+/** 4200 → "4 s", 185000 → "3,1 min" */
+function czasTrwania(ms: number): string {
+  const s = Math.abs(ms) / 1000
+  return s < 60 ? `${Math.round(s)} s` : `${(s / 60).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} min`
+}
+
+/** Różnica dodatnia = zegar serwera jest „dalej”, czyli telefon się spóźnia */
+const kierunek = (ms: number) => (ms >= 0 ? 'spóźnia się' : 'spieszy się')
+
+const dataICzas = (iso: string) =>
+  new Date(iso).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
+
+interface Props {
+  onWroc: () => void
+}
+
+export default function Ustawienia({ onWroc }: Props) {
+  const [adres, setAdres] = useState('')
+  const [klucz, setKlucz] = useState('')
+  const [pokazKlucz, setPokazKlucz] = useState(false)
+  const [wczytano, setWczytano] = useState(false)
+  const [komunikat, setKomunikat] = useState<string | null>(null)
+  const [polaczenie, setPolaczenie] = useState<StanPolaczenia>({ rodzaj: 'brak' })
+  const [urzadzenie, setUrzadzenie] = useState<string | null>(null)
+  const [ostatni, setOstatni] = useState<OstatniPing | null>(null)
+  const [pamiec, setPamiec] = useState<boolean | null | undefined>(undefined)
+
+  useEffect(() => {
+    Promise.all([pobierzUstawienia(), idUrzadzenia(), pobierzOstatniPing(), poprosOPamiecTrwala()])
+      .then(([u, id, op, p]) => {
+        setAdres(u.adresApi)
+        setKlucz(u.klucz)
+        setUrzadzenie(id)
+        setOstatni(op)
+        setPamiec(p)
+        setWczytano(true)
+      })
+      .catch((e: unknown) => setKomunikat(`Nie udało się wczytać ustawień: ${opisBledu(e)}`))
+  }, [])
+
+  /** Zapisuje pola (po oczyszczeniu) i pokazuje oczyszczone wartości */
+  async function zapisz(): Promise<UstawieniaApi> {
+    const u = { adresApi: adres.trim(), klucz: oczyscKlucz(klucz) }
+    await zapiszUstawienia(u)
+    setAdres(u.adresApi)
+    setKlucz(u.klucz)
+    return u
+  }
+
+  async function onZapisz(e: FormEvent) {
+    e.preventDefault()
+    try {
+      await zapisz()
+      setKomunikat('Zapisano.')
+    } catch (blad) {
+      setKomunikat(`Nie udało się zapisać: ${opisBledu(blad)}`)
+    }
+  }
+
+  async function sprawdz() {
+    if (!urzadzenie) return
+    setKomunikat(null)
+    setPolaczenie({ rodzaj: 'trwa' })
+    try {
+      const u = await zapisz()
+      const wynik = await ping(u, urzadzenie)
+      const op = { arkusz: wynik.arkusz, czas: new Date().toISOString() }
+      await zapiszOstatniPing(op)
+      setOstatni(op)
+      setPolaczenie({ rodzaj: 'ok', wynik })
+    } catch (blad) {
+      setPolaczenie({ rodzaj: 'blad', komunikat: opisBledu(blad) })
+    }
+  }
+
+  const uwaga = uwagaDoAdresu(adres.trim())
+  const trwa = polaczenie.rodzaj === 'trwa'
+
+  return (
+    <main className="ekran">
+      <header className="naglowek">
+        <h1>Ustawienia</h1>
+        <button type="button" className="przycisk" onClick={onWroc}>
+          Wróć
+        </button>
+      </header>
+
+      <form className="formularz" onSubmit={onZapisz}>
+        <h2>Połączenie z arkuszem</h2>
+
+        <label className="pole" htmlFor="adres-api">
+          Adres API
+        </label>
+        <input
+          id="adres-api"
+          type="url"
+          inputMode="url"
+          placeholder="https://script.google.com/macros/s/…/exec"
+          value={adres}
+          onChange={(e) => setAdres(e.target.value)}
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          disabled={!wczytano}
+        />
+        {uwaga && <p className="wynik uwaga">⚠️ {uwaga}</p>}
+
+        <label className="pole" htmlFor="klucz-api">
+          Klucz
+        </label>
+        <div className="pole-z-przyciskiem">
+          {/* type="text" + maskowanie w CSS: iPhone nie proponuje zapisania „hasła” w pęku kluczy */}
+          <input
+            id="klucz-api"
+            type="text"
+            className={pokazKlucz ? undefined : 'zamaskowane'}
+            value={klucz}
+            onChange={(e) => setKlucz(e.target.value)}
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            disabled={!wczytano}
+          />
+          <button type="button" className="przycisk drugi" onClick={() => setPokazKlucz((p) => !p)}>
+            {pokazKlucz ? 'Ukryj' : 'Pokaż'}
+          </button>
+        </div>
+
+        <div className="przyciski">
+          <button type="submit" className="przycisk" disabled={!wczytano || trwa}>
+            Zapisz
+          </button>
+          <button
+            type="button"
+            className="przycisk drugi"
+            onClick={sprawdz}
+            disabled={!wczytano || trwa || !adres.trim() || !klucz.trim()}
+          >
+            {trwa ? 'Łączę…' : 'Sprawdź połączenie'}
+          </button>
+        </div>
+        <p className="podpowiedz">„Sprawdź połączenie” najpierw zapisuje wpisane dane.</p>
+
+        {komunikat && <p className="komunikat">{komunikat}</p>}
+
+        {polaczenie.rodzaj === 'ok' && (
+          <>
+            <p className="wynik ok">
+              ✅ Połączono z arkuszem „{polaczenie.wynik.arkusz}”.
+              <br />
+              Różnica zegarów: {czasTrwania(polaczenie.wynik.roznicaZegarowMs)}.
+            </p>
+            {czyOstrzecOZegarze(polaczenie.wynik.roznicaZegarowMs) && (
+              <p className="wynik uwaga">
+                ⚠️ Zegar telefonu {kierunek(polaczenie.wynik.roznicaZegarowMs)} o{' '}
+                {czasTrwania(polaczenie.wynik.roznicaZegarowMs)} względem serwera. Włącz w telefonie
+                Ustawienia → Ogólne → Data i czas → Ustaw automatycznie.
+              </p>
+            )}
+          </>
+        )}
+        {polaczenie.rodzaj === 'blad' && <p className="wynik blad">❌ {polaczenie.komunikat}</p>}
+      </form>
+
+      <section className="formularz">
+        <h2>To urządzenie</h2>
+        <dl className="informacje">
+          <dt>Ostatnie połączenie</dt>
+          <dd>{ostatni ? `„${ostatni.arkusz}”, ${dataICzas(ostatni.czas)}` : 'jeszcze nie było'}</dd>
+          <dt>Pamięć trwała</dt>
+          <dd>
+            {pamiec === undefined
+              ? '…'
+              : pamiec === true
+                ? 'tak'
+                : pamiec === false
+                  ? 'nie – system może usunąć dane przy braku miejsca'
+                  : 'nieobsługiwana przez przeglądarkę'}
+          </dd>
+          <dt>ID urządzenia</dt>
+          <dd className="kod">{urzadzenie ?? '…'}</dd>
+        </dl>
+      </section>
+
+      <footer className="wersja">
+        wersja {__APP_VERSION__} · {__APP_COMMIT__}
+      </footer>
+    </main>
+  )
+}

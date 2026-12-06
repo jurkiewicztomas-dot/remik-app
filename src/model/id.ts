@@ -3,7 +3,8 @@
 export const ALFABET_ID = '0123456789abcdefghjkmnpqrstvwxyz'
 export const DLUGOSC_ID = 10
 
-export type PrzedrostekId = 'gr_' | 'gc_' | 'lk_' | 'ga_'
+/** gr_ grupa, gc_ gracz, lk_ lokalizacja, ga_ gra, ur_ urządzenie (telefon – tylko w `meta`) */
+export type PrzedrostekId = 'gr_' | 'gc_' | 'lk_' | 'ga_' | 'ur_'
 
 /**
  * Zamienia bajty na ID: każdy bajt → jeden znak alfabetu.

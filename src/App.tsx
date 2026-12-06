@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { pobierzDane, wczytajImport } from './db/baza.ts'
+import { pobierzDane, poprosOPamiecTrwala, wczytajImport } from './db/baza.ts'
 import { listaGier } from './model/listaGier.ts'
 import { sprawdzPlikImportu } from './model/scalanie.ts'
 import type { DaneRemika } from './model/typy.ts'
+import Ustawienia from './Ustawienia.tsx'
 
 const dataBuilda = new Date(__BUILD_DATE__).toLocaleString('pl-PL', {
   dateStyle: 'short',
@@ -21,11 +22,14 @@ function App() {
   const [grupaId, setGrupaId] = useState<string | null>(null)
   const [komunikat, setKomunikat] = useState<string | null>(null)
   const [trwa, setTrwa] = useState(false)
+  const [widok, setWidok] = useState<'gry' | 'ustawienia'>('gry')
 
   useEffect(() => {
     pobierzDane()
       .then(setDane)
       .catch((e: unknown) => setKomunikat(`Nie udało się otworzyć bazy: ${String(e)}`))
+    // Prośba o pamięć trwałą – żeby iOS nie usunął danych przy braku miejsca (wynik w Ustawieniach)
+    void poprosOPamiecTrwala()
   }, [])
 
   async function importuj(e: ChangeEvent<HTMLInputElement>) {
@@ -53,14 +57,27 @@ function App() {
   const gry = useMemo(() => (dane ? listaGier(dane, grupaId) : []), [dane, grupaId])
   const grupy = dane ? [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')) : []
 
+  if (widok === 'ustawienia') return <Ustawienia onWroc={() => setWidok('gry')} />
+
   return (
     <main className="ekran">
       <header className="naglowek">
         <h1>Remik</h1>
-        <label className={`przycisk${trwa ? ' wylaczony' : ''}`}>
-          {trwa ? 'Wczytuję…' : 'Importuj'}
-          <input type="file" accept=".json,application/json" onChange={importuj} disabled={trwa} hidden />
-        </label>
+        <div className="przyciski">
+          <label className={`przycisk${trwa ? ' wylaczony' : ''}`}>
+            {trwa ? 'Wczytuję…' : 'Importuj'}
+            <input type="file" accept=".json,application/json" onChange={importuj} disabled={trwa} hidden />
+          </label>
+          <button
+            type="button"
+            className="przycisk ikona"
+            onClick={() => setWidok('ustawienia')}
+            aria-label="Ustawienia"
+            title="Ustawienia"
+          >
+            ⚙
+          </button>
+        </div>
       </header>
 
       {komunikat && <p className="komunikat">{komunikat}</p>}

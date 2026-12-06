@@ -42,13 +42,17 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/` – kod aplikacji (`main.tsx` start, `App.tsx` ekran, `index.css` style).
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier) + testy `*.test.ts`.
-- `src/db/baza.ts` – IndexedDB (otwarcie bazy, wczytanie importu, odczyt danych).
+- `src/Ustawienia.tsx` – ekran ustawień (adres API, klucz, „Sprawdź połączenie”).
+- `src/db/baza.ts` – IndexedDB (otwarcie bazy, wczytanie importu, odczyt danych, `meta`).
+- `src/sync/` – komunikacja z API w Apps Script (`api.ts`) + testy.
+- `apps-script/` – kod API do wklejenia w edytor Apps Script (`remik-api.gs`) i instrukcja
+  wdrożenia (`README.md`). Bez adresu i klucza.
 - `scripts/` – import historii: `import-historii.ts` (odczyt xlsx, zapis), `import-logika.ts`
   (budowa rekordów, testowana na fikcyjnych wierszach), `import-config.example.json`.
 - `public/` – pliki kopiowane bez zmian (ikony, favicon).
 - `vite.config.ts` – build, `base`, manifest i service worker.
 - `.github/workflows/deploy.yml` – publikacja na GitHub Pages.
-- `docs/` – dokumentacja projektowa (`model-danych.md`).
+- `docs/` – dokumentacja projektowa (`model-danych.md`, `synchronizacja.md`).
 
 ## Komendy
 
@@ -62,7 +66,6 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 | `npm run ikony` | regeneruje ikony PNG po zmianie `public/favicon.svg` |
 | `npm test` | testy (vitest) |
 | `npm run import` | import historii z Excela → `C:\Projekty\remik-dane\` (konfiguracja: `import-config.json` tamże) |
-emik-dane\` (konfiguracja: `import-config.json` tamże) |
 
 ## Publikacja
 
@@ -126,6 +129,46 @@ Zasady:
 - Stare pliki (Excel, arkusze Google) zostają bez zmian jako archiwum. Miejsca policzone z rund
   mogą się nieznacznie różnić od dawnego arkusza statystyk (brał je z `BAZA_GIER`) – to zamierzone.
 
+## Synchronizacja (etap 3)
+
+Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
+
+- Źródło prawdy: Arkusz Google + Apps Script. Każdy zapis w aplikacji = IndexedDB + wpis
+  w `kolejka` w jednej transakcji; wpis znika dopiero po potwierdzeniu serwera.
+- API: tylko `doPost`, `Content-Type: text/plain` (CORS). Zapytanie
+  `{wersja:1, klucz, urzadzenie, akcja, dane}`, odpowiedź `{ok, ...}` lub `{ok:false, blad}`.
+  `urzadzenie` = losowe ID telefonu (`ur_…`) w `meta`.
+- Akcje: `ping` (nazwa arkusza, czas serwera), `zapisz` (`[{seq, tabela, rekord}]`, upsert po
+  `id` gdy `zmieniono` nie jest starsze, LockService – brak blokady → `ok:false`, paczki po 500,
+  wynik dla **każdego** `seq`: `przyjety` | `starszy` | `odrzucony` + `powod`),
+  `pobierz` (wszystko, też `usunieto`).
+- Aplikacja: sukces tylko przy poprawnym JSON z `ok:true` i wyniku dla każdego wysłanego `seq`.
+  HTML, logowanie, limit, brak wyniku = błąd, kolejka bez zmian. `przyjety`/`starszy` → usuń
+  wpis **po `seq`** (nigdy po `rekordId`, nigdy całej kolejki); `odrzucony` → zostaje z błędem,
+  nie blokuje innych.
+- Zegar: serwer odrzuca `zmieniono` > jego zegar + 5 min; aplikacja pokazuje nazwę arkusza
+  i ostrzega przy różnicy zegarów > 2 min.
+- Arkusz: zakładka na tabelę, wiersz 1 = nazwy pól, kolumny po nazwie nagłówka (nieznane pole
+  → nowa kolumna), całe kolumny jako tekst, progi jako JSON. Nigdy `clear()`; zmienione wiersze
+  nadpisywane w miejscu, nowe dopisywane jednym `setValues`; `flush()` przed odpowiedzią.
+  Zakładka `_dziennik` tylko do dopisywania (czas, urzadzenie, tabela, id, zmieniono, wynik, rekord).
+- Klucz: losowy, generowany w skrypcie (`przygotuj()`), w Script Properties. Adres API i klucz
+  wpisywane w aplikacji (`meta`), **nigdy w repo**.
+- Telefon: `navigator.storage.persist()`; pasek stanu (arkusz, „czeka: N”, wiek najstarszej
+  zmiany, błędy); „Wyczyść dane” najpierw synchronizuje, przy niepustej kolejce blokada –
+  obejście tylko po wpisaniu USUŃ.
+- Gra: usuwanie miękkie z potwierdzeniem; edycja rund tylko w grze w toku; cofnąć można
+  tylko ostatnią rundę.
+- Najpierw arkusz testowy; przed przejściem na właściwy czyścimy dane w telefonie.
+  W 3.7: świeży eksport starych arkuszy, codzienna kopia arkusza na Drive (30 ostatnich),
+  test „nowego telefonu” (usunięcie ikony i ponowne dodanie).
+- Kroki: 3.1 API ping + ustawienia; 3.2 wysyłanie i kolejka + historia (+ testy: edycja w trakcie
+  wysyłania, HTML = błąd, brak wyniku dla `seq`, odrzucony nie blokuje); 3.3 pobieranie i pierwsze
+  uruchomienie; 3.4 nowa gra; 3.5 wpis rundy; 3.6 edycja/cofanie/koniec/usunięcie;
+  3.7 test i właściwy arkusz.
+- Po zmianie kodu Apps Script trzeba wdrożyć **nową wersję tego samego wdrożenia**
+  (adres się nie zmienia) – instrukcja w `apps-script/README.md`.
+
 ## Reguły gry
 
 - Mniej punktów = lepiej.
@@ -169,7 +212,7 @@ Zasady:
 1. Szkielet PWA ✅ (opublikowany, działa na iPhonie: offline i autoaktualizacja)
 2. Model danych i import historii ✅ (typy, IndexedDB, skrypt importu, przycisk „Importuj”,
    lista gier; import sprawdzony na iPhonie)
-3. Gra na żywo i synchronizacja ← następny
+3. Gra na żywo i synchronizacja ← w toku (3.1: API `ping` + ekran Ustawień)
 4. Statystyki
 5. Gość i kopie zapasowe
 6. Zarządzanie grupami

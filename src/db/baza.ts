@@ -2,7 +2,9 @@
 // Biblioteka `idb` zamienia zdarzenia IndexedDB na Promise i pilnuje typów.
 import { openDB } from 'idb'
 import type { DBSchema, IDBPDatabase } from 'idb'
+import { losoweId } from '../model/id.ts'
 import { czyNadpisac } from '../model/scalanie.ts'
+import type { Ustawienia } from '../sync/api.ts'
 import type {
   DaneRemika,
   Gra,
@@ -142,5 +144,59 @@ export async function pobierzDane(): Promise<DaneRemika> {
     gry: aktywne(gry),
     graGracze: aktywne(graGracze),
     rundyWyniki: aktywne(rundyWyniki),
+  }
+}
+
+// --- meta: ustawienia synchronizacji (docs/synchronizacja.md, rozdział 4) ---
+
+/** Adres API i klucz – tylko w telefonie, nigdy w repo */
+export async function pobierzUstawienia(): Promise<Ustawienia> {
+  const u = (await (await baza()).get('meta', 'ustawienia')) as Ustawienia | undefined
+  return u ?? { adresApi: '', klucz: '' }
+}
+
+export async function zapiszUstawienia(ustawienia: Ustawienia): Promise<void> {
+  await (await baza()).put('meta', ustawienia, 'ustawienia')
+}
+
+/**
+ * Losowe ID tego telefonu (`ur_…`), nadawane raz – przy pierwszym wywołaniu.
+ * Odczyt i zapis w jednej transakcji, więc dwa równoczesne wywołania nie dadzą dwóch ID.
+ */
+export async function idUrzadzenia(): Promise<string> {
+  const tx = (await baza()).transaction('meta', 'readwrite')
+  let id = (await tx.store.get('urzadzenie')) as string | undefined
+  if (!id) {
+    id = losoweId('ur_')
+    await tx.store.put(id, 'urzadzenie')
+  }
+  await tx.done
+  return id
+}
+
+/** Ostatnie udane połączenie z API */
+export interface OstatniPing {
+  arkusz: string
+  czas: string // ISO UTC, zegar telefonu
+}
+
+export async function pobierzOstatniPing(): Promise<OstatniPing | null> {
+  return ((await (await baza()).get('meta', 'ostatniPing')) as OstatniPing | undefined) ?? null
+}
+
+export async function zapiszOstatniPing(ping: OstatniPing): Promise<void> {
+  await (await baza()).put('meta', ping, 'ostatniPing')
+}
+
+/**
+ * Prośba o pamięć trwałą – system nie usunie wtedy IndexedDB przy braku miejsca.
+ * true/false = odpowiedź przeglądarki, null = przeglądarka tego nie obsługuje.
+ */
+export async function poprosOPamiecTrwala(): Promise<boolean | null> {
+  if (typeof navigator === 'undefined' || !navigator.storage?.persist) return null
+  try {
+    return (await navigator.storage.persisted()) || (await navigator.storage.persist())
+  } catch {
+    return null
   }
 }

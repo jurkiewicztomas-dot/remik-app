@@ -1,0 +1,224 @@
+# Synchronizacja – projekt (etap 3)
+
+Dokument opisuje, **jak telefon wymienia dane z Arkuszem Google** (API w Apps Script),
+jak kolejka offline chroni przed utratą danych i w jakich krokach powstaje etap 3.
+Typy rekordów i magazyny IndexedDB: [`model-danych.md`](model-danych.md).
+
+Wszystkie imiona, grupy i miejsca w przykładach są fikcyjne.
+
+---
+
+## 1. Zasady ogólne
+
+| Zasada | Co to znaczy w praktyce |
+|---|---|
+| Źródło prawdy | Arkusz Google + skrypt Apps Script (API zwracające JSON). |
+| Telefon | IndexedDB = kopia robocza + kolejka zmian do wysłania (działa offline). |
+| Zapis zmiany | Każdy zapis w aplikacji = rekord w IndexedDB **i** wpis w `kolejka` w **jednej transakcji** – albo oba, albo nic. |
+| Usunięcie z kolejki | Wpis znika **dopiero po potwierdzeniu serwera** (wynik `przyjety` albo `starszy` dla jego `seq`). |
+| Konflikty | Wygrywa nowszy `zmieniono`; przy równym – przychodzący (jak przy imporcie). |
+| Brak twardego usuwania | Także w arkuszu: usunięcie = `usunieto: true`, wiersz zostaje. |
+
+Wczytanie pliku importu też jest „zapisem w aplikacji”: rekordy, które import faktycznie
+wstawił albo nadpisał, trafiają do kolejki w tej samej transakcji (wdrożenie w kroku 3.2).
+Tak historia trafi do właściwego arkusza w kroku 3.7.
+
+---
+
+## 2. API (Apps Script, `apps-script/remik-api.gs`)
+
+### Transport
+
+- Tylko **`doPost`** (brak `doGet` – wejście na adres w przeglądarce nic nie zwraca).
+- Zapytanie wysyłane z `Content-Type: text/plain;charset=utf-8`. To „proste zapytanie”
+  w rozumieniu CORS – przeglądarka nie wysyła zapytania wstępnego (OPTIONS), którego
+  Apps Script nie obsługuje. Treść i tak jest JSON-em.
+- Klucz jest w **treści** zapytania, nigdy w adresie (adresy trafiają do logów i historii).
+- Wdrożenie: „Aplikacja internetowa”, wykonywana jako właściciel, dostęp „Każdy”.
+  Dostęp „Każdy” jest konieczny, bo aplikacja na telefonie nie loguje się do Google;
+  przed obcymi chroni klucz.
+
+### Format
+
+Zapytanie:
+
+```json
+{ "wersja": 1, "klucz": "…", "urzadzenie": "ur_k2m9xqa4dp", "akcja": "ping", "dane": null }
+```
+
+Odpowiedź – zawsze JSON:
+
+```json
+{ "ok": true, "...": "pola zależne od akcji" }
+{ "ok": false, "blad": "opis błędu po polsku" }
+```
+
+- `wersja` – wersja protokołu; serwer odrzuca inną niż obsługiwana.
+- `urzadzenie` – losowe ID telefonu (`ur_` + 10 znaków), nadawane przy pierwszym
+  uruchomieniu i trzymane w `meta`. Trafia do dziennika (`_dziennik`), żeby było wiadomo,
+  który telefon co zapisał.
+
+### Akcje
+
+| Akcja | `dane` | Odpowiedź (`ok: true`) |
+|---|---|---|
+| `ping` | – | `arkusz` (nazwa pliku arkusza), `czasSerwera` (ISO UTC), `wersjaApi` |
+| `zapisz` | `[{ seq, tabela, rekord }]`, najwyżej **500** wpisów | `czasSerwera`, `wyniki: [{ seq, wynik, powod? }]` – **dla każdego `seq`** |
+| `pobierz` | – | `czasSerwera`, `dane: { <tabela>: [ { <pole>: <tekst> } ] }` – wszystko, **także `usunieto`** |
+
+Wyniki `zapisz`:
+
+| Wynik | Kiedy | Co robi aplikacja |
+|---|---|---|
+| `przyjety` | rekord zapisany (nowy albo `zmieniono` ≥ tego w arkuszu) | usuwa wpis z kolejki **po `seq`** |
+| `starszy` | w arkuszu jest nowsza wersja rekordu | usuwa wpis po `seq` (nowszą wersję przyniesie `pobierz`) |
+| `odrzucony` + `powod` | błędny wpis: nieznana tabela, brak `id`, złe `zmieniono`, `zmieniono` z przyszłości | wpis **zostaje**, oznaczony błędem; nie blokuje innych |
+
+Zasady serwera przy `zapisz`:
+
+- **upsert po `id`**: nowy wiersz albo nadpisanie istniejącego, gdy przychodzące
+  `zmieniono` nie jest starsze;
+- odrzuca `zmieniono` późniejsze niż **zegar serwera + 5 min** (zepsuty zegar telefonu
+  nie może „zabetonować” rekordu na przyszłość);
+- **LockService** – jeden zapis naraz; brak blokady w ciągu 30 s → `ok: false`
+  (aplikacja spróbuje później, kolejka bez zmian);
+- **zapis blokowy**: zmienione wiersze nadpisywane w miejscu, nowe dopisywane jednym
+  `setValues`; `SpreadsheetApp.flush()` **przed** wysłaniem odpowiedzi;
+- więcej niż 500 wpisów → `ok: false` (aplikacja wysyła paczkami po 500).
+
+### Jak aplikacja ocenia odpowiedź
+
+Sukces **tylko** gdy odpowiedź jest poprawnym JSON-em z `ok: true` **i** (dla `zapisz`)
+zawiera wynik dla **każdego** wysłanego `seq`. Każdy inny przypadek = błąd, kolejka bez zmian:
+
+- strona HTML (np. logowanie Google, błąd wdrożenia, limit Google),
+- błąd sieci, przekroczony czas, kod HTTP inny niż 2xx,
+- `ok: false`,
+- brak wyniku dla któregoś `seq` (ten wpis zostaje w kolejce).
+
+Wpisy usuwane są **zawsze po `seq`** – nigdy po `rekordId` i nigdy cała kolejka naraz.
+Jeśli w czasie wysyłania rekord zmieni się jeszcze raz, nowa zmiana ma nowy `seq`
+i zostaje w kolejce.
+
+### Zegar
+
+- `ping` zwraca `czasSerwera`. Aplikacja liczy różnicę względem środka czasu zapytania
+  i **ostrzega przy różnicy > 2 min** (prośba o automatyczną datę i godzinę w telefonie).
+- Serwer odrzuca rekordy ze `zmieniono` > zegar serwera + 5 min (patrz wyżej).
+
+---
+
+## 3. Arkusz
+
+- Jedna zakładka na tabelę, nazwy jak magazyny IndexedDB: `grupy`, `gracze`,
+  `grupa_gracze`, `lokalizacje`, `gry`, `gra_gracze`, `rundy_wyniki`.
+- Wiersz 1 = nazwy pól. **Kolumny szukane po nazwie nagłówka**, nie po pozycji –
+  można je przestawiać. Nieznane pole rekordu → nowa kolumna na końcu.
+- **Całe kolumny w formacie tekstowym** (`@`) – arkusz nie zamienia `2024-03-01` na datę,
+  a `007` na liczbę. Nowe wiersze też dostają format tekstowy przed zapisem.
+- Zapis wartości w komórce (robi serwer): tekst bez zmian, liczba → tekst, `true`/`false`
+  → `TRUE`/`FALSE`, `null` → pusta komórka, obiekt (np. `progi`) → JSON.
+- `pobierz` zwraca komórki jako tekst; z powrotem na liczby, wartości logiczne, `null`
+  i obiekty zamienia **aplikacja** (zna typy pól).
+- **Nigdy `clear()`** ani usuwanie wierszy przez skrypt.
+- Zakładka **`_dziennik`** – tylko dopisywanie, po jednym wierszu na każdy wpis `zapisz`:
+  `czas` (serwera), `urzadzenie`, `tabela`, `id`, `zmieniono`, `wynik` (z powodem
+  odrzucenia), `rekord` (JSON). Pozwala odtworzyć każdą zmianę.
+- Zakładki i nagłówki tworzy funkcja `przygotuj()` (uruchamiana ręcznie w edytorze;
+  można ją uruchomić wiele razy – nic nie kasuje).
+
+---
+
+## 4. Klucz, adres i ustawienia w telefonie
+
+- Klucz: losowy (32 znaki z alfabetu ID, w grupach po 4), generowany przez `przygotuj()`
+  i trzymany w **Script Properties** (Ustawienia projektu → Właściwości skryptu).
+  `nowyKlucz()` wymienia go, gdyby wyciekł.
+- Adres API i klucz użytkownik wpisuje w aplikacji (ekran Ustawienia) → `meta.ustawienia`.
+  **Nigdy w repo.**
+- Serwer porównuje klucz w stałym czasie (bez zdradzania, ile znaków się zgadza).
+
+Klucze w `meta`:
+
+| Klucz | Wartość |
+|---|---|
+| `ustawienia` | `{ adresApi, klucz }` |
+| `urzadzenie` | ID telefonu `ur_…` |
+| `ostatniPing` | `{ arkusz, czas }` – ostatnie udane połączenie |
+| `importy` | lista wczytanych importów (etap 2) |
+
+---
+
+## 5. Bezpieczeństwo danych w telefonie
+
+- Przy starcie aplikacja prosi o **pamięć trwałą** (`navigator.storage.persist()`), żeby
+  system nie usunął IndexedDB przy braku miejsca. Wynik widać w Ustawieniach.
+- **Pasek stanu** (krok 3.2): nazwa arkusza, „czeka: N”, wiek najstarszej niewysłanej
+  zmiany, liczba błędów (wpisy `odrzucony`, ostatni błąd wysyłania).
+- **„Wyczyść dane”** (krok 3.3): najpierw synchronizacja; gdy kolejka nie jest pusta –
+  blokada. Obejście tylko po wpisaniu słowa **USUŃ**.
+- Wpis w kolejce: `{ seq, tabela, rekordId, rekord, dodano, blad? }` (`blad` – powód
+  odrzucenia przez serwer).
+
+---
+
+## 6. Gra w aplikacji – zasady zmian
+
+- Grę można **usunąć** (miękko, po potwierdzeniu): gra, jej `gra_gracze` i `rundy_wyniki`
+  dostają `usunieto: true`.
+- **Edycja rund tylko w grze w toku.** Gra zakończona jest tylko do odczytu.
+- **Cofnąć można tylko ostatnią rundę** (jej wyniki dostają `usunieto: true`; ponowny zapis
+  tej rundy nadpisuje te same ID – `graId:nrRundy:graczId`).
+- Koniec gry = `status: 'zakonczona'`.
+
+---
+
+## 7. Arkusz testowy i przejście na właściwy
+
+- Najpierw pracujemy na **arkuszu testowym** („Remik TEST”).
+- Przed przejściem na właściwy arkusz **czyścimy dane w telefonie** („Wyczyść dane”),
+  żeby testowe gry nie trafiły do prawdziwego arkusza.
+- Krok 3.7:
+  - **świeży eksport** starych arkuszy tuż przed przejściem (archiwum, poza repo);
+  - **codzienna kopia** arkusza na Drive (wyzwalacz czasowy, zostaje 30 ostatnich);
+  - test „nowego telefonu”: usunięcie ikony z ekranu początkowego, ponowne dodanie,
+    wpisanie ustawień i pobranie danych.
+
+---
+
+## 8. Kroki etapu 3
+
+| Krok | Zakres |
+|---|---|
+| 3.1 | API: `ping`, zakładki i klucz (`przygotuj`). Aplikacja: ekran Ustawień (adres, klucz, „Sprawdź połączenie”, ID urządzenia, pamięć trwała). |
+| 3.2 | Wysyłanie i kolejka (`zapisz`, `_dziennik`), import do kolejki, pasek stanu, testy (poniżej). |
+| 3.3 | Pobieranie (`pobierz`) i pierwsze uruchomienie (pusty telefon → pobranie wszystkiego), „Wyczyść dane”. |
+| 3.4 | Nowa gra (grupa, data, lokalizacja, gracze, kolejność przy stole). |
+| 3.5 | Wpis rundy (SUPER WIN / WIN, punkty, „R”, „Zapisz” tylko dla poprawnej rundy). |
+| 3.6 | Edycja rund w grze w toku, cofnięcie ostatniej rundy, koniec gry, usunięcie gry. |
+| 3.7 | Pełny test, kopie zapasowe, przejście na właściwy arkusz. |
+
+### Testy vitest w kroku 3.2
+
+- edycja rekordu **w trakcie** wysyłania nie znika z kolejki (nowy `seq` zostaje);
+- odpowiedź HTML = błąd, kolejka bez zmian;
+- brak wyniku dla któregoś `seq` = ten wpis zostaje;
+- `odrzucony` nie blokuje kolejnych wpisów (one są usuwane, on zostaje z błędem).
+
+---
+
+## 9. Rejestr decyzji (2026-12-06)
+
+| # | Temat | Decyzja |
+|---|---|---|
+| 1 | Źródło prawdy | Arkusz Google + Apps Script. Telefon: IndexedDB + kolejka w jednej transakcji. |
+| 2 | Transport | Tylko `doPost`, `text/plain` (CORS bez zapytania wstępnego), klucz w treści. |
+| 3 | Akcje | `ping`, `zapisz` (upsert, LockService, zapis blokowy, paczki po 500, wynik dla każdego `seq`), `pobierz` (wszystko, też usunięte). |
+| 4 | Ocena odpowiedzi | Sukces tylko przy JSON z `ok: true` i wyniku dla każdego `seq`; usuwanie z kolejki wyłącznie po `seq`. |
+| 5 | Zegar | Serwer odrzuca `zmieniono` > zegar + 5 min; aplikacja ostrzega przy różnicy > 2 min. |
+| 6 | Arkusz | Zakładka na tabelę, nagłówki w wierszu 1, kolumny po nazwie, format tekstowy, nigdy `clear()`, `_dziennik` tylko do dopisywania. |
+| 7 | Klucz | Losowy, w Script Properties; adres i klucz tylko w telefonie (`meta`). |
+| 8 | Urządzenie | Losowe ID `ur_…` w `meta`, wysyłane w każdym zapytaniu. |
+| 9 | Ochrona danych w telefonie | `storage.persist()`, pasek stanu, „Wyczyść dane” z blokadą i słowem USUŃ. |
+| 10 | Zmiany gry | Usuwanie gry miękkie z potwierdzeniem; edycja rund tylko w toku; cofanie tylko ostatniej rundy. |
+| 11 | Przejście na właściwy arkusz | Najpierw arkusz testowy; przed przejściem czyszczenie telefonu, świeży eksport, codzienna kopia na Drive (30 ostatnich). |

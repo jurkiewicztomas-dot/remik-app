@@ -212,7 +212,8 @@ Biblioteka **`idb`** (mała nakładka z obsługą Promise i typów TS). Baza `re
 | `meta` | klucz tekstowy | – | np. `ostatniaSynchronizacja`, lista wczytanych importów |
 
 - Rekordy `usunieto` odfiltrowujemy w pamięci (cała historia to ok. 2–3 tys. wierszy).
-- Wpis w `kolejka`: `{ seq, tabela, rekordId, rekord, dodano }`.
+- Wpis w `kolejka`: `{ seq, tabela, rekordId, rekord, dodano, blad? }` – zasady wysyłania
+  i klucze `meta` (`ustawienia`, `urzadzenie`, `ostatniPing`): [`synchronizacja.md`](synchronizacja.md).
 - Zmiana struktury bazy = podbicie wersji i migracja w `upgrade`.
 
 ---
