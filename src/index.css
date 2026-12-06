@@ -556,3 +556,22 @@ h2 {
 .podsumowanie td.zero {
   color: var(--przygaszony);
 }
+
+/* iOS: pole daty ma własną minimalną szerokość i wystaje poza ekran – wyrównujemy je do pól „Grupa” i „Miejsce” */
+.formularz input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  text-align: left;
+  background-color: #fff;
+  color: #000;
+}
+
+.formularz input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.2em;
+}
