@@ -92,7 +92,9 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Adres: `https://jurkiewicztomas-dot.github.io/remik-app/`.
 - Na iPhonie: Safari → Udostępnij → „Do ekranu początkowego”. Nowa wersja wczytuje się
   po ponownym otwarciu aplikacji (czasem trzeba ją zamknąć i otworzyć drugi raz).
-- Przy publikowaniu nowej wersji warto podbić `version` w `package.json`.
+- Numeracja wersji (`version` w `package.json`): numer kontynuuje obecny i nigdy się nie cofa.
+  Ostatnia liczba +1 przy każdym pushu ze zmianą widoczną dla użytkownika, środkowa przy
+  zakończeniu większego kroku.
 
 ## Model danych (format długi)
 
@@ -120,8 +122,7 @@ Zasady:
 - Brak twardego usuwania (`usunieto: true`).
 - Data gry: tekst `RRRR-MM-DD` (data lokalna). Wiele gier jednego dnia – sortowane po `utworzono`.
 - Ten sam człowiek = jeden rekord `gracze`, nawet gdy gra w kilku grupach.
-- Statystyki: globalnie (po `graczId`), według składu (zbiór graczy gry – odpowiednik dawnych
-  osobnych plików Excel) oraz z filtrami (lokalizacja, okres, grupa).
+- Statystyki: globalnie (po `graczId`) oraz w widokach grupy i miejsca.
   Remis w miejscach: ranking „1, 1, 3, 4”. Wygrana runda = win albo super win.
 
 ## Import historii (etap 2)
@@ -262,10 +263,12 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
 3. Gra na żywo i synchronizacja ✅ (3.1–3.7; telefon na właściwym arkuszu „Remik”, codzienna kopia
    włączona, test „nowego telefonu” przeszedł)
 4. Statystyki
-   Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze (0.10.0),
-   4d Miejsca, 4e ciekawostki, 4f nowe statystyki. Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
+   Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅ (0.10.0),
+   4d Miejsca, 4e ciekawostki, 4f nowe statystyki.
+   Kolejność dalszych prac: etap 4W (nowy wygląd, kroki W1–W5) → 4d, 4e, 4f.
+   Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Gość i kopie zapasowe
 6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,
    zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
-7. Kreator statystyk
+7. Kreator statystyk (w tym filtr po okresie)
 8. Dopieszczenie

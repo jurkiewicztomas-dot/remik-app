@@ -405,7 +405,7 @@ więc **kod Apps Script się nie zmieni**.
    transakcji co gra) i ochrona przed duplikatami imion. Powiązane z punktem 2 (gość w szybkiej grze).
 2. **„Szybka gra”** – opcja na liście grup dla pojedynczej gry, analizowanej osobno (analiza jednej gry
    jest już w „Podsumowaniu”). Propozycja: jedna wspólna grupa „Szybka gra” (bez stałego składu,
-   domyślne progi), skład wybierany przy każdej grze; statystyki „według składu” (etap 4) pasują
+   domyślne progi), skład wybierany przy każdej grze; statystyki grupy (etap 4) działają
    bez dodatkowej pracy. **Do ustalenia:** ta grupa musi być jednym rekordem wspólnym dla wszystkich
    urządzeń (stałe ID albo tworzenie raz), żeby telefony jej nie dublowały.
 3. **„+ Dodaj grupę”** na liście grup w „Nowa gra” – nazwa, lista graczy, progi punktów; potem
