@@ -84,7 +84,14 @@ Zasady serwera przy `zapisz`:
   (aplikacja spróbuje później, kolejka bez zmian);
 - **zapis blokowy**: zmienione wiersze nadpisywane w miejscu, nowe dopisywane jednym
   `setValues`; `SpreadsheetApp.flush()` **przed** wysłaniem odpowiedzi;
-- więcej niż 500 wpisów → `ok: false` (aplikacja wysyła paczkami po 500).
+- więcej niż 500 wpisów, wpis bez całkowitego `seq` albo powtórzony `seq` → `ok: false`
+  (aplikacja wysyła paczkami po 500);
+- wpisy przetwarzane są **w kolejności z paczki**; dwa wpisy tego samego `id` w jednej paczce
+  dają jeden wiersz (wygrywa nowszy `zmieniono`, starszy dostaje `starszy`);
+- zmienione wiersze zapisywane są odcinkami kolejnych numerów (jedno `setValues` na odcinek),
+  nowe wiersze – jednym `setValues` na tabelę, ze wcześniej ustawionym formatem tekstowym;
+- po wyjątku w trakcie zapisu odpowiedź to `ok: false`, a ponowne wysłanie tej samej paczki
+  jest bezpieczne (upsert po `id` jest idempotentny) – dlatego kolejka zostaje bez zmian.
 
 ### Jak aplikacja ocenia odpowiedź
 
@@ -99,6 +106,22 @@ zawiera wynik dla **każdego** wysłanego `seq`. Każdy inny przypadek = błąd,
 Wpisy usuwane są **zawsze po `seq`** – nigdy po `rekordId` i nigdy cała kolejka naraz.
 Jeśli w czasie wysyłania rekord zmieni się jeszcze raz, nowa zmiana ma nowy `seq`
 i zostaje w kolejce.
+
+### Kiedy aplikacja wysyła kolejkę (krok 3.2)
+
+- po zapisie zmiany (z opóźnieniem 1,5 s, żeby zebrać kilka zmian w jedną wysyłkę),
+- przy starcie aplikacji, po powrocie internetu (`online`) i po powrocie do aplikacji
+  (`visibilitychange`),
+- na żądanie: **Wyślij teraz** w Ustawieniach,
+- po błędzie ponawia po 60 s.
+
+Dwie wysyłki naraz są zablokowane; zmiana, która dojdzie w trakcie wysyłki, dostaje kolejny
+przebieg zaraz po niej. Limit czasu jednego zapytania `zapisz`: 60 s (zimny start Apps Script
++ zapis 500 wpisów).
+
+Wpis oznaczony błędem (`odrzucony`) **nie jest wysyłany automatycznie** – serwer odrzuciłby go
+w kółko. Wraca do wysyłania po kliknięciu **Ponów błędne** w Ustawieniach (po naprawie przyczyny,
+np. poprawie zegara telefonu). Powód błędu widać w Ustawieniach pod paskiem stanu.
 
 ### Zegar
 
@@ -190,8 +213,8 @@ Klucze w `meta`:
 
 | Krok | Zakres |
 |---|---|
-| 3.1 | API: `ping`, zakładki i klucz (`przygotuj`). Aplikacja: ekran Ustawień (adres, klucz, „Sprawdź połączenie”, ID urządzenia, pamięć trwała). |
-| 3.2 | Wysyłanie i kolejka (`zapisz`, `_dziennik`), import do kolejki, pasek stanu, testy (poniżej). |
+| 3.1 ✅ | API: `ping`, zakładki i klucz (`przygotuj`). Aplikacja: ekran Ustawień (adres, klucz, „Sprawdź połączenie”, ID urządzenia, pamięć trwała). |
+| 3.2 | Wysyłanie i kolejka (`zapisz`, `_dziennik`), import do kolejki, pasek stanu, testy (poniżej). Kod gotowy; test na prawdziwym arkuszu: `apps-script/README.md`, sekcja E. |
 | 3.3 | Pobieranie (`pobierz`) i pierwsze uruchomienie (pusty telefon → pobranie wszystkiego), „Wyczyść dane”. |
 | 3.4 | Nowa gra (grupa, data, lokalizacja, gracze, kolejność przy stole). |
 | 3.5 | Wpis rundy (SUPER WIN / WIN, punkty, „R”, „Zapisz” tylko dla poprawnej rundy). |
@@ -200,14 +223,30 @@ Klucze w `meta`:
 
 ### Testy vitest w kroku 3.2
 
+Aplikacja (`src/sync/wysylka.test.ts`, logika bez IndexedDB):
+
 - edycja rekordu **w trakcie** wysyłania nie znika z kolejki (nowy `seq` zostaje);
-- odpowiedź HTML = błąd, kolejka bez zmian;
-- brak wyniku dla któregoś `seq` = ten wpis zostaje;
-- `odrzucony` nie blokuje kolejnych wpisów (one są usuwane, on zostaje z błędem).
+- odpowiedź HTML = błąd, kolejka bez zmian; to samo przy błędzie sieci i `ok:false`;
+- brak wyniku dla któregoś `seq` = ten wpis zostaje (także wynik o nieznanej wartości
+  albo cudzym `seq`);
+- usuwanie po `seq`, nie po `rekordId`;
+- `odrzucony` nie blokuje kolejnych wpisów (one są usuwane, on zostaje z błędem)
+  i nie jest wysyłany ponownie, dopóki nie zostanie „ponowiony”;
+- paczki po 500; błąd w drugiej paczce nie cofa potwierdzonej pierwszej.
+
+Serwer (`apps-script/remik-api.test.ts`, kod `.gs` uruchamiany na atrapie arkusza):
+upsert i `starszy`, odrzucenie `zmieniono` z przyszłości, kolumny po nazwie (także po
+przestawieniu) i nowe kolumny, format tekstowy, zapis odcinkami, `_dziennik`, blokada,
+`flush()` na końcu, brak `clear()`/usuwania w kodzie.
+
+Zapis `rekord + wpis kolejki` w jednej transakcji (`zapiszRekordy`, `wczytajImport`) jest
+sprawdzony ręcznie w przeglądarce – testy w Node nie mają IndexedDB.
 
 ---
 
 ## 9. Rejestr decyzji (2026-12-06)
+
+Uzupełnienie z kroku 3.2 – tabela poniżej, wiersze 12–14.
 
 | # | Temat | Decyzja |
 |---|---|---|
@@ -222,3 +261,6 @@ Klucze w `meta`:
 | 9 | Ochrona danych w telefonie | `storage.persist()`, pasek stanu, „Wyczyść dane” z blokadą i słowem USUŃ. |
 | 10 | Zmiany gry | Usuwanie gry miękkie z potwierdzeniem; edycja rund tylko w toku; cofanie tylko ostatniej rundy. |
 | 11 | Przejście na właściwy arkusz | Najpierw arkusz testowy; przed przejściem czyszczenie telefonu, świeży eksport, codzienna kopia na Drive (30 ostatnich). |
+| 12 | Wpisy odrzucone | Nie są ponawiane automatycznie; wracają po „Ponów błędne”. Powód widoczny w Ustawieniach. |
+| 13 | Import do kolejki | `wczytajImport` dopisuje do kolejki wszystko, co faktycznie zapisał (w tej samej transakcji). Tak historia trafia do arkusza testowego, a po wyczyszczeniu telefonu – do właściwego. |
+| 14 | Jedyna droga zapisu | Zmiany z aplikacji tylko przez `zapiszRekordy` (rekordy + kolejka w jednej transakcji). |

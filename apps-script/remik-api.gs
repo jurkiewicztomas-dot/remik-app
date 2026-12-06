@@ -9,10 +9,17 @@
  *
  * Adnotacja @OnlyCurrentDoc (na górze) ogranicza uprawnienia skryptu do tego jednego arkusza.
  *
- * Krok 3.1: działa akcja `ping`. `zapisz` i `pobierz` dojdą w krokach 3.2 i 3.3.
+ * Krok 3.2: działają akcje `ping` i `zapisz`. `pobierz` dojdzie w kroku 3.3.
  */
 
 const WERSJA_API = 1;
+/** Największa paczka wpisów w jednym `zapisz` (aplikacja wysyła po tyle samo) */
+const MAX_WPISOW = 500;
+/** Rekord ze `zmieniono` późniejszym niż zegar serwera + tyle jest odrzucany (zepsuty zegar telefonu) */
+const MARGINES_ZEGARA_MS = 5 * 60 * 1000;
+const CZEKANIE_NA_BLOKADE_MS = 30 * 1000;
+/** Komórka arkusza mieści 50 000 znaków – rekord w dzienniku obcinamy z zapasem */
+const MAX_DLUGOSC_REKORDU_W_DZIENNIKU = 40000;
 const WLASCIWOSC_KLUCZA = 'KLUCZ_API';
 /** Alfabet jak w ID aplikacji – bez liter mylących się z cyframi (i, l, o, u) */
 const ALFABET = '0123456789abcdefghjkmnpqrstvwxyz';
@@ -117,8 +124,9 @@ function obsluzZapytanie(e) {
     case 'ping':
       return ping();
     case 'zapisz':
+      return zapisz(zapytanie.dane, zapytanie.urzadzenie);
     case 'pobierz':
-      return bladOdp('Akcja „' + zapytanie.akcja + '” jest jeszcze niedostępna (kolejny krok).');
+      return bladOdp('Akcja „pobierz” jest jeszcze niedostępna (kolejny krok).');
     default:
       return bladOdp('Nieznana akcja: ' + zapytanie.akcja);
   }
@@ -132,6 +140,296 @@ function ping() {
     arkusz: SpreadsheetApp.getActiveSpreadsheet().getName(),
     czasSerwera: new Date().toISOString(),
   };
+}
+
+// ---------------------------------------------------------------------------
+// Akcja `zapisz` (docs/synchronizacja.md, rozdział 2 i 3)
+// ---------------------------------------------------------------------------
+
+/**
+ * Zapis paczki wpisów [{seq, tabela, rekord}]. Zwraca wynik dla KAŻDEGO seq:
+ *   przyjety  – rekord zapisany (nowy wiersz albo nadpisany),
+ *   starszy   – w arkuszu jest nowsza wersja, nic nie zmieniono,
+ *   odrzucony – błędny wpis (z powodem); nie wpływa na pozostałe.
+ * Błąd całego zapytania (ok:false) – tylko gdy nie da się nic bezpiecznie zapisać
+ * (zły format, brak blokady, wyjątek). Aplikacja zostawia wtedy całą kolejkę;
+ * ponowne wysłanie jest bezpieczne, bo zapis jest idempotentny (upsert po id).
+ */
+function zapisz(wpisy, urzadzenie) {
+  const blad = sprawdzPaczke(wpisy);
+  if (blad) return bladOdp(blad);
+
+  const blokada = LockService.getScriptLock();
+  if (!blokada.tryLock(CZEKANIE_NA_BLOKADE_MS)) {
+    return bladOdp('Arkusz jest zajęty (trwa inny zapis). Spróbuj za chwilę.');
+  }
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const teraz = new Date();
+    const limitCzasu = teraz.getTime() + MARGINES_ZEGARA_MS;
+    const tabele = {};
+    const wyniki = wpisy.map(function (wpis) {
+      const wynik = przetworzWpis(ss, tabele, wpis, limitCzasu);
+      wynik.seq = wpis.seq;
+      return wynik;
+    });
+
+    Object.keys(tabele).forEach(function (nazwa) {
+      zapiszTabele(tabele[nazwa]);
+    });
+    dopiszDoDziennika(ss, teraz, urzadzenie, wpisy, wyniki);
+    SpreadsheetApp.flush(); // dane muszą być w arkuszu ZANIM aplikacja dostanie potwierdzenie
+
+    return { ok: true, czasSerwera: new Date().toISOString(), wyniki: wyniki };
+  } finally {
+    blokada.releaseLock();
+  }
+}
+
+/** Zwraca opis błędu albo null, gdy paczka ma poprawny kształt */
+function sprawdzPaczke(wpisy) {
+  if (!Array.isArray(wpisy)) return 'Pole „dane” musi być listą wpisów.';
+  if (wpisy.length > MAX_WPISOW) {
+    return 'Za dużo wpisów w jednej paczce: ' + wpisy.length + ' (najwyżej ' + MAX_WPISOW + ').';
+  }
+  const widziane = {};
+  for (let i = 0; i < wpisy.length; i++) {
+    const wpis = wpisy[i];
+    if (!wpis || typeof wpis !== 'object' || !Number.isInteger(wpis.seq)) {
+      return 'Wpis nr ' + (i + 1) + ' nie ma poprawnego „seq”.';
+    }
+    if (widziane['s' + wpis.seq]) return 'Powtórzony „seq”: ' + wpis.seq + '.';
+    widziane['s' + wpis.seq] = true;
+  }
+  return null;
+}
+
+/** Przetwarza jeden wpis w pamięci (bez zapisu do arkusza) i zwraca {wynik, powod?} */
+function przetworzWpis(ss, tabele, wpis, limitCzasu) {
+  const tabela = wpis.tabela;
+  if (typeof tabela !== 'string' || !Object.prototype.hasOwnProperty.call(TABELE, tabela)) {
+    return { wynik: 'odrzucony', powod: 'Nieznana tabela: ' + tabela + '.' };
+  }
+  const rekord = wpis.rekord;
+  if (!rekord || typeof rekord !== 'object' || Array.isArray(rekord)) {
+    return { wynik: 'odrzucony', powod: 'Rekord nie jest obiektem.' };
+  }
+  if (typeof rekord.id !== 'string' || rekord.id === '' || rekord.id.length > 200) {
+    return { wynik: 'odrzucony', powod: 'Brak poprawnego pola „id”.' };
+  }
+  const zmieniono = typeof rekord.zmieniono === 'string' ? Date.parse(rekord.zmieniono) : NaN;
+  if (isNaN(zmieniono)) {
+    return { wynik: 'odrzucony', powod: 'Brak poprawnego pola „zmieniono” (ISO 8601).' };
+  }
+  if (zmieniono > limitCzasu) {
+    return {
+      wynik: 'odrzucony',
+      powod: '„zmieniono” z przyszłości (' + rekord.zmieniono + ') – sprawdź zegar telefonu.',
+    };
+  }
+  const teksty = rekordNaTeksty(rekord);
+  if (typeof teksty === 'string') return { wynik: 'odrzucony', powod: teksty };
+
+  const t = tabele[tabela] || (tabele[tabela] = wczytajTabele(ss, tabela));
+  const kZmieniono = numerKolumny(t, 'zmieniono');
+  const istniejacy = t.indeks[rekord.id];
+
+  if (istniejacy === undefined) {
+    const wiersz = [];
+    ustawPola(t, wiersz, teksty);
+    t.nowe.push(wiersz);
+    t.indeks[rekord.id] = { nowy: true, i: t.nowe.length - 1 };
+    return { wynik: 'przyjety' };
+  }
+
+  const wiersze = istniejacy.nowy ? t.nowe : t.wiersze;
+  const stary = wiersze[istniejacy.i];
+  const zmienionoWArkuszu = Date.parse(String(stary[kZmieniono] === undefined ? '' : stary[kZmieniono]));
+  if (!isNaN(zmienionoWArkuszu) && zmieniono < zmienionoWArkuszu) return { wynik: 'starszy' };
+
+  const wiersz = stary.slice();
+  ustawPola(t, wiersz, teksty);
+  wiersze[istniejacy.i] = wiersz;
+  if (!istniejacy.nowy) t.zmienione[istniejacy.i] = true;
+  return { wynik: 'przyjety' };
+}
+
+/** Wartość komórki jako tekst (JSON nie przenosi NaN ani nieskończoności – dojdą jako null) */
+function naTekst(wartosc) {
+  if (wartosc === null || wartosc === undefined) return '';
+  if (typeof wartosc === 'boolean') return wartosc ? 'TRUE' : 'FALSE';
+  if (typeof wartosc === 'number' || typeof wartosc === 'string') return String(wartosc);
+  return JSON.stringify(wartosc);
+}
+
+/** {pole: tekst} dla rekordu albo tekst błędu (string) */
+function rekordNaTeksty(rekord) {
+  const teksty = {};
+  const pola = Object.keys(rekord);
+  for (let i = 0; i < pola.length; i++) {
+    const pole = pola[i];
+    if (!/^[A-Za-z0-9_]{1,40}$/.test(pole)) return 'Niedozwolona nazwa pola: ' + pole + '.';
+    teksty[pole] = naTekst(rekord[pole]);
+  }
+  return teksty;
+}
+
+/**
+ * Czyta całą zakładkę do pamięci. Kolumny rozpoznajemy po nagłówkach (wiersz 1),
+ * nie po pozycji. Brakującą zakładkę tworzymy.
+ */
+function wczytajTabele(ss, nazwa) {
+  let arkusz = ss.getSheetByName(nazwa);
+  if (!arkusz) {
+    przygotujZakladke(ss, nazwa, TABELE[nazwa]);
+    arkusz = ss.getSheetByName(nazwa);
+  }
+  const ostatniaKolumna = arkusz.getLastColumn();
+  const ostatniWiersz = arkusz.getLastRow();
+  const naglowki =
+    ostatniaKolumna > 0 ? arkusz.getRange(1, 1, 1, ostatniaKolumna).getValues()[0].map(String) : [];
+  const wiersze =
+    ostatniWiersz > 1 && ostatniaKolumna > 0
+      ? arkusz.getRange(2, 1, ostatniWiersz - 1, ostatniaKolumna).getValues()
+      : [];
+
+  const t = {
+    nazwa: nazwa,
+    arkusz: arkusz,
+    naglowki: naglowki,
+    kolumnPoczatkowo: naglowki.length,
+    ostatniWiersz: ostatniWiersz,
+    wiersze: wiersze, // wiersz arkusza nr (i + 2) = wiersze[i]
+    indeks: Object.create(null), // id → {nowy, i}
+    zmienione: {}, // i → true (nadpisane wiersze)
+    nowe: [], // wiersze do dopisania
+  };
+  const kId = numerKolumny(t, 'id');
+  for (let i = 0; i < wiersze.length; i++) {
+    const id = String(wiersze[i][kId] === undefined ? '' : wiersze[i][kId]);
+    if (id !== '' && t.indeks[id] === undefined) t.indeks[id] = { nowy: false, i: i };
+  }
+  return t;
+}
+
+/** Numer kolumny (od 0) o danej nazwie; nieznane pole → nowa kolumna na końcu */
+function numerKolumny(t, nazwa) {
+  let k = t.naglowki.indexOf(nazwa);
+  if (k === -1) {
+    t.naglowki.push(nazwa);
+    k = t.naglowki.length - 1;
+  }
+  return k;
+}
+
+function ustawPola(t, wiersz, teksty) {
+  Object.keys(teksty).forEach(function (pole) {
+    const k = numerKolumny(t, pole);
+    while (wiersz.length <= k) wiersz.push('');
+    wiersz[k] = teksty[pole];
+  });
+}
+
+function dopelnij(wiersz, szerokosc) {
+  const kopia = wiersz.slice();
+  while (kopia.length < szerokosc) kopia.push('');
+  return kopia;
+}
+
+/**
+ * Zapis jednej zakładki: nowe kolumny, zmienione wiersze (w miejscu, po ciągłych
+ * odcinkach) i nowe wiersze (jednym setValues). Nigdy clear().
+ */
+function zapiszTabele(t) {
+  const arkusz = t.arkusz;
+  const szerokosc = t.naglowki.length;
+
+  if (szerokosc > t.kolumnPoczatkowo) {
+    if (arkusz.getMaxColumns() < szerokosc) {
+      arkusz.insertColumnsAfter(arkusz.getMaxColumns(), szerokosc - arkusz.getMaxColumns());
+    }
+    const nowe = szerokosc - t.kolumnPoczatkowo;
+    arkusz.getRange(1, t.kolumnPoczatkowo + 1, arkusz.getMaxRows(), nowe).setNumberFormat('@');
+    arkusz
+      .getRange(1, t.kolumnPoczatkowo + 1, 1, nowe)
+      .setValues([t.naglowki.slice(t.kolumnPoczatkowo)])
+      .setFontWeight('bold');
+  }
+
+  // Zmienione wiersze: kolejne numery łączymy w odcinki – jedno setValues na odcinek
+  const numery = Object.keys(t.zmienione)
+    .map(Number)
+    .sort(function (a, b) {
+      return a - b;
+    });
+  let od = 0;
+  while (od < numery.length) {
+    let doo = od;
+    while (doo + 1 < numery.length && numery[doo + 1] === numery[doo] + 1) doo++;
+    const wartosci = [];
+    for (let j = od; j <= doo; j++) wartosci.push(dopelnij(t.wiersze[numery[j]], szerokosc));
+    arkusz.getRange(numery[od] + 2, 1, wartosci.length, szerokosc).setValues(wartosci);
+    od = doo + 1;
+  }
+
+  if (t.nowe.length > 0) {
+    const start = Math.max(t.ostatniWiersz, 1) + 1;
+    const ostatni = start + t.nowe.length - 1;
+    if (arkusz.getMaxRows() < ostatni) {
+      arkusz.insertRowsAfter(arkusz.getMaxRows(), ostatni - arkusz.getMaxRows());
+    }
+    const zakres = arkusz.getRange(start, 1, t.nowe.length, szerokosc);
+    zakres.setNumberFormat('@'); // format tekstowy PRZED zapisem, żeby Arkusze nie zamieniały wartości
+    zakres.setValues(
+      t.nowe.map(function (w) {
+        return dopelnij(w, szerokosc);
+      }),
+    );
+  }
+}
+
+/** Dziennik zmian: jeden wiersz na wpis, tylko dopisywanie. Kolumny po nazwie nagłówka. */
+function dopiszDoDziennika(ss, czas, urzadzenie, wpisy, wyniki) {
+  if (wpisy.length === 0) return;
+  let arkusz = ss.getSheetByName(DZIENNIK);
+  if (!arkusz) {
+    przygotujZakladke(ss, DZIENNIK, POLA_DZIENNIKA);
+    arkusz = ss.getSheetByName(DZIENNIK);
+  }
+  const ostatniaKolumna = arkusz.getLastColumn();
+  const naglowki =
+    ostatniaKolumna > 0 ? arkusz.getRange(1, 1, 1, ostatniaKolumna).getValues()[0].map(String) : [];
+  // Ta sama struktura co tabela danych, ale bez zmienianych wierszy – tylko dopisywanie
+  const t = {
+    arkusz: arkusz,
+    naglowki: naglowki,
+    kolumnPoczatkowo: naglowki.length,
+    ostatniWiersz: arkusz.getLastRow(),
+    wiersze: [],
+    zmienione: {},
+    nowe: [],
+  };
+
+  const czasTekst = czas.toISOString();
+  wpisy.forEach(function (wpis, i) {
+    const rekord = wpis.rekord && typeof wpis.rekord === 'object' ? wpis.rekord : {};
+    let json = JSON.stringify(wpis.rekord === undefined ? null : wpis.rekord);
+    if (json.length > MAX_DLUGOSC_REKORDU_W_DZIENNIKU) {
+      json = json.slice(0, MAX_DLUGOSC_REKORDU_W_DZIENNIKU) + '…';
+    }
+    const wiersz = [];
+    ustawPola(t, wiersz, {
+      czas: czasTekst,
+      urzadzenie: urzadzenie,
+      tabela: String(wpis.tabela),
+      id: String(rekord.id === undefined ? '' : rekord.id),
+      zmieniono: String(rekord.zmieniono === undefined ? '' : rekord.zmieniono),
+      wynik: wyniki[i].wynik + (wyniki[i].powod ? ': ' + wyniki[i].powod : ''),
+      rekord: json,
+    });
+    t.nowe.push(wiersz);
+  });
+  zapiszTabele(t);
 }
 
 // ---------------------------------------------------------------------------

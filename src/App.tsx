@@ -4,6 +4,7 @@ import { pobierzDane, poprosOPamiecTrwala, wczytajImport } from './db/baza.ts'
 import { listaGier } from './model/listaGier.ts'
 import { sprawdzPlikImportu } from './model/scalanie.ts'
 import type { DaneRemika } from './model/typy.ts'
+import PasekStanu from './PasekStanu.tsx'
 import Ustawienia from './Ustawienia.tsx'
 
 const dataBuilda = new Date(__BUILD_DATE__).toLocaleString('pl-PL', {
@@ -45,7 +46,7 @@ function App() {
       setKomunikat(
         `Wczytano. Nowe: ${w.dodane}, nadpisane: ${w.nadpisane}` +
           (w.pominiete ? `, pominięte (w telefonie są nowsze): ${w.pominiete}` : '') +
-          '.',
+          '. Zmiany idą do kolejki i zostaną wysłane do arkusza.',
       )
     } catch (blad) {
       setKomunikat(`Błąd importu: ${blad instanceof Error ? blad.message : String(blad)}`)
@@ -79,6 +80,8 @@ function App() {
           </button>
         </div>
       </header>
+
+      <PasekStanu onUstawienia={() => setWidok('ustawienia')} />
 
       {komunikat && <p className="komunikat">{komunikat}</p>}
 

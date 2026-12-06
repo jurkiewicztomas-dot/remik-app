@@ -10,7 +10,10 @@ import {
   zapiszUstawienia,
 } from './db/baza.ts'
 import type { OstatniPing } from './db/baza.ts'
+import PasekStanu from './PasekStanu.tsx'
 import { czyOstrzecOZegarze, oczyscKlucz, ping, uwagaDoAdresu } from './sync/api.ts'
+import { odswiezStan, ponowBledne, wyslijTeraz, zaplanujWysylke } from './sync/synchronizacja.ts'
+import { useStanSynchronizacji } from './sync/useStanSynchronizacji.ts'
 import type { Ustawienia as UstawieniaApi, WynikPing } from './sync/api.ts'
 
 type StanPolaczenia =
@@ -47,6 +50,7 @@ export default function Ustawienia({ onWroc }: Props) {
   const [urzadzenie, setUrzadzenie] = useState<string | null>(null)
   const [ostatni, setOstatni] = useState<OstatniPing | null>(null)
   const [pamiec, setPamiec] = useState<boolean | null | undefined>(undefined)
+  const sync = useStanSynchronizacji()
 
   useEffect(() => {
     Promise.all([pobierzUstawienia(), idUrzadzenia(), pobierzOstatniPing(), poprosOPamiecTrwala()])
@@ -74,6 +78,8 @@ export default function Ustawienia({ onWroc }: Props) {
     e.preventDefault()
     try {
       await zapisz()
+      await odswiezStan()
+      zaplanujWysylke() // po wpisaniu ustawień kolejka może ruszyć
       setKomunikat('Zapisano.')
     } catch (blad) {
       setKomunikat(`Nie udało się zapisać: ${opisBledu(blad)}`)
@@ -91,6 +97,8 @@ export default function Ustawienia({ onWroc }: Props) {
       await zapiszOstatniPing(op)
       setOstatni(op)
       setPolaczenie({ rodzaj: 'ok', wynik })
+      await odswiezStan()
+      zaplanujWysylke()
     } catch (blad) {
       setPolaczenie({ rodzaj: 'blad', komunikat: opisBledu(blad) })
     }
@@ -186,6 +194,38 @@ export default function Ustawienia({ onWroc }: Props) {
         )}
         {polaczenie.rodzaj === 'blad' && <p className="wynik blad">❌ {polaczenie.komunikat}</p>}
       </form>
+
+      <section className="formularz">
+        <h2>Synchronizacja</h2>
+        <PasekStanu />
+        <div className="przyciski">
+          <button type="button" className="przycisk drugi" onClick={() => void wyslijTeraz()} disabled={sync.wysylanie}>
+            {sync.wysylanie ? 'Wysyłam…' : 'Wyślij teraz'}
+          </button>
+          {sync.bledow > 0 && (
+            <button type="button" className="przycisk drugi" onClick={() => void ponowBledne()}>
+              Ponów błędne ({sync.bledow})
+            </button>
+          )}
+        </div>
+        {sync.bledne.length > 0 && (
+          <ul className="bledy-kolejki">
+            {sync.bledne.map((w) => (
+              <li key={w.seq}>
+                <span className="kod">
+                  {w.tabela} · {w.rekordId}
+                </span>
+                <br />
+                {w.blad}
+              </li>
+            ))}
+            {sync.bledow > sync.bledne.length && <li>…i {sync.bledow - sync.bledne.length} więcej.</li>}
+          </ul>
+        )}
+        <p className="podpowiedz">
+          Zmiany wysyłają się same: po zapisie, po powrocie internetu i po powrocie do aplikacji.
+        </p>
+      </section>
 
       <section className="formularz">
         <h2>To urządzenie</h2>

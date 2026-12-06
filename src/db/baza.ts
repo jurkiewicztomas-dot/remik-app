@@ -5,6 +5,7 @@ import type { DBSchema, IDBPDatabase } from 'idb'
 import { losoweId } from '../model/id.ts'
 import { czyNadpisac } from '../model/scalanie.ts'
 import type { Ustawienia } from '../sync/api.ts'
+import type { MagazynKolejki, WpisKolejki } from '../sync/wysylka.ts'
 import type {
   DaneRemika,
   Gra,
@@ -18,13 +19,7 @@ import type {
   RundaWynik,
 } from '../model/typy.ts'
 
-export interface WpisKolejki {
-  seq?: number
-  tabela: string
-  rekordId: string
-  rekord: Rekord
-  dodano: string
-}
+export type { WpisKolejki }
 
 export interface WczytanyImport {
   wygenerowano: string
@@ -96,8 +91,10 @@ export interface WynikWczytania {
 export async function wczytajImport(plik: PlikImportu): Promise<WynikWczytania> {
   const db = await baza()
   const nazwy = Object.values(MAGAZYNY)
-  const tx = db.transaction([...nazwy, 'meta' as const], 'readwrite')
+  const tx = db.transaction([...nazwy, 'kolejka' as const, 'meta' as const], 'readwrite')
   const wynik: WynikWczytania = { dodane: 0, nadpisane: 0, pominiete: 0 }
+  const kolejka = tx.objectStore('kolejka')
+  const dodano = new Date().toISOString()
 
   for (const [tabela, magazyn] of Object.entries(MAGAZYNY) as [keyof DaneRemika, (typeof nazwy)[number]][]) {
     const store = tx.objectStore(magazyn)
@@ -111,6 +108,8 @@ export async function wczytajImport(plik: PlikImportu): Promise<WynikWczytania> 
       else wynik.dodane++
       // Typ rekordu zgadza się z magazynem dzięki mapie MAGAZYNY
       await store.put(rekord as never)
+      // Każdy zapis idzie też do kolejki (w tej samej transakcji) – trafi do arkusza
+      await kolejka.add(nowyWpisKolejki(magazyn, rekord, dodano))
     }
   }
 
@@ -120,6 +119,7 @@ export async function wczytajImport(plik: PlikImportu): Promise<WynikWczytania> 
   await meta.put(importy, 'importy')
 
   await tx.done
+  powiadomOKolejce()
   return wynik
 }
 
@@ -199,4 +199,104 @@ export async function poprosOPamiecTrwala(): Promise<boolean | null> {
   } catch {
     return null
   }
+}
+
+// --- kolejka zmian do wysłania (docs/synchronizacja.md, rozdział 1) ---
+
+/** Magazyny z danymi gry (bez `kolejka` i `meta`) */
+export type NazwaMagazynuDanych = (typeof MAGAZYNY)[keyof typeof MAGAZYNY]
+
+export interface Zmiana {
+  tabela: NazwaMagazynuDanych
+  rekord: Rekord
+}
+
+/** `seq` nadaje IndexedDB (autoIncrement) – dlatego rzutowanie na pełny typ wpisu */
+function nowyWpisKolejki(tabela: string, rekord: Rekord, dodano: string): WpisKolejki {
+  return { tabela, rekordId: rekord.id, rekord, dodano } as WpisKolejki
+}
+
+const sluchaczeKolejki = new Set<() => void>()
+
+/** Wywoływane po każdym zapisie, który dodał wpisy do kolejki (uruchamia wysyłanie) */
+export function naZmianieKolejki(sluchacz: () => void): () => void {
+  sluchaczeKolejki.add(sluchacz)
+  return () => void sluchaczeKolejki.delete(sluchacz)
+}
+
+function powiadomOKolejce() {
+  sluchaczeKolejki.forEach((s) => s())
+}
+
+/**
+ * Jedyny sposób zapisu zmian z aplikacji: rekordy + wpisy w kolejce w JEDNEJ transakcji.
+ * Albo zapisze się wszystko, albo nic – nie ma zmiany, której nie ma w kolejce.
+ * Wywołujący sam ustawia `zmieniono` (i `utworzono` dla nowych rekordów).
+ */
+export async function zapiszRekordy(zmiany: Zmiana[]): Promise<void> {
+  if (zmiany.length === 0) return
+  const db = await baza()
+  const magazyny = [...new Set(zmiany.map((z) => z.tabela))]
+  const tx = db.transaction([...magazyny, 'kolejka' as const], 'readwrite')
+  const dodano = new Date().toISOString()
+  const operacje: Promise<unknown>[] = []
+  for (const { tabela, rekord } of zmiany) {
+    operacje.push(tx.objectStore(tabela).put(rekord as never))
+    operacje.push(tx.objectStore('kolejka').add(nowyWpisKolejki(tabela, rekord, dodano)))
+  }
+  await Promise.all([...operacje, tx.done])
+  powiadomOKolejce()
+}
+
+/** Magazyn kolejki dla logiki wysyłania (src/sync/wysylka.ts) */
+export const magazynKolejki: MagazynKolejki = {
+  async pobierz() {
+    return (await baza()).getAll('kolejka') // klucze rosnąco = rosnące seq
+  },
+  async usun(seqi) {
+    const tx = (await baza()).transaction('kolejka', 'readwrite')
+    for (const seq of seqi) void tx.store.delete(seq) // wyłącznie po seq
+    await tx.done
+  },
+  async oznaczBledy(bledy) {
+    const tx = (await baza()).transaction('kolejka', 'readwrite')
+    for (const [seq, blad] of bledy) {
+      const wpis = await tx.store.get(seq)
+      if (wpis) await tx.store.put({ ...wpis, blad })
+    }
+    await tx.done
+  },
+}
+
+export interface StatystykaKolejki {
+  czeka: number // wpisy do wysłania (bez błędu)
+  bledow: number // wpisy odrzucone przez serwer
+  najstarsza: string | null // `dodano` najstarszego wpisu (z błędem też)
+  bledne: WpisKolejki[] // do 5 pierwszych błędnych – do podglądu w Ustawieniach
+}
+
+export async function statystykaKolejki(): Promise<StatystykaKolejki> {
+  const wpisy = await (await baza()).getAll('kolejka')
+  const bledne = wpisy.filter((w) => w.blad)
+  return {
+    czeka: wpisy.length - bledne.length,
+    bledow: bledne.length,
+    najstarsza: wpisy.reduce<string | null>((n, w) => (n === null || w.dodano < n ? w.dodano : n), null),
+    bledne: bledne.slice(0, 5),
+  }
+}
+
+/** „Ponów błędne”: zdejmuje oznaczenie błędu, wpisy znów będą wysyłane. Zwraca ich liczbę. */
+export async function wyczyscBledyKolejki(): Promise<number> {
+  const tx = (await baza()).transaction('kolejka', 'readwrite')
+  let n = 0
+  for (const wpis of await tx.store.getAll()) {
+    if (!wpis.blad) continue
+    const { blad: _, ...bezBledu } = wpis
+    await tx.store.put(bezBledu)
+    n++
+  }
+  await tx.done
+  if (n > 0) powiadomOKolejce()
+  return n
 }

@@ -44,9 +44,11 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   miejsca, ID, scalanie importu, lista gier) + testy `*.test.ts`.
 - `src/Ustawienia.tsx` – ekran ustawień (adres API, klucz, „Sprawdź połączenie”).
 - `src/db/baza.ts` – IndexedDB (otwarcie bazy, wczytanie importu, odczyt danych, `meta`).
-- `src/sync/` – komunikacja z API w Apps Script (`api.ts`) + testy.
-- `apps-script/` – kod API do wklejenia w edytor Apps Script (`remik-api.gs`) i instrukcja
-  wdrożenia (`README.md`). Bez adresu i klucza.
+- `src/sync/` – komunikacja z API: `api.ts` (zapytania, ocena odpowiedzi, zegar), `wysylka.ts`
+  (czysta logika wysyłania kolejki, testowana), `synchronizacja.ts` (kiedy wysyłać, stan paska),
+  `useStanSynchronizacji.ts` (hook). `src/PasekStanu.tsx` – pasek stanu.
+- `apps-script/` – kod API do wklejenia w edytor Apps Script (`remik-api.gs`), jego test na atrapie
+  arkusza (`remik-api.test.ts`) i instrukcja wdrożenia (`README.md`). Bez adresu i klucza.
 - `scripts/` – import historii: `import-historii.ts` (odczyt xlsx, zapis), `import-logika.ts`
   (budowa rekordów, testowana na fikcyjnych wierszach), `import-config.example.json`.
 - `public/` – pliki kopiowane bez zmian (ikony, favicon).
@@ -166,6 +168,9 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
   wysyłania, HTML = błąd, brak wyniku dla `seq`, odrzucony nie blokuje); 3.3 pobieranie i pierwsze
   uruchomienie; 3.4 nowa gra; 3.5 wpis rundy; 3.6 edycja/cofanie/koniec/usunięcie;
   3.7 test i właściwy arkusz.
+- Zapis zmian z aplikacji TYLKO przez `zapiszRekordy` (`src/db/baza.ts`) – rekord + wpis kolejki
+  w jednej transakcji; `wczytajImport` dopisuje do kolejki wszystko, co zapisał. Wpisy odrzucone
+  przez serwer zostają z błędem i wracają po „Ponów błędne” (Ustawienia).
 - Po zmianie kodu Apps Script trzeba wdrożyć **nową wersję tego samego wdrożenia**
   (adres się nie zmienia) – instrukcja w `apps-script/README.md`.
 
@@ -212,7 +217,8 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 1. Szkielet PWA ✅ (opublikowany, działa na iPhonie: offline i autoaktualizacja)
 2. Model danych i import historii ✅ (typy, IndexedDB, skrypt importu, przycisk „Importuj”,
    lista gier; import sprawdzony na iPhonie)
-3. Gra na żywo i synchronizacja ← w toku (3.1: API `ping` + ekran Ustawień)
+3. Gra na żywo i synchronizacja ← w toku (3.1 ✅; 3.2: kod gotowy, do przetestowania na arkuszu –
+   `apps-script/README.md`, sekcja E)
 4. Statystyki
 5. Gość i kopie zapasowe
 6. Zarządzanie grupami

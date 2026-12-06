@@ -106,6 +106,9 @@ Z Notatnika na komputerze usuń adres i klucz (zamknij bez zapisywania).
 
 ## C. Zmiana kodu skryptu (kolejne kroki etapu 3)
 
+> **Krok 3.2 zmienia kod skryptu** (dochodzi akcja `zapisz`): wklej nowy `remik-api.gs`
+> i wdróż nową wersję według poniższych punktów, zanim zaczniesz test z sekcji E.
+
 Po wklejeniu nowej wersji `remik-api.gs` i zapisaniu (**Ctrl+S**) zmiana **nie działa od razu**
 dla aplikacji – trzeba wdrożyć nową wersję **tego samego** wdrożenia (adres się nie zmieni):
 
@@ -120,3 +123,45 @@ Nie wybieraj „Nowe wdrożenie” – powstałby nowy adres i trzeba by go wpis
 Gdyby klucz wyciekł: w edytorze wybierz funkcję **nowyKlucz** → **Uruchom**. Nowy klucz
 pojawi się w dzienniku wykonywania; stary przestaje działać od razu. Wpisz nowy w Ustawieniach
 aplikacji na każdym telefonie.
+
+---
+
+## E. Test wysyłania danych (krok 3.2)
+
+Po wdrożeniu nowej wersji skryptu (sekcja C) i po publikacji nowej wersji aplikacji.
+Testujesz na **arkuszu testowym** „Remik TEST”.
+
+### Na iPhonie (albo na komputerze w `npm run dev`)
+
+1. Otwórz aplikację. Na górze, pod nagłówkiem, jest **pasek stanu** z nazwą arkusza
+   i napisem „✓ wszystko wysłane” (gdy nic nie czeka).
+2. Kliknij **Importuj** i wybierz plik `remik-import.json` (ten z historią).
+   - Na iPhonie plik musi być dostępny w aplikacji Pliki (np. przez iCloud Drive lub Dysk Google).
+3. Po wczytaniu pasek pokaże **„czeka: N”** (N = liczba rekordów w pliku, to kilka tysięcy), a liczba zacznie maleć w skokach po 500:
+   dane wysyłają się paczkami. Całość może potrwać kilkadziesiąt sekund do kilku minut.
+   Aplikacji można w tym czasie używać.
+4. Gdy pasek pokaże **„✓ wszystko wysłane”**, zajrzyj do arkusza „Remik TEST”:
+   - zakładki `grupy`, `gracze`, `grupa_gracze`, `lokalizacje`, `gry`, `gra_gracze`,
+     `rundy_wyniki` są wypełnione (liczba wierszy = liczba rekordów),
+   - zakładka `_dziennik` ma po jednym wierszu na każdy wysłany rekord
+     (czas, urządzenie, tabela, id, wynik `przyjety`).
+5. Wczytaj ten sam plik jeszcze raz. Nowe wpisy w kolejce powstaną tylko dla rekordów,
+   które import faktycznie zapisał; po wysłaniu w arkuszu **nie przybędzie wierszy**
+   (upsert po `id`), a w `_dziennik` dojdą nowe wpisy.
+
+### Test odporności (opcjonalnie, ale warto)
+
+- **Tryb samolotowy:** włącz tryb samolotowy, wczytaj import. Pasek pokaże „czeka: N”.
+  Wyłącz tryb samolotowy – po kilku sekundach kolejka sama się opróżni.
+- **Zamknięcie aplikacji w trakcie:** zamknij aplikację (zamknij ją na liście otwartych
+  aplikacji), gdy „czeka” jest jeszcze duże. Po ponownym otwarciu wysyłanie rusza dalej,
+  nic nie ginie.
+- **Błędy:** jeśli pasek pokaże czerwony komunikat, przeczytaj go (np. „Serwer zwrócił
+  stronę HTML…” = problem z wdrożeniem; „Nieprawidłowy klucz”). Kolejka zostaje nietknięta,
+  a po naprawie dane wyślą się same (albo przyciskiem **Wyślij teraz** w Ustawieniach).
+
+### Dopisanie wpisów ręcznie w arkuszu
+
+Możesz dodać w arkuszu własną kolumnę (na końcu) albo zmienić kolejność kolumn – skrypt szuka
+kolumn po nazwie nagłówka. **Nie zmieniaj nazw nagłówków** w wierszu 1 i nie wpisuj nic
+w kolumnach `id` ani `zmieniono` istniejących wierszy.

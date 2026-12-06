@@ -284,3 +284,64 @@ h2 {
 .kod {
   font-family: ui-monospace, 'SF Mono', Consolas, monospace;
 }
+
+/* --- Pasek stanu synchronizacji --- */
+
+.pasek {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--sukno-jasne);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.pasek-linia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.pasek.ostrzezenie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(255, 216, 102, 0.18);
+  color: var(--zloty);
+}
+
+.pasek.blad {
+  background: rgba(220, 53, 69, 0.3);
+}
+
+.pasek-blad {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.formularz .pasek {
+  margin-top: 0;
+}
+
+.przycisk.maly {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.bledy-kolejki {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.bledy-kolejki li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(220, 53, 69, 0.3);
+}
