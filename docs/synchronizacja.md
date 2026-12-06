@@ -234,7 +234,8 @@ Klucze w `meta`:
 
 ## 7. Arkusz testowy i przejście na właściwy
 
-- Najpierw pracujemy na **arkuszu testowym** („Remik TEST”).
+- Najpierw pracujemy na **arkuszu testowym** („Remik TEST”). Od kroku 3.7 telefon działa na
+  właściwym arkuszu **„Remik”**; testowy zostaje do testów z komputera (`npm run dev`).
 - Przed przejściem na właściwy arkusz **czyścimy dane w telefonie** („Wyczyść dane”),
   żeby testowe gry nie trafiły do prawdziwego arkusza.
 - Krok 3.7:
@@ -276,7 +277,7 @@ Klucze w `meta`:
 | 3.4 ✅ | Nowa gra (grupa, data, lokalizacja, gracze, kolejność przy stole) – opis niżej. Sprawdzone na iPhonie. |
 | 3.5 ✅ | Wpis rundy (SUPER WIN / WIN, punkty, „R”, „Zapisz” tylko dla poprawnej rundy) – opis niżej. Sprawdzone na iPhonie. |
 | 3.6 ✅ | Poprawka rund w grze w toku, cofnięcie ostatniej rundy, koniec i wznowienie gry, usunięcie gry – opis niżej. Sprawdzone na iPhonie i w arkuszu testowym. |
-| 3.7 | Pełny test (`docs/test-3.7.md`), codzienna kopia arkusza (`remik-kopie.gs`, osobny projekt), przejście na właściwy arkusz (`apps-script/README.md`, sekcje G i H). Kod i instrukcje gotowe, do przejścia na iPhonie. |
+| 3.7 ✅ | Pełny test (`docs/test-3.7.md`), codzienna kopia arkusza (`remik-kopie.gs`, osobny projekt), przejście na właściwy arkusz (`apps-script/README.md`, sekcje G i H). Sprawdzone na iPhonie: test przeszedł, telefon na arkuszu „Remik”, kopie włączone, „nowy telefon” OK. |
 
 ### Nowa gra (krok 3.4)
 

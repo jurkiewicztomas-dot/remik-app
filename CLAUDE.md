@@ -170,7 +170,8 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 - Gra: usuwanie miękkie z potwierdzeniem; edycja rund tylko w grze w toku; cofnąć można
   tylko ostatnią rundę; zakończoną grę można wznowić tylko do 24 h od jej założenia (`utworzono`).
   Gier z historii aplikacja nie usuwa (poprawki w `import-config.json`).
-- Najpierw arkusz testowy; przed przejściem na właściwy czyścimy dane w telefonie.
+- Najpierw arkusz testowy; przed przejściem na właściwy czyścimy dane w telefonie. Od 3.7 telefon
+  działa na arkuszu **„Remik”**; „Remik TEST” zostaje do testów z komputera (`npm run dev`).
   W 3.7: świeży eksport starych arkuszy, codzienna kopia arkusza na Drive (30 ostatnich),
   test „nowego telefonu” (usunięcie ikony i ponowne dodanie). Przejście: `apps-script/README.md`, sekcja H;
   gry z arkusza testowego nie przechodzą do właściwego (wszystkie są testowe – potwierdzone).
@@ -238,8 +239,8 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 1. Szkielet PWA ✅ (opublikowany, działa na iPhonie: offline i autoaktualizacja)
 2. Model danych i import historii ✅ (typy, IndexedDB, skrypt importu, przycisk „Importuj”,
    lista gier; import sprawdzony na iPhonie)
-3. Gra na żywo i synchronizacja ← w toku (3.1 ✅, 3.2 ✅, 3.3 ✅, 3.4 ✅, 3.5 ✅, 3.6 ✅;
-   następny: 3.7 pełny test, kopie zapasowe, przejście na właściwy arkusz)
+3. Gra na żywo i synchronizacja ✅ (3.1–3.7; telefon na właściwym arkuszu „Remik”, codzienna kopia
+   włączona, test „nowego telefonu” przeszedł)
 4. Statystyki
 5. Gość i kopie zapasowe
 6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,
