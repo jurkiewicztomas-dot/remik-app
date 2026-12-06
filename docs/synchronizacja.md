@@ -251,8 +251,8 @@ Klucze w `meta`:
 | 3.1 ✅ | API: `ping`, zakładki i klucz (`przygotuj`). Aplikacja: ekran Ustawień (adres, klucz, „Sprawdź połączenie”, ID urządzenia, pamięć trwała). |
 | 3.2 ✅ | Wysyłanie i kolejka (`zapisz`, `_dziennik`), import do kolejki, pasek stanu, testy (poniżej). Sprawdzone na arkuszu testowym. |
 | 3.3 ✅ | Pobieranie (`pobierz`) i pierwsze uruchomienie (pusty telefon → pobranie wszystkiego), „Wyczyść dane”. Sprawdzone: test „nowego telefonu”. |
-| 3.4 | Nowa gra (grupa, data, lokalizacja, gracze, kolejność przy stole) – opis niżej. Kod gotowy, do przetestowania na iPhonie. |
-| 3.5 | Wpis rundy (SUPER WIN / WIN, punkty, „R”, „Zapisz” tylko dla poprawnej rundy). |
+| 3.4 ✅ | Nowa gra (grupa, data, lokalizacja, gracze, kolejność przy stole) – opis niżej. Sprawdzone na iPhonie. |
+| 3.5 | Wpis rundy (SUPER WIN / WIN, punkty, „R”, „Zapisz” tylko dla poprawnej rundy) – opis niżej. Kod gotowy, do przetestowania na iPhonie. |
 | 3.6 | Edycja rund w grze w toku, cofnięcie ostatniej rundy, koniec gry, usunięcie gry. |
 | 3.7 | Pełny test, kopie zapasowe, przejście na właściwy arkusz. |
 
@@ -270,6 +270,22 @@ Klucze w `meta`:
   i – tylko przy nowym miejscu – `lokalizacje`. Zmiana Apps Script nie jest potrzebna.
 - Gra w toku na liście: znaczek „w toku”, a bez rund – gracze w kolejności przy stole (R przy pierwszym).
   Do kroku 3.5 nie ma ekranu gry, a do 3.6 nie da się jej usunąć.
+
+### Wpis rundy (krok 3.5)
+
+- Ekran gry `src/EkranGry.tsx` (przycisk „Otwórz grę” przy grze w toku; po założeniu gry otwiera się
+  od razu), logika w `src/model/wpisRundy.ts` (testy w `wpisRundy.test.ts`). Gry historyczne
+  (bez kolejności przy stole) nie mają tego ekranu.
+- Numer rundy = największy zapisany numer + 1. Rozdaje miejsce `((n − 1) mod liczba graczy) + 1`
+  (znaczek „R” i `rozdawal: true` tylko u rozdającego).
+- Przyciski SUPER WIN / WIN wpisują progi grupy (−100 / −50); dotknięte drugi raz czyszczą pole.
+  Pozostałym wpisuje się punkty; status wynika z punktów. „Zapisz rundę” jest aktywne tylko, gdy
+  każdy gracz ma dozwolone punkty (`statusZPunktow`) i jest dokładnie jeden zwycięzca
+  (`bledyRundy` – te same reguły co przy imporcie).
+- Zapis: wszystkie wiersze rundy jedną transakcją przez `zapiszRekordy` (runda trafia do kolejki
+  w całości albo wcale); podwójne dotknięcie jest zablokowane. Zmiana Apps Script nie jest potrzebna.
+- Poza zakresem (krok 3.6): edycja, cofnięcie ostatniej rundy, koniec i usunięcie gry.
+- Pomysł na później (etap 6): dodanie zupełnie nowego gracza przy zakładaniu gry.
 
 ### Testy vitest w kroku 3.2
 

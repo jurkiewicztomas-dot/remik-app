@@ -438,3 +438,106 @@ h2 {
 .stol .rozdajacy {
   margin-left: 4px;
 }
+
+/* --- Ekran gry --- */
+
+.wpis-rundy {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wpis-rundy > li {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.wpis-rundy > li.zwyciezca-rundy {
+  outline: 2px solid var(--zloty);
+}
+
+.wpis-gracz {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.wpis-gracz .imie {
+  font-weight: 600;
+}
+
+.suma-gracza {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--przygaszony);
+}
+
+.wpis-pola {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wpis-pola input {
+  flex: 1;
+  min-width: 0;
+}
+
+.tabela-rund {
+  overflow-x: auto;
+}
+
+.tabela-rund table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela-rund th,
+.tabela-rund td {
+  padding: 6px 8px;
+  text-align: right;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tabela-rund thead th {
+  color: var(--przygaszony);
+  font-weight: 600;
+}
+
+.tabela-rund tbody th {
+  color: var(--przygaszony);
+  font-weight: 400;
+  text-align: left;
+}
+
+.tabela-rund td.wygrana {
+  color: var(--zloty);
+  font-weight: 600;
+}
+
+.tabela-rund tfoot th {
+  text-align: left;
+  color: var(--przygaszony);
+  font-weight: 400;
+}
+
+.rozdajacy.mini {
+  min-width: 0;
+  margin-left: 4px;
+  padding: 0 4px;
+  font-size: 0.65rem;
+}
+
+.przycisk-gry {
+  margin-top: 8px;
+}
+
+.tabela-rund thead th:first-child {
+  text-align: left;
+}
