@@ -43,7 +43,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
 - `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`).
-- `src/EkranGry.tsx` – ekran gry w toku, wpis rundy (logika: `src/model/wpisRundy.ts`).
+- `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
+  (logika: `src/model/wpisRundy.ts`, `src/model/zmianyGry.ts`).
 - `src/Ustawienia.tsx` – ekran ustawień (adres API, klucz, „Sprawdź połączenie”).
 - `src/db/baza.ts` – IndexedDB (otwarcie bazy, wczytanie importu, odczyt danych, `meta`).
 - `src/sync/` – komunikacja z API: `api.ts` (zapytania, ocena odpowiedzi, zegar), `wysylka.ts`
@@ -165,7 +166,8 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
   zmiany, błędy); „Wyczyść dane” najpierw synchronizuje, przy niepustej kolejce blokada –
   obejście tylko po wpisaniu USUŃ.
 - Gra: usuwanie miękkie z potwierdzeniem; edycja rund tylko w grze w toku; cofnąć można
-  tylko ostatnią rundę.
+  tylko ostatnią rundę; zakończoną grę można wznowić tylko do 24 h od jej założenia (`utworzono`).
+  Gier z historii aplikacja nie usuwa (poprawki w `import-config.json`).
 - Najpierw arkusz testowy; przed przejściem na właściwy czyścimy dane w telefonie.
   W 3.7: świeży eksport starych arkuszy, codzienna kopia arkusza na Drive (30 ostatnich),
   test „nowego telefonu” (usunięcie ikony i ponowne dodanie).
@@ -230,8 +232,8 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 1. Szkielet PWA ✅ (opublikowany, działa na iPhonie: offline i autoaktualizacja)
 2. Model danych i import historii ✅ (typy, IndexedDB, skrypt importu, przycisk „Importuj”,
    lista gier; import sprawdzony na iPhonie)
-3. Gra na żywo i synchronizacja ← w toku (3.1 ✅, 3.2 ✅, 3.3 ✅, 3.4 ✅; 3.5 wpis rundy: kod gotowy,
-   do przetestowania na iPhonie)
+3. Gra na żywo i synchronizacja ← w toku (3.1 ✅, 3.2 ✅, 3.3 ✅, 3.4 ✅, 3.5 ✅; 3.6 zmiany gry:
+   kod gotowy, do przetestowania na iPhonie)
 4. Statystyki
 5. Gość i kopie zapasowe
 6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,

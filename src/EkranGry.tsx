@@ -1,16 +1,39 @@
-// Ekran gry w toku (docs/synchronizacja.md, krok 3.5): wpis kolejnej rundy i przebieg gry.
-// Cała logika (sprawdzenie rundy, rekordy) jest w src/model/wpisRundy.ts i ma testy.
-import { useMemo, useRef, useState } from 'react'
+// Ekran gry (docs/synchronizacja.md, kroki 3.5–3.6): wpis kolejnej rundy, poprawka rundy, cofnięcie
+// ostatniej rundy, koniec / wznowienie gry i usunięcie gry. Cała logika (sprawdzenie rundy, rekordy)
+// jest w src/model/wpisRundy.ts i src/model/zmianyGry.ts i ma testy.
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { zapiszRekordy } from './db/baza.ts'
+import type { Zmiana } from './db/baza.ts'
 import { SPOSOBY_ZAKONCZENIA, ocenRunde, widokGry, zbudujRunde } from './model/wpisRundy.ts'
+import type { RundaWidok } from './model/wpisRundy.ts'
+import {
+  cofnijOstatniaRunde,
+  czyMoznaWznowic,
+  czyRundaZmieniona,
+  tekstyRundy,
+  usunGre,
+  wznowGre,
+  wznowienieDo,
+  zakonczGre,
+  zbudujPoprawkeRundy,
+} from './model/zmianyGry.ts'
 import type { DaneRemika } from './model/typy.ts'
 
 /** "2024-03-01" → "01.03.2024" */
 const dataPL = (data: string) => data.split('-').reverse().join('.')
 
+/** Data i godzina wg zegara telefonu, np. "02.05.2024, 20:15" */
+const dataGodzinaPL = (d: Date) =>
+  d.toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+
 /** Znak minus zamiast łącznika – ładniej wygląda przy liczbach ujemnych */
 const punkty = (n: number) => (n < 0 ? `−${-n}` : String(n))
+
+const opisBledu = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+/** Która operacja czeka na potwierdzenie (potwierdzenia na ekranie, jak w „Strefie ryzyka”) */
+type Potwierdzenie = 'cofnij' | 'zakoncz' | 'usun' | null
 
 interface Props {
   dane: DaneRemika
@@ -20,10 +43,22 @@ interface Props {
 
 export default function EkranGry({ dane, graId, onWroc }: Props) {
   const widok = useMemo(() => widokGry(dane, graId), [dane, graId])
-  const [teksty, setTeksty] = useState<Record<string, string>>({})
+  // Dwa osobne formularze: wpisane punkty nowej rundy nie przepadają, gdy poprawiamy starszą rundę
+  const [tekstyNowej, setTekstyNowej] = useState<Record<string, string>>({})
+  const [tekstyPoprawki, setTekstyPoprawki] = useState<Record<string, string>>({})
+  const [edytowana, setEdytowana] = useState<number | null>(null) // numer poprawianej rundy
+  const [potwierdz, setPotwierdz] = useState<Potwierdzenie>(null)
   const [zapisuje, setZapisuje] = useState(false)
-  const [blad, setBlad] = useState<string | null>(null)
-  const wToku = useRef(false) // zabezpieczenie przed podwójnym dotknięciem „Zapisz”
+  const [blad, setBlad] = useState<{ gdzie: 'formularz' | 'akcje'; tekst: string } | null>(null)
+  const wToku = useRef(false) // zabezpieczenie przed podwójnym dotknięciem
+  const formularz = useRef<HTMLFormElement>(null)
+  // Czas otwarcia ekranu – tylko do pokazania „Wznów grę”; wznowGre sprawdza okno 24 h z aktualnym czasem
+  const [otwarto] = useState(() => new Date())
+
+  // Po dotknięciu ✎ (tabela jest niżej) przewijamy do formularza poprawki
+  useEffect(() => {
+    if (edytowana !== null) formularz.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [edytowana])
 
   const naglowek = (
     <header className="naglowek">
@@ -44,29 +79,83 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
   }
 
   const wTrakcie = widok.gra.status === 'w_toku'
+  const ostatnia = widok.rundy.at(-1)
+  // Poprawiana runda (gdyby zniknęła, np. po cofnięciu, formularz wraca do nowej rundy)
+  const runda = edytowana === null ? undefined : widok.rundy.find((r) => r.nr === edytowana)
+  const teksty = runda ? tekstyPoprawki : tekstyNowej
+  const setTeksty = runda ? setTekstyPoprawki : setTekstyNowej
   const ocena = ocenRunde(widok, teksty)
+  const rozdajacyFormularza = runda ? runda.rozdajacyId : widok.rozdajacyId
+  const zmieniona = runda ? czyRundaZmieniona(widok, runda, tekstyPoprawki) : true
+  const niezapisane = Object.values(tekstyNowej).some((t) => t.trim() !== '')
+  const moznaWznowic = czyMoznaWznowic(widok.gra, otwarto)
+
+  /** Wspólny zapis wszystkich zmian: rekordy + kolejka w jednej transakcji (zapiszRekordy) */
+  async function wykonaj(gdzie: 'formularz' | 'akcje', opis: string, zbuduj: () => Zmiana[], poSukcesie: () => void) {
+    if (wToku.current) return
+    wToku.current = true
+    setZapisuje(true)
+    setBlad(null)
+    try {
+      await zapiszRekordy(zbuduj())
+      poSukcesie()
+    } catch (e) {
+      setBlad({ gdzie, tekst: `${opis}: ${opisBledu(e)}` })
+    } finally {
+      wToku.current = false
+      setZapisuje(false)
+    }
+  }
 
   /** Przycisk SUPER WIN / WIN: wpisuje próg; dotknięty ponownie – czyści pole */
   function ustawWygrana(graczId: string, wartosc: number) {
     setTeksty((t) => ({ ...t, [graczId]: t[graczId]?.trim() === String(wartosc) ? '' : String(wartosc) }))
   }
 
-  async function zapisz(e: FormEvent) {
-    e.preventDefault()
-    if (wToku.current || !ocena.poprawna) return
-    wToku.current = true
-    setZapisuje(true)
+  function zacznijPoprawke(r: RundaWidok) {
+    if (zapisuje) return
+    setTekstyPoprawki(tekstyRundy(r))
+    setEdytowana(r.nr)
+    setPotwierdz(null)
     setBlad(null)
-    try {
-      const { zmiany } = zbudujRunde(dane, graId, teksty)
-      await zapiszRekordy(zmiany) // cała runda + wpisy kolejki w jednej transakcji
-      setTeksty({})
-    } catch (e2) {
-      setBlad(`Nie udało się zapisać rundy: ${e2 instanceof Error ? e2.message : String(e2)}`)
-    } finally {
-      wToku.current = false
-      setZapisuje(false)
+  }
+
+  function anulujPoprawke() {
+    setEdytowana(null)
+    setTekstyPoprawki({})
+    setBlad(null)
+  }
+
+  function zapisz(e: FormEvent) {
+    e.preventDefault()
+    if (!ocena.poprawna || !zmieniona) return
+    if (runda) {
+      void wykonaj(
+        'formularz',
+        'Nie udało się zapisać poprawki',
+        () => zbudujPoprawkeRundy(dane, graId, runda.nr, tekstyPoprawki),
+        anulujPoprawke,
+      )
+    } else {
+      void wykonaj(
+        'formularz',
+        'Nie udało się zapisać rundy',
+        () => zbudujRunde(dane, graId, tekstyNowej).zmiany,
+        () => setTekstyNowej({}),
+      )
     }
+  }
+
+  const cofnij = () =>
+    void wykonaj('akcje', 'Nie udało się cofnąć rundy', () => cofnijOstatniaRunde(dane, graId).zmiany, () => setPotwierdz(null))
+  const zakoncz = () =>
+    void wykonaj('akcje', 'Nie udało się zakończyć gry', () => zakonczGre(dane, graId), () => setPotwierdz(null))
+  const wznow = () => void wykonaj('akcje', 'Nie udało się wznowić gry', () => wznowGre(dane, graId), () => {})
+  const usun = () => void wykonaj('akcje', 'Nie udało się usunąć gry', () => usunGre(dane, graId), onWroc)
+
+  const anulujPotwierdzenie = () => {
+    setPotwierdz(null)
+    setBlad(null)
   }
 
   return (
@@ -81,8 +170,8 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
       </div>
 
       {wTrakcie && (
-        <form className="formularz" onSubmit={zapisz}>
-          <h2>Runda {widok.nastepnaRunda}</h2>
+        <form ref={formularz} className={`formularz${runda ? ' poprawka' : ''}`} onSubmit={zapisz}>
+          <h2>{runda ? `Poprawka rundy ${runda.nr}` : `Runda ${widok.nastepnaRunda}`}</h2>
           <ul className="wpis-rundy">
             {widok.gracze.map((g) => {
               const status = ocena.statusy[g.graczId]
@@ -91,8 +180,8 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                 <li key={g.graczId} className={zwyciezca ? 'zwyciezca-rundy' : undefined}>
                   <div className="wpis-gracz">
                     <span className="imie">{g.imie}</span>
-                    {g.graczId === widok.rozdajacyId && (
-                      <span className="rozdajacy" title="Rozdaje w tej rundzie">
+                    {g.graczId === rozdajacyFormularza && (
+                      <span className="rozdajacy" title={runda ? 'Rozdawał w tej rundzie' : 'Rozdaje w tej rundzie'}>
                         R
                       </span>
                     )}
@@ -138,12 +227,17 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
               ))}
             </ul>
           )}
-          {blad && <p className="wynik blad">{blad}</p>}
+          {blad?.gdzie === 'formularz' && <p className="wynik blad">{blad.tekst}</p>}
 
           <div className="przyciski">
-            <button type="submit" className="przycisk" disabled={!ocena.poprawna || zapisuje}>
-              {zapisuje ? 'Zapisuję…' : 'Zapisz rundę'}
+            <button type="submit" className="przycisk" disabled={!ocena.poprawna || !zmieniona || zapisuje}>
+              {zapisuje ? 'Zapisuję…' : runda ? 'Zapisz poprawkę' : 'Zapisz rundę'}
             </button>
+            {runda && (
+              <button type="button" className="przycisk drugi" onClick={anulujPoprawke} disabled={zapisuje}>
+                Anuluj
+              </button>
+            )}
           </div>
         </form>
       )}
@@ -202,11 +296,12 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                 {widok.gracze.map((g) => (
                   <th key={g.graczId}>{g.imie}</th>
                 ))}
+                {wTrakcie && <th aria-label="Poprawka" />}
               </tr>
             </thead>
             <tbody>
               {widok.rundy.map((r) => (
-                <tr key={r.nr}>
+                <tr key={r.nr} className={r.nr === runda?.nr ? 'edytowana' : undefined}>
                   <th>{r.nr}</th>
                   {widok.gracze.map((g) => (
                     <td key={g.graczId} className={r.statusy[g.graczId]?.endsWith('win') ? 'wygrana' : undefined}>
@@ -214,11 +309,142 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                       {r.rozdajacyId === g.graczId && <span className="rozdajacy mini">R</span>}
                     </td>
                   ))}
+                  {wTrakcie && (
+                    <td className="komorka-poprawki">
+                      <button
+                        type="button"
+                        className="przycisk maly drugi"
+                        onClick={() => zacznijPoprawke(r)}
+                        disabled={zapisuje}
+                        aria-label={`Popraw rundę ${r.nr}`}
+                        title={`Popraw rundę ${r.nr}`}
+                      >
+                        ✎
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+
+      {/* Akcje gry – ukryte w trakcie poprawki rundy, żeby nie mieszać dwóch rzeczy naraz */}
+      {!runda && (
+        <>
+          <section className="akcje-gry">
+            {blad?.gdzie === 'akcje' && <p className="wynik blad">{blad.tekst}</p>}
+
+            {wTrakcie && potwierdz === 'cofnij' && ostatnia && (
+              <>
+                <p className="komunikat">
+                  Cofnąć rundę {ostatnia.nr}? Jej wyniki zostaną usunięte, a rundę {ostatnia.nr} wpiszesz od nowa.
+                </p>
+                <div className="przyciski">
+                  <button type="button" className="przycisk niebezpieczny" onClick={cofnij} disabled={zapisuje}>
+                    Tak, cofnij
+                  </button>
+                  <button type="button" className="przycisk drugi" onClick={anulujPotwierdzenie} disabled={zapisuje}>
+                    Anuluj
+                  </button>
+                </div>
+              </>
+            )}
+
+            {wTrakcie && potwierdz === 'zakoncz' && (
+              <>
+                <p className="komunikat">
+                  Zakończyć grę? Rund nie będzie już można zmieniać. Wznowić grę można tylko do{' '}
+                  {dataGodzinaPL(wznowienieDo(widok.gra))} (24 godziny od jej założenia).
+                </p>
+                <div className="przyciski">
+                  <button type="button" className="przycisk" onClick={zakoncz} disabled={zapisuje}>
+                    Tak, zakończ
+                  </button>
+                  <button type="button" className="przycisk drugi" onClick={anulujPotwierdzenie} disabled={zapisuje}>
+                    Anuluj
+                  </button>
+                </div>
+              </>
+            )}
+
+            {wTrakcie && potwierdz !== 'cofnij' && potwierdz !== 'zakoncz' && (
+              <>
+                <div className="przyciski">
+                  {ostatnia && (
+                    <button
+                      type="button"
+                      className="przycisk drugi"
+                      onClick={() => setPotwierdz('cofnij')}
+                      disabled={zapisuje || niezapisane}
+                    >
+                      Cofnij rundę {ostatnia.nr}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="przycisk"
+                    onClick={() => setPotwierdz('zakoncz')}
+                    disabled={zapisuje || niezapisane || !ostatnia}
+                  >
+                    Zakończ grę
+                  </button>
+                </div>
+                {niezapisane && (
+                  <p className="podpowiedz">
+                    W formularzu są wpisane, niezapisane punkty – zapisz rundę albo wyczyść pola, żeby cofnąć rundę
+                    lub zakończyć grę.
+                  </p>
+                )}
+                {!ostatnia && (
+                  <p className="podpowiedz">Gra nie ma rund, więc nie ma czego kończyć – możesz ją usunąć niżej.</p>
+                )}
+              </>
+            )}
+
+            {!wTrakcie && moznaWznowic && (
+              <>
+                <div className="przyciski">
+                  <button type="button" className="przycisk drugi" onClick={wznow} disabled={zapisuje}>
+                    Wznów grę
+                  </button>
+                </div>
+                <p className="podpowiedz">Możliwe do {dataGodzinaPL(wznowienieDo(widok.gra))}.</p>
+              </>
+            )}
+          </section>
+
+          <section className="formularz strefa-ryzyka">
+            {potwierdz === 'usun' ? (
+              <>
+                <p className="komunikat">
+                  Usunąć grę z {dataPL(widok.gra.data)} (rund: {widok.rundy.length})? Zniknie z listy gier i ze
+                  statystyk. W arkuszu zostanie oznaczona jako usunięta.
+                </p>
+                <div className="przyciski">
+                  <button type="button" className="przycisk niebezpieczny" onClick={usun} disabled={zapisuje}>
+                    Tak, usuń grę
+                  </button>
+                  <button type="button" className="przycisk drugi" onClick={anulujPotwierdzenie} disabled={zapisuje}>
+                    Anuluj
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="przyciski">
+                <button
+                  type="button"
+                  className="przycisk niebezpieczny"
+                  onClick={() => setPotwierdz('usun')}
+                  disabled={zapisuje}
+                >
+                  Usuń grę…
+                </button>
+              </div>
+            )}
+          </section>
+        </>
       )}
     </main>
   )

@@ -227,7 +227,8 @@ Klucze w `meta`:
 - **Edycja rund tylko w grze w toku.** Gra zakończona jest tylko do odczytu.
 - **Cofnąć można tylko ostatnią rundę** (jej wyniki dostają `usunieto: true`; ponowny zapis
   tej rundy nadpisuje te same ID – `graId:nrRundy:graczId`).
-- Koniec gry = `status: 'zakonczona'`.
+- Koniec gry = `status: 'zakonczona'`. **Wznowić** (z powrotem `w_toku`) można tylko grę założoną
+  najwyżej **24 godziny** wcześniej (liczone od `utworzono` gry).
 
 ---
 
@@ -252,8 +253,8 @@ Klucze w `meta`:
 | 3.2 ✅ | Wysyłanie i kolejka (`zapisz`, `_dziennik`), import do kolejki, pasek stanu, testy (poniżej). Sprawdzone na arkuszu testowym. |
 | 3.3 ✅ | Pobieranie (`pobierz`) i pierwsze uruchomienie (pusty telefon → pobranie wszystkiego), „Wyczyść dane”. Sprawdzone: test „nowego telefonu”. |
 | 3.4 ✅ | Nowa gra (grupa, data, lokalizacja, gracze, kolejność przy stole) – opis niżej. Sprawdzone na iPhonie. |
-| 3.5 | Wpis rundy (SUPER WIN / WIN, punkty, „R”, „Zapisz” tylko dla poprawnej rundy) – opis niżej. Kod gotowy, do przetestowania na iPhonie. |
-| 3.6 | Edycja rund w grze w toku, cofnięcie ostatniej rundy, koniec gry, usunięcie gry. |
+| 3.5 ✅ | Wpis rundy (SUPER WIN / WIN, punkty, „R”, „Zapisz” tylko dla poprawnej rundy) – opis niżej. Sprawdzone na iPhonie. |
+| 3.6 | Poprawka rund w grze w toku, cofnięcie ostatniej rundy, koniec i wznowienie gry, usunięcie gry – opis niżej. Kod gotowy, do przetestowania na iPhonie. |
 | 3.7 | Pełny test, kopie zapasowe, przejście na właściwy arkusz. |
 
 ### Nowa gra (krok 3.4)
@@ -289,6 +290,30 @@ Klucze w `meta`:
   Liczone z rund tej jednej gry (`widokGry`), nic nie jest zapisywane; statystyki z wielu gier – etap 4.
 - Poza zakresem (krok 3.6): edycja, cofnięcie ostatniej rundy, koniec i usunięcie gry.
 - Odłożone pomysły (nowy gracz, „Szybka gra”, „+ Dodaj grupę”, zmiana nazwy grupy): rozdział 10.
+
+### Zmiany gry (krok 3.6)
+
+- Logika w `src/model/zmianyGry.ts` (testy w `zmianyGry.test.ts`), ekran – `src/EkranGry.tsx`. Każda zmiana
+  to rekordy zapisane jedną transakcją przez `zapiszRekordy` (rekordy + kolejka). Zmiana Apps Script
+  nie jest potrzebna – dla serwera to zwykły upsert z nowszym `zmieniono`.
+- **Czas zmiany** (`czasZmiany`): „teraz”, ale zawsze co najmniej 1 ms po najpóźniejszym `zmieniono`
+  zmienianych rekordów – po cofnięciu zegara telefonu zmiana i tak wygra ze swoją poprzednią wersją.
+- **Poprawka rundy** (✎ przy każdej rundzie w „Przebiegu gry”, tylko gra w toku): formularz u góry
+  zmienia się w „Poprawka rundy N” z obecnymi punktami i „R” rozdającego tej rundy. Te same reguły
+  co przy wpisie; „Zapisz poprawkę” aktywne tylko dla poprawnej i zmienionej rundy. Zapisywana jest cała
+  runda: zostają ID, `utworzono` i `rozdawal`, zmieniają się `punkty`, `status`, `zmieniono`. Formularz
+  nowej rundy ma osobny stan – wpisane w nim punkty nie przepadają w trakcie poprawki.
+- **Cofnij rundę N** (tylko ostatnia, z potwierdzeniem): wyniki rundy dostają `usunieto: true`; formularz
+  nowej rundy znów ma numer N i jest pusty.
+- **Zakończ grę** (z potwierdzeniem): `status: 'zakonczona'`. Niedostępne dla gry bez rund (taką się usuwa)
+  i gdy w formularzu są wpisane, niezapisane punkty (to samo dotyczy cofnięcia rundy).
+- **Wznów grę**: przy grze zakończonej, tylko do 24 h od jej założenia (`OKNO_WZNOWIENIA_MS`); ekran pokazuje
+  termin. Przycisk widać według czasu otwarcia ekranu, a `wznowGre` sprawdza okno jeszcze raz w chwili zapisu.
+- **Usuń grę…** (gra w toku albo zakończona, z potwierdzeniem: data i liczba rund): gra, jej `gra_gracze`
+  i `rundy_wyniki` dostają `usunieto: true` z jednym `zmieniono`; powrót do listy. Gier z historii (bez
+  kolejności przy stole) aplikacja nie usuwa – poprawia się je w `import-config.json`.
+- Lista gier: przy zakończonej grze z aplikacji przycisk „Pokaż grę” (podgląd, wznowienie, usunięcie).
+- W trakcie poprawki rundy przyciski cofania, końca i usunięcia gry są ukryte.
 
 ### Testy vitest w kroku 3.2
 
@@ -337,6 +362,7 @@ Uzupełnienie z kroku 3.2 – tabela poniżej, wiersze 12–14.
 | 16 | Wiersze niemożliwe do odczytania | Pomijane i zgłaszane w Ustawieniach; reszta wchodzi. Brak tabeli w odpowiedzi = błąd całego pobrania. |
 | 17 | Kiedy pobiera | Tylko pierwsze uruchomienie (telefon zupełnie pusty) i przycisk „Pobierz z arkusza”. Pobieranie w tle – etap 5. |
 | 18 | „Wyczyść dane” | Kasuje też adres API i klucz (telefon „jak nowy”), żeby po wyczyszczeniu nie pobrał od razu danych z powrotem z poprzedniego arkusza. Blokada przy niepustej kolejce, obejście przez USUŃ. |
+| 19 | Zmiany gry (3.6) | Poprawiać można każdą rundę gry w toku (cała runda naraz); cofnąć – tylko ostatnią (formularz po cofnięciu pusty). Wznowienie zakończonej gry – tylko do 24 h od jej założenia. Gier z historii nie usuwa się w aplikacji. `zmieniono` zawsze późniejsze od poprzedniej wersji rekordu. |
 
 ---
 

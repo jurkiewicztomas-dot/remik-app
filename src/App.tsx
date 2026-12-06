@@ -165,16 +165,18 @@ function App() {
                 ))}
               </ol>
             )}
-            {g.status === 'w_toku' && g.przyStole.length > 0 && (
+            {/* Ekran gry mają tylko gry z aplikacji (znana kolejność przy stole); zakończona – do podglądu,
+                wznowienia (do 24 h od założenia) i usunięcia */}
+            {g.przyStole.length > 0 && (
               <button
                 type="button"
-                className="przycisk maly przycisk-gry"
+                className={`przycisk maly przycisk-gry${g.status === 'w_toku' ? '' : ' drugi'}`}
                 onClick={() => {
                   setOtwartaGra(g.graId)
                   setWidok('gra')
                 }}
               >
-                Otwórz grę
+                {g.status === 'w_toku' ? 'Otwórz grę' : 'Pokaż grę'}
               </button>
             )}
           </li>
