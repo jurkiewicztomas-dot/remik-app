@@ -60,7 +60,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `public/` – pliki kopiowane bez zmian (ikony, favicon).
 - `vite.config.ts` – build, `base`, manifest i service worker.
 - `.github/workflows/deploy.yml` – publikacja na GitHub Pages.
-- `docs/` – dokumentacja projektowa (`model-danych.md`, `synchronizacja.md`).
+- `docs/` – dokumentacja projektowa (`model-danych.md`, `synchronizacja.md`) i lista kontrolna
+  pełnego testu (`test-3.7.md`).
 
 ## Komendy
 
@@ -232,8 +233,8 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 1. Szkielet PWA ✅ (opublikowany, działa na iPhonie: offline i autoaktualizacja)
 2. Model danych i import historii ✅ (typy, IndexedDB, skrypt importu, przycisk „Importuj”,
    lista gier; import sprawdzony na iPhonie)
-3. Gra na żywo i synchronizacja ← w toku (3.1 ✅, 3.2 ✅, 3.3 ✅, 3.4 ✅, 3.5 ✅; 3.6 zmiany gry:
-   kod gotowy, do przetestowania na iPhonie)
+3. Gra na żywo i synchronizacja ← w toku (3.1 ✅, 3.2 ✅, 3.3 ✅, 3.4 ✅, 3.5 ✅, 3.6 ✅;
+   następny: 3.7 pełny test, kopie zapasowe, przejście na właściwy arkusz)
 4. Statystyki
 5. Gość i kopie zapasowe
 6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,

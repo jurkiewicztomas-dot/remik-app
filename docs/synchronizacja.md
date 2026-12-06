@@ -238,10 +238,31 @@ Klucze w `meta`:
 - Przed przejściem na właściwy arkusz **czyścimy dane w telefonie** („Wyczyść dane”),
   żeby testowe gry nie trafiły do prawdziwego arkusza.
 - Krok 3.7:
-  - **świeży eksport** starych arkuszy tuż przed przejściem (archiwum, poza repo);
-  - **codzienna kopia** arkusza na Drive (wyzwalacz czasowy, zostaje 30 ostatnich);
+  - **pełny test** całego przepływu na arkuszu testowym – lista kontrolna
+    [`docs/test-3.7.md`](test-3.7.md);
+  - **świeży eksport** starych arkuszy tuż przed przejściem (archiwum, poza repo:
+    `C:\Projekty\remik-dane\archiwum\RRRR-MM-DD\`);
+  - **codzienna kopia** arkusza na Drive (wyzwalacz czasowy, zostaje 30 ostatnich) – opis niżej;
   - test „nowego telefonu”: usunięcie ikony z ekranu początkowego, ponowne dodanie,
     wpisanie ustawień i pobranie danych.
+- Przejście krok po kroku: [`apps-script/README.md`](../apps-script/README.md), sekcja H. Gry zapisane
+  w aplikacji na arkuszu testowym **nie przechodzą** do właściwego (telefon jest czyszczony,
+  a do nowego arkusza trafia tylko import historii).
+
+### Kopie zapasowe (`apps-script/remik-kopie.gs`)
+
+- **Osobny projekt** Apps Script („Remik Kopie”, samodzielny, bez wdrożenia). Kopiowanie plików wymaga
+  uprawnienia do całego Dysku; API jest wdrożone dla „Każdy” i zostaje przy `@OnlyCurrentDoc`.
+- Arkusz wskazuje właściwość skryptu `ID_ARKUSZA` (ID albo cały adres); ID folderu skrypt zapisuje
+  sam w `ID_FOLDERU`. Żadne z nich nie trafia do repo.
+- `kopiaZapasowa()` – kopia do folderu „Remik – kopie zapasowe” pod nazwą „Remik kopia RRRR-MM-DD”
+  (data w strefie projektu, Europe/Warsaw); drugiej kopii tego samego dnia nie robi. Zostaje 30 najnowszych
+  kopii, starsze trafiają do **kosza Dysku** (bez trwałego usuwania). Rusza tylko arkusze z folderu kopii
+  o nazwie pasującej do wzoru.
+- `wlaczKopie()` – jeden aktywator dziennie (3:00–4:00), przy ponownym uruchomieniu nie dubluje; od razu
+  robi pierwszą kopię (błąd ustawień wychodzi od razu). `wylaczKopie()` usuwa aktywator, kopie zostają.
+- Kopia zawiera kod API (Google kopiuje skrypt z arkuszem), ale bez wdrożenia – nie ma adresu.
+- Test: `apps-script/remik-kopie.test.ts` (atrapa Dysku i aktywatorów, jak `remik-api.test.ts`).
 
 ---
 
@@ -254,8 +275,8 @@ Klucze w `meta`:
 | 3.3 ✅ | Pobieranie (`pobierz`) i pierwsze uruchomienie (pusty telefon → pobranie wszystkiego), „Wyczyść dane”. Sprawdzone: test „nowego telefonu”. |
 | 3.4 ✅ | Nowa gra (grupa, data, lokalizacja, gracze, kolejność przy stole) – opis niżej. Sprawdzone na iPhonie. |
 | 3.5 ✅ | Wpis rundy (SUPER WIN / WIN, punkty, „R”, „Zapisz” tylko dla poprawnej rundy) – opis niżej. Sprawdzone na iPhonie. |
-| 3.6 | Poprawka rund w grze w toku, cofnięcie ostatniej rundy, koniec i wznowienie gry, usunięcie gry – opis niżej. Kod gotowy, do przetestowania na iPhonie. |
-| 3.7 | Pełny test, kopie zapasowe, przejście na właściwy arkusz. |
+| 3.6 ✅ | Poprawka rund w grze w toku, cofnięcie ostatniej rundy, koniec i wznowienie gry, usunięcie gry – opis niżej. Sprawdzone na iPhonie i w arkuszu testowym. |
+| 3.7 | Pełny test (`docs/test-3.7.md`), codzienna kopia arkusza (`remik-kopie.gs`, osobny projekt), przejście na właściwy arkusz (`apps-script/README.md`, sekcje G i H). Kod i instrukcje gotowe, do przejścia na iPhonie. |
 
 ### Nowa gra (krok 3.4)
 
@@ -363,6 +384,8 @@ Uzupełnienie z kroku 3.2 – tabela poniżej, wiersze 12–14.
 | 17 | Kiedy pobiera | Tylko pierwsze uruchomienie (telefon zupełnie pusty) i przycisk „Pobierz z arkusza”. Pobieranie w tle – etap 5. |
 | 18 | „Wyczyść dane” | Kasuje też adres API i klucz (telefon „jak nowy”), żeby po wyczyszczeniu nie pobrał od razu danych z powrotem z poprzedniego arkusza. Blokada przy niepustej kolejce, obejście przez USUŃ. |
 | 19 | Zmiany gry (3.6) | Poprawiać można każdą rundę gry w toku (cała runda naraz); cofnąć – tylko ostatnią (formularz po cofnięciu pusty). Wznowienie zakończonej gry – tylko do 24 h od jej założenia. Gier z historii nie usuwa się w aplikacji. `zmieniono` zawsze późniejsze od poprzedniej wersji rekordu. |
+| 20 | Kopie zapasowe (3.7) | Osobny projekt Apps Script bez wdrożenia (uprawnienie do Dysku poza publicznym API). Kopia raz dziennie, 30 ostatnich, starsze do kosza Dysku. ID arkusza i folderu tylko we właściwościach skryptu. |
+| 21 | Gry z arkusza testowego (3.7) | Nie przechodzą do właściwego arkusza – przed przejściem czyszczenie telefonu, potem tylko import historii. |
 
 ---
 

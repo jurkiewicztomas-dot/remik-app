@@ -2,6 +2,7 @@
 
 Kod `remik-api.gs` wkleja się do edytora Apps Script **wewnątrz arkusza Google**.
 Projekt protokołu: [`docs/synchronizacja.md`](../docs/synchronizacja.md).
+Codzienną kopię arkusza robi osobny projekt z kodem `remik-kopie.gs` – sekcja G.
 
 > Adres API i klucz są tajne. Nie wpisuj ich do repo, do plików projektu ani do zgłoszeń.
 > Trzymasz je tylko w Google i w aplikacji na telefonie.
@@ -215,3 +216,151 @@ Po wdrożeniu nowej wersji skryptu (sekcja C) i po publikacji nowej wersji aplik
 4. Blokadę (gdy w kolejce są niewysłane zmiany) zobaczysz tylko, jeśli wyczyścisz dane w trybie
    samolotowym po zrobieniu jakiejś zmiany. Wtedy przycisk „Wyczyść mimo to” działa dopiero po
    wpisaniu **USUŃ** – i **bezpowrotnie traci** niewysłane zmiany. W teście nie wymuszaj tego.
+
+---
+
+## G. Codzienna kopia arkusza na Dysku (krok 3.7)
+
+Kopię robi **osobny projekt** Apps Script „Remik Kopie” (plik `remik-kopie.gs`), a nie API.
+**Dlaczego osobno?** Kopiowanie plików wymaga uprawnienia do całego Twojego Dysku Google. API jest
+dostępne z internetu („Każdy”), więc zostaje z wąskim uprawnieniem (tylko swój arkusz). Projekt
+„Remik Kopie” nie jest wdrażany – nie ma adresu, uruchamia go tylko wyzwalacz czasowy (aktywator).
+
+Co robi: raz dziennie (między 3:00 a 4:00) kopiuje arkusz do folderu **„Remik – kopie zapasowe”**
+pod nazwą **„Remik kopia RRRR-MM-DD”**. Zostaje **30 ostatnich** kopii; starsze idą do **kosza Dysku**
+(Google trzyma je tam jeszcze 30 dni). Inne pliki w tym folderze są nietknięte.
+
+> ID arkusza (część jego adresu) wpisujesz tylko we Właściwościach skryptu – nie do repo ani plików projektu.
+
+### G1. Nowy projekt
+
+1. Otwórz <https://script.google.com> → **Nowy projekt**.
+2. Kliknij w nazwę „Projekt bez tytułu” → wpisz **Remik Kopie** → **Zmień nazwę**.
+3. W pliku **Kod.gs** zaznacz wszystko (**Ctrl+A**) i usuń; wklej całą zawartość `apps-script/remik-kopie.gs`
+   z repo → **Ctrl+S**.
+
+### G2. Strefa czasowa i adres arkusza
+
+1. Koło zębate (**Ustawienia projektu**) → **Strefa czasowa**: `(GMT+01:00) Warsaw` (Europe/Warsaw).
+   Od niej zależy data w nazwie kopii i godzina wyzwalacza.
+2. Otwórz arkusz, którego kopie mają powstawać, i skopiuj jego adres z paska przeglądarki
+   (`…/spreadsheets/d/…/edit…`).
+3. Wróć do **Ustawień projektu** → na dole **Właściwości skryptu** → **Dodaj właściwość skryptu**:
+   - **Właściwość**: `ID_ARKUSZA`
+   - **Wartość**: wklej adres arkusza (cały adres albo samo ID – skrypt wyciągnie ID sam)
+   → **Zapisz właściwości skryptu**.
+
+### G3. Włączenie
+
+1. Wróć do **Edytora** (ikona `< >`), z listy funkcji wybierz **wlaczKopie** → **Uruchom**.
+2. Autoryzacja jak w punkcie A.3 („Google nie zweryfikował…” → Zaawansowane → Otwórz).
+   Lista uprawnień będzie tym razem szersza – mniej więcej:
+   - **dostęp do wszystkich plików na Dysku Google** – potrzebny do zrobienia kopii i przeniesienia
+     starych do kosza (skrypt rusza tylko swój arkusz i folder kopii; widać to w kodzie),
+   - **uruchamianie, gdy nie korzystasz z aplikacji** – dla nocnego wyzwalacza.
+   → **Zezwól**.
+3. Dziennik wykonywania powinien pokazać:
+   - `Utworzono folder „Remik – kopie zapasowe” na Dysku.` (tylko za pierwszym razem),
+   - `Codzienna kopia włączona: między 3:00 a 4:00, strefa czasowa projektu: Europe/Warsaw.`
+   - `Zrobiono kopię „Remik kopia RRRR-MM-DD” arkusza „…”.`
+4. Sprawdź na <https://drive.google.com>: folder **Remik – kopie zapasowe** i w nim kopia. Otwórz ją –
+   są wszystkie zakładki z danymi.
+5. Po lewej w edytorze **Aktywatory** (ikona budzika; ang. Triggers): jeden aktywator `kopiaZapasowa`,
+   „Na podstawie czasu”, codziennie 3–4.
+
+`wlaczKopie` można uruchomić wiele razy: aktywator zawsze jest jeden, a drugiej kopii tego samego
+dnia skrypt nie zrobi. **kopiaZapasowa** uruchomiona ręcznie robi kopię „od ręki” (np. przed większą zmianą).
+
+### G4. Na co dzień
+
+- **Wykonania** (ikona listy po lewej; ang. Executions) – historia nocnych uruchomień i ich błędy.
+- Gdy kopia się nie uda, Google wyśle Ci **e-mail** o błędzie aktywatora. Najczęstsze przyczyny:
+  arkusz trafił do kosza albo zmienił się adres → popraw `ID_ARKUSZA` (G2) i uruchom `kopiaZapasowa`.
+- **Wyłączenie**: funkcja **wylaczKopie** → Uruchom. Istniejące kopie zostają.
+- **Zmiana kodu** (`remik-kopie.gs`): wklej i zapisz (**Ctrl+S**) – wystarczy, ten projekt nie ma wdrożeń.
+- Kopia arkusza zawiera też jego skrypt (kod API) – Google kopiuje go razem z arkuszem. Kopia **nie ma
+  wdrożenia ani adresu**, więc nikt się do niej nie połączy. Nie wdrażaj kodu w kopiach.
+- **Przywracanie**: kopię otwierasz jak zwykły arkusz i możesz z niej przepisać/skopiować dane.
+  Nie podmieniaj arkusza w pośpiechu – telefon ma swoją kopię roboczą i kolejkę, więc sposób
+  przywrócenia zależy od tego, co się zepsuło. Wtedy ustalamy to razem.
+
+---
+
+## H. Przejście na właściwy arkusz (krok 3.7)
+
+Robisz to raz, po przejściu całej listy [`docs/test-3.7.md`](../docs/test-3.7.md). Zaplanuj ok. godziny,
+kiedy nikt nie gra. Kolejność ma znaczenie – nie przeskakuj punktów.
+
+### H0. Warunki
+
+- Lista `docs/test-3.7.md` przeszła bez problemów.
+- Pasek stanu na telefonie: **„✓ wszystko wysłane”**.
+- **Gry zapisane w aplikacji na arkuszu testowym NIE przejdą** do właściwego arkusza – telefon zostanie
+  wyczyszczony, a import zawiera tylko historię ze starych arkuszy. Jeśli w aplikacji są prawdziwe gry
+  (nie testowe), **zatrzymaj się tutaj** – najpierw ustalimy, jak je przenieść.
+
+### H1. Świeży eksport starych arkuszy (archiwum)
+
+1. Utwórz folder `C:\Projekty\remik-dane\archiwum\RRRR-MM-DD\` (dzisiejsza data). To folder **poza repo**.
+2. Każdy stary arkusz Google z wynikami: **Plik → Pobierz → Microsoft Excel (.xlsx)** → zapisz w tym folderze.
+3. Od teraz nowe gry zapisujesz już tylko w aplikacji – stare arkusze zostają bez zmian jako archiwum.
+
+### H2. Nowy plik importu
+
+1. Jeśli w starych arkuszach przybyły gry od ostatniego importu: przenieś dotychczasowe pliki źródłowe
+   (te z pola `plik` w `C:\Projekty\remik-dane\import-config.json`) do archiwum z poprzednim eksportem,
+   a na ich miejsce skopiuj świeże pliki z H1 **pod tymi samymi nazwami**.
+2. W terminalu w folderze projektu: `npm run import`.
+3. Przeczytaj raport niezgodności (jak w etapie 2). Nowe błędy w historii poprawiamy w `import-config.json`.
+4. Udostępnij nowy `remik-import.json` telefonowi tak jak wcześniej (iCloud Drive / Dysk Google → aplikacja Pliki).
+
+Ponowny import jest bezpieczny: ID z importu są stałe, więc nic się nie zdubluje.
+
+### H3. Właściwy arkusz i API
+
+Zrób sekcję **A** jeszcze raz, z dwiema różnicami:
+
+- arkusz nazwij **Remik** (nie „Remik TEST”) – tę nazwę aplikacja pokazuje na pasku stanu,
+- w punkcie A.4 to jest **Nowe wdrożenie** w nowym arkuszu – powstaje **nowy adres** i (z `przygotuj`) **nowy klucz**.
+
+Adres i klucz – tymczasowo w Notatniku (bez zapisywania w folderze projektu).
+
+### H4. Wyczyszczenie telefonu
+
+1. ⚙ → **Wyślij teraz** → pasek „✓ wszystko wysłane”.
+2. ⚙ → **Strefa ryzyka** → **Wyczyść dane z telefonu…** → **Tak, wyczyść**.
+3. Jeśli zamiast tego pojawi się ⛔ „W kolejce jest N niewysłanych zmian” – **nie** wpisuj USUŃ.
+   Anuluj i sprawdź połączenie z arkuszem testowym; jeśli zmiany nie chcą przejść, przepisz mi komunikat.
+
+### H5. Połączenie z właściwym arkuszem
+
+1. ⚙ → wklej **nowy** adres i klucz → **Sprawdź połączenie**.
+2. Oczekiwane: ✅ **„Połączono z arkuszem „Remik””** – sprawdź, że **nie** „Remik TEST”.
+3. Aplikacja sama pobierze dane z (pustego) arkusza – lista gier zostaje pusta. To normalne.
+
+### H6. Import historii do właściwego arkusza
+
+1. **Importuj** → nowy `remik-import.json`.
+2. Pasek: „czeka: N” maleje w skokach po 500 → **„✓ wszystko wysłane”** (do kilku minut).
+3. Arkusz „Remik”: zakładki `grupy` … `rundy_wyniki` wypełnione, `_dziennik` z wynikami `przyjety`.
+4. Liczba gier na liście (filtr „wszystkie”) = liczba `gry:` z podsumowania `npm run import` w terminalu
+   (bez gier „usuniętych” podanych w nawiasie).
+
+### H7. Kopie zapasowe właściwego arkusza
+
+1. Projekt **Remik Kopie** → Ustawienia projektu → Właściwości skryptu → `ID_ARKUSZA` → **Edytuj** →
+   wklej adres arkusza **Remik** → Zapisz.
+2. Dysk → folder **Remik – kopie zapasowe** → przenieś do kosza kopie z testu (to kopie arkusza testowego;
+   bez tego skrypt uznałby, że dzisiejsza kopia już jest).
+3. Edytor → **wlaczKopie** → Uruchom. W dzienniku: „Zrobiono kopię … arkusza „Remik””.
+
+### H8. Test „nowego telefonu” na właściwym arkuszu
+
+Sekcja **F2** z nowym adresem i kluczem. Liczba gier po pobraniu = liczba z H6.
+
+### H9. Arkusz testowy i sprzątanie
+
+- Arkusz **Remik TEST** i jego wdrożenie zostają – przydadzą się do testów w kolejnych etapach.
+  Testuj na nim z komputera (`npm run dev` – przeglądarka ma osobne dane), a telefon zostaw na arkuszu „Remik”.
+- Usuń adres i klucz z Notatnika i z wiadomości, którą przesłałeś je na telefon.
+- Daj znać, że wszystko przeszło – wtedy krok 3.7 zostanie oznaczony jako zakończony.
