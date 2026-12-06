@@ -4,7 +4,7 @@ import { zbudujDane } from './daneTestowe.ts'
 import type { OpisGry } from './daneTestowe.ts'
 import { dziesiateProcenta, kartyGraczy, liczbaPL, sredniaPL } from './karty.ts'
 import { policzStatystyki } from './silnik.ts'
-import { przygotujGry } from './zbiorGier.ts'
+import { filtrujGry, przygotujGry } from './zbiorGier.ts'
 
 const karty = (gry: OpisGry[]) => {
   const dane = zbudujDane(gry)
@@ -116,5 +116,30 @@ describe('kartyGraczy', () => {
 
   it('brak gier → brak kart', () => {
     expect(karty([])).toEqual([])
+  })
+})
+
+describe('widok grupy: filtr + karty', () => {
+  // Grupa 1 (członkowie A–D) gra z gościem E z Grupy 2; druga gra należy do Grupy 2, trzecia jest w toku
+  const dane = zbudujDane([
+    { id: 'ga_4', grupa: 'gr_1', data: '2024-04-01', miejsce: 'lk_x', gracze: ['gc_a', 'gc_b', 'gc_e'], rundy: [[-50, 40, 100]] },
+    { id: 'ga_5', grupa: 'gr_2', data: '2024-04-02', miejsce: 'lk_y', gracze: ['gc_a', 'gc_e', 'gc_f'], rundy: [[300, -100, 10]] },
+    { id: 'ga_6', grupa: 'gr_1', data: '2024-04-03', miejsce: 'lk_x', gracze: ['gc_c', 'gc_d'], rundy: [[-50, 20]], status: 'w_toku' },
+  ])
+  const widok = (grupaId: string) => {
+    const wynik = policzStatystyki(filtrujGry(przygotujGry(dane), { grupaId }))
+    return { gier: wynik.gier, rund: wynik.rund, karty: kartyGraczy(wynik, dane).map((x) => [x.miejsce, x.imie, x.suma]) }
+  }
+
+  it('gość spoza grupy jest na liście; gry innej grupy i w toku się nie liczą', () => {
+    expect(widok('gr_1')).toEqual({
+      gier: 1,
+      rund: 1,
+      karty: [[1, 'Gracz A', '−50'], [2, 'Gracz B', '40'], [3, 'Gracz E', '100']],
+    })
+  })
+
+  it('grupa bez zakończonych gier → zero gier i brak kart', () => {
+    expect(widok('gr_brak')).toEqual({ gier: 0, rund: 0, karty: [] })
   })
 })

@@ -1,17 +1,26 @@
 // Ekran „Statystyki” (docs/statystyki.md, rozdział 4). Tylko wyświetlanie:
 // liczy silnik (model/statystyki/silnik.ts), teksty przygotowuje model/statystyki/karty.ts.
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { domyslnaGrupa } from './model/nowaGra.ts'
 import { kartyGraczy } from './model/statystyki/karty.ts'
 import type { KartaGracza, Rekordowy } from './model/statystyki/karty.ts'
 import { policzStatystyki } from './model/statystyki/silnik.ts'
-import { przygotujGry } from './model/statystyki/zbiorGier.ts'
+import { filtrujGry, przygotujGry } from './model/statystyki/zbiorGier.ts'
+import type { GraDoStatystyk } from './model/statystyki/zbiorGier.ts'
 import type { DaneRemika } from './model/typy.ts'
 
 function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) {
-  const { gier, rund, karty } = useMemo(() => {
-    const wynik = policzStatystyki(przygotujGry(dane))
-    return { gier: wynik.gier, rund: wynik.rund, karty: kartyGraczy(wynik, dane) }
-  }, [dane])
+  const [zakres, setZakres] = useState<'globalne' | 'grupowe'>('globalne')
+  const [wybrana, setWybrana] = useState<string | null>(null)
+
+  const grupy = useMemo(() => [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')), [dane])
+  const domyslna = useMemo(() => domyslnaGrupa(dane), [dane])
+  // Wybór z listy; zanim coś wybierzesz – grupa ostatniej gry (jak w „Nowej grze”)
+  const grupaId = grupy.find((g) => g.id === (wybrana ?? domyslna))?.id ?? grupy[0]?.id
+
+  // Wszystkie widoki liczy ten sam silnik – różnią się tylko zbiorem gier
+  const wszystkie = useMemo(() => przygotujGry(dane), [dane])
+  const grupowe = useMemo(() => filtrujGry(wszystkie, { grupaId }), [wszystkie, grupaId])
 
   return (
     <main className="ekran">
@@ -23,29 +32,78 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
       </header>
 
       <div className="przelacznik">
-        <button type="button" aria-pressed="true">
+        <button type="button" aria-pressed={zakres === 'globalne'} onClick={() => setZakres('globalne')}>
           Globalne
         </button>
-        <button type="button" disabled>
-          Grupowe <small>(w kroku 4c)</small>
+        <button type="button" aria-pressed={zakres === 'grupowe'} onClick={() => setZakres('grupowe')}>
+          Grupowe
         </button>
       </div>
 
-      {gier === 0 ? (
-        <p className="pusto">Brak zakończonych gier – nie ma jeszcze z czego liczyć.</p>
+      {zakres === 'globalne' ? (
+        <Wyniki
+          key="globalne"
+          gry={wszystkie}
+          dane={dane}
+          brakGier="Brak zakończonych gier – nie ma jeszcze z czego liczyć."
+        />
+      ) : grupaId === undefined ? (
+        <p className="pusto">Nie ma jeszcze żadnej grupy.</p>
       ) : (
         <>
-          <p className="podsumowanie-statystyk">
-            Gier: <strong>{gier}</strong> · rund: <strong>{rund}</strong>
-          </p>
-          <div className="karty">
-            {karty.map((k) => (
-              <Karta key={k.graczId} karta={k} />
-            ))}
+          <label className="filtr">
+            Grupa:{' '}
+            <select value={grupaId} onChange={(e) => setWybrana(e.target.value)}>
+              {grupy.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.nazwa}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="przelacznik">
+            <button type="button" aria-pressed="true">
+              Gracze
+            </button>
+            <button type="button" disabled>
+              Miejsca <small>(w kroku 4d)</small>
+            </button>
           </div>
+
+          {/* key = grupa: po zmianie grupy React buduje listę od nowa, więc karty są zwinięte */}
+          <Wyniki
+            key={grupaId}
+            gry={grupowe}
+            dane={dane}
+            brakGier="Ta grupa nie ma jeszcze zakończonych gier – nie ma z czego liczyć."
+          />
         </>
       )}
     </main>
+  )
+}
+
+/** Liczba gier i rund + karty graczy dla podanego zbioru gier – wspólne dla wszystkich widoków */
+function Wyniki({ gry, dane, brakGier }: { gry: GraDoStatystyk[]; dane: DaneRemika; brakGier: string }) {
+  const { gier, rund, karty } = useMemo(() => {
+    const wynik = policzStatystyki(gry)
+    return { gier: wynik.gier, rund: wynik.rund, karty: kartyGraczy(wynik, dane) }
+  }, [gry, dane])
+
+  if (gier === 0) return <p className="pusto">{brakGier}</p>
+
+  return (
+    <>
+      <p className="podsumowanie-statystyk">
+        Gier: <strong>{gier}</strong> · rund: <strong>{rund}</strong>
+      </p>
+      <div className="karty">
+        {karty.map((k) => (
+          <Karta key={k.graczId} karta={k} />
+        ))}
+      </div>
+    </>
   )
 }
 

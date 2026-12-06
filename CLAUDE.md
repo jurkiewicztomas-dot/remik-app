@@ -262,9 +262,9 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
 3. Gra na żywo i synchronizacja ✅ (3.1–3.7; telefon na właściwym arkuszu „Remik”, codzienna kopia
    włączona, test „nowego telefonu” przeszedł)
 4. Statystyki
+   Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze (0.10.0),
+   4d Miejsca, 4e ciekawostki, 4f nowe statystyki. Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Gość i kopie zapasowe
-   Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik (0.8.1), 4b Globalne, 4c Grupowe/Gracze, 4d Miejsca, 4e ciekawostki,
-   4f nowe statystyki. Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,
    zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 7. Kreator statystyk

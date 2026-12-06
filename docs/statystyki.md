@@ -87,7 +87,8 @@ Szczegóły:
 - **4b Globalne** – karta na gracza ze wszystkich gier: liczba gier i rund, ranking, maksymalna liczba
   punktów (data, miejsce), udziały sposobów + wygrana, średnie przy „wyjściu” i „bez wyjścia”, Joker.
 - **4c Grupowe → Gracze** – lista grup z bazy → dla wybranej grupy to samo co wyżej, plus suma punktów
-  i zajęte miejsce.
+  i zajęte miejsce. Domyślnie wybrana jest grupa ostatniej gry (jak w „Nowej grze”); po zmianie grupy karty
+  są zwinięte; grupa bez zakończonych gier → komunikat zamiast kart.
 - **4d Grupowe → Miejsca** – lista miejsc rozgrywek; zakres „wybrana grupa / wszystkie grupy” (domyślnie
   wybrana grupa). Dla miejsca: liczba gier i rund; dla gracza: suma i miejsce, średnia na rundę (gracze mają
   różną liczbę rund), maksymalna liczba punktów (data), udziały + wygrana, średnie.
