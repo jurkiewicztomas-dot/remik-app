@@ -288,7 +288,7 @@ Klucze w `meta`:
   miejsce, suma i liczba zakończeń rundy każdym sposobem (SUPER WIN / WIN / wyjście / bez wyjścia).
   Liczone z rund tej jednej gry (`widokGry`), nic nie jest zapisywane; statystyki z wielu gier – etap 4.
 - Poza zakresem (krok 3.6): edycja, cofnięcie ostatniej rundy, koniec i usunięcie gry.
-- Pomysł na później (etap 6): dodanie zupełnie nowego gracza przy zakładaniu gry.
+- Odłożone pomysły (nowy gracz, „Szybka gra”, „+ Dodaj grupę”, zmiana nazwy grupy): rozdział 10.
 
 ### Testy vitest w kroku 3.2
 
@@ -337,3 +337,26 @@ Uzupełnienie z kroku 3.2 – tabela poniżej, wiersze 12–14.
 | 16 | Wiersze niemożliwe do odczytania | Pomijane i zgłaszane w Ustawieniach; reszta wchodzi. Brak tabeli w odpowiedzi = błąd całego pobrania. |
 | 17 | Kiedy pobiera | Tylko pierwsze uruchomienie (telefon zupełnie pusty) i przycisk „Pobierz z arkusza”. Pobieranie w tle – etap 5. |
 | 18 | „Wyczyść dane” | Kasuje też adres API i klucz (telefon „jak nowy”), żeby po wyczyszczeniu nie pobrał od razu danych z powrotem z poprzedniego arkusza. Blokada przy niepustej kolejce, obejście przez USUŃ. |
+
+---
+
+## 10. Odłożone pomysły (na etap 6 – zarządzanie grupami)
+
+Zgłoszone podczas kroków 3.4–3.5; świadomie nie robimy ich w etapie 3 (nic w krokach 3.6–3.7
+od nich nie zależy). Zapis grup, graczy i miejsc już działa (`zapiszRekordy`, zakładki arkusza),
+więc **kod Apps Script się nie zmieni**.
+
+1. **Nowy gracz przy zakładaniu gry** – dziś do gry można dodać tylko gracza, który już jest
+   w bazie. Potrzebne: pole z imieniem na ekranie „Nowa gra” (nowy rekord `gracze` w tej samej
+   transakcji co gra) i ochrona przed duplikatami imion. Powiązane z punktem 2 (gość w szybkiej grze).
+2. **„Szybka gra”** – opcja na liście grup dla pojedynczej gry, analizowanej osobno (analiza jednej gry
+   jest już w „Podsumowaniu”). Propozycja: jedna wspólna grupa „Szybka gra” (bez stałego składu,
+   domyślne progi), skład wybierany przy każdej grze; statystyki „według składu” (etap 4) pasują
+   bez dodatkowej pracy. **Do ustalenia:** ta grupa musi być jednym rekordem wspólnym dla wszystkich
+   urządzeń (stałe ID albo tworzenie raz), żeby telefony jej nie dublowały.
+3. **„+ Dodaj grupę”** na liście grup w „Nowa gra” – nazwa, lista graczy, progi punktów; potem
+   historia i statystyki liczone osobno dla tej grupy, tak jak dla grup z importu.
+4. **Zmiana nazwy grupy** – dziś nazwa to zwykłe dane bez ekranu edycji. Do czasu etapu 6 można ją
+   zmienić w lokalnym `import-config.json` (poza repo) i wczytać import ponownie – ID grupy zależy
+   od klucza, nie od nazwy. **Przed użyciem tej drogi sprawdzić**, czy import ustawia `zmieniono`
+   tak, by nowa nazwa wygrała z rekordem w telefonie i w arkuszu (`czyNadpisac`, `czyNowszy`).

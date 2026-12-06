@@ -234,6 +234,7 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
    do przetestowania na iPhonie)
 4. Statystyki
 5. Gość i kopie zapasowe
-6. Zarządzanie grupami
+6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,
+   zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 7. Kreator statystyk
 8. Dopieszczenie
