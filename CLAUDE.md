@@ -263,7 +263,7 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
 4. Statystyki
 5. Gość i kopie zapasowe
    Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik (0.8.1), 4b Globalne, 4c Grupowe/Gracze, 4d Miejsca, 4e ciekawostki,
-   4f nowe statystyki.
+   4f nowe statystyki. Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,
    zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 7. Kreator statystyk

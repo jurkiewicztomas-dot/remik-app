@@ -95,9 +95,54 @@ Układ na iPhonie: rozwijana karta na gracza.
 
 ---
 
-## 5. Ciekawostki (krok 4e)
+## 5. Ciekawostki (krok 4e) – propozycje DO POTWIERDZENIA
 
-Uzupełnione w kroku 4e (21 ciekawostek ze starych arkuszy, w tym 19–21 nowe w aplikacji).
+21 ciekawostek ze starych arkuszy (arkusz STATYSTYKI, lokalnie poza repo). Pokazywane w „Gracze”
+(dla zbioru gier grupy) i „Miejsca” (dla zbioru gier miejsca). Ciekawostki 19–21 dotąd nie były w aplikacji.
+
+**Źródła definicji:** teksty 1–18 są w starym arkuszu tylko jako gotowe wyniki (bez formuł), 19–21 jako
+formuły. Kodu `aktualizujStatystyki` (Apps Script) nie ma lokalnie – jeśli właściciel go doda, przed krokiem
+4e trzeba porównać z nim poniższe propozycje. Propozycje czekają na potwierdzenie na początku kroku 4e.
+
+| # | Ciekawostka | Co pokazujemy |
+|---|---|---|
+| 1 | Najwięcej wygranych rund z rzędu (super win / win) | długość passy, gracz, data gry |
+| 2 | Najwięcej rund z rzędu zakończonych „wyjściem” | jw. |
+| 3 | Najwięcej rund z rzędu zakończonych „bez wyjścia” | jw. |
+| 4–7 | Najdłuższa passa gier na miejscu 1 / 2 / 3 / 4 | liczba gier, gracz, od–do (daty) |
+| 8 | Największy % rund „bez wyjścia” w jednej grze | %, data gry, liczba rund gry, gracz, zajęte miejsce |
+| 9 | Największy % rund z „wyjściem” w jednej grze | jw. |
+| 10 | Największy % rund wygranych (super win / win) w jednej grze | jw. |
+| 11–18 | Dla miejsca rozgrywek: kto najczęściej zajmuje miejsce 1 / 2 / 3 / 4 | gracz, ile razy, % z liczby gier w tym miejscu |
+| 19 | Największa różnica punktowa w jednej grze (najwięcej − najmniej) | różnica, obaj gracze z sumami, data gry |
+| 20 | Najmniejsza różnica punktowa między dowolnymi dwoma graczami w jednej grze | różnica, para graczy z sumami, data gry |
+| 21 | Najmniejsza różnica między 1. a ostatnim miejscem w jednej grze | różnica, obaj gracze z sumami, data gry |
+
+### Uzgodnione
+
+- **Passy rund (1–3)** liczymy jak w starych arkuszach: **chronologicznie, także przez granice gier**
+  (ostatnia runda jednej gry i pierwsza runda następnej to rundy „z rzędu”).
+
+### Propozycje (do potwierdzenia)
+
+- **Passy rund (1–3):**
+  - liczą się kolejne rundy **gracza** (jego wiersze); gra, w której gracz nie grał, passy nie przerywa;
+  - „data gry” = gra, w której passa się skończyła (ostatnia runda passy);
+  - remis długości → pokazujemy **najnowszą** passę.
+- **Passy miejsc (4–7):**
+  - kolejne gry **gracza** (gra bez niego passy nie przerywa);
+  - remis w grze liczy się jako to miejsce (ranking 1, 1, 3 → obaj mają 1. miejsce, nikt nie ma 2.);
+  - od–do = data pierwszej i ostatniej gry passy; remis długości → najnowsza passa.
+- **% w jednej grze (8–10):** bez minimalnej liczby rund (tak jak w starym arkuszu); remis → najnowsza gra.
+- **Miejsca rozgrywek (11–18):** liczone dla **każdego** miejsca rozgrywek w zbiorze (stary arkusz miał
+  miejsca wpisane na sztywno); w widoku „Miejsca” – dla wybranego miejsca. Remis w „najczęściej” →
+  pokazujemy wszystkich ex aequo. Gry bez zapisanego miejsca pomijamy.
+- **Różnice (19–21):**
+  - skład może mieć 2–8 graczy, więc w 21 porównujemy 1. i **ostatnie** miejsce (w starym arkuszu: 4.);
+  - remis → najnowsza gra (stara formuła brała pierwszą, czyli najstarszą);
+  - w 20 przy kilku parach z tą samą różnicą w jednej grze – para z lepszymi miejscami.
+- **Różnice względem starych arkuszy:** passy miejsc (4–7) i 11–18 mogą się różnić, bo miejsca liczymy
+  z rund (poprawione sumy i połączone gry z importu) – to poprawka danych, nie błąd.
 
 ---
 
