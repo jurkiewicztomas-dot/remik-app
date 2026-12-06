@@ -107,6 +107,35 @@ Wpisy usuwane są **zawsze po `seq`** – nigdy po `rekordId` i nigdy cała kole
 Jeśli w czasie wysyłania rekord zmieni się jeszcze raz, nowa zmiana ma nowy `seq`
 i zostaje w kolejce.
 
+### Pobieranie (krok 3.3)
+
+Serwer (`pobierz`): czyta 7 tabel pod tą samą blokadą co zapis (spójny obraz), zwraca **wszystkie**
+wiersze, także z `usunieto`, jako `{pole: tekst}`. Puste komórki są pomijane (brak pola = pusta
+komórka), wiersze bez `id` także. Niczego nie zapisuje (też do `_dziennika`).
+
+Aplikacja:
+
+- **Konwersja** (`src/sync/konwersja.ts`): teksty → typy wg schematu pól (liczby całkowite,
+  `TRUE`/`FALSE`, `null` z pustej komórki tam, gdzie wolno, `progi` z JSON-a), z walidacją
+  (wymagane pola, daty, `status`, `data` jako `RRRR-MM-DD`). Test kontraktowy w
+  `apps-script/remik-api.test.ts` zapisuje rekordy prawdziwym kodem `.gs`, czyta je z `pobierz`
+  i wymaga identycznych rekordów po konwersji.
+- **Wiersz niemożliwy do bezpiecznego odczytania** jest pomijany i zgłaszany w Ustawieniach
+  (tabela, `id`, powód); reszta danych wchodzi. Odpowiedź bez kompletu tabel = błąd całego
+  pobrania, nic nie wchodzi.
+- **Scalanie** (jedna transakcja, wszystko albo nic): rekord z arkusza wchodzi, gdy lokalnego nie
+  ma albo jego `zmieniono` jest **ściśle nowsze**. Lokalna, jeszcze niewysłana zmiana ma nowszy
+  `zmieniono`, więc nigdy nie jest nadpisana.
+- **Pobrane rekordy nie trafiają do kolejki** (to byłoby odsyłanie arkuszowi jego własnych danych).
+- Przed pobraniem aplikacja próbuje wysłać kolejkę; błąd wysyłki nie przerywa pobierania.
+- Wynik zapisany w `meta.pobranie` (`czas`, `czasSerwera`, liczby nowe / zaktualizowane / bez zmian).
+
+**Kiedy pobiera:** (1) pierwsze uruchomienie – telefon jest zupełnie pusty (brak danych, kolejki
+i wcześniejszego pobrania), a adres i klucz są wpisane: przy starcie aplikacji oraz po „Zapisz”
+i „Sprawdź połączenie”; (2) ręcznie: **Pobierz z arkusza** w Ustawieniach. Pobierania w tle
+(np. przy każdym starcie, dla drugiego urządzenia) na razie nie ma – dojdzie, gdy będzie potrzebne
+(etap 5: gość).
+
 ### Kiedy aplikacja wysyła kolejkę (krok 3.2)
 
 - po zapisie zmiany (z opóźnieniem 1,5 s, żeby zebrać kilka zmian w jedną wysyłkę),
@@ -178,8 +207,14 @@ Klucze w `meta`:
   system nie usunął IndexedDB przy braku miejsca. Wynik widać w Ustawieniach.
 - **Pasek stanu** (krok 3.2): nazwa arkusza, „czeka: N”, wiek najstarszej niewysłanej
   zmiany, liczba błędów (wpisy `odrzucony`, ostatni błąd wysyłania).
-- **„Wyczyść dane”** (krok 3.3): najpierw synchronizacja; gdy kolejka nie jest pusta –
-  blokada. Obejście tylko po wpisaniu słowa **USUŃ**.
+- **„Wyczyść dane”** (krok 3.3, Ustawienia → „Strefa ryzyka”): najpierw synchronizacja (wysyłka
+  kolejki); gdy w kolejce cokolwiek zostaje (także wpisy z błędem) – **blokada**, obejście tylko
+  po wpisaniu słowa **USUŃ** (przycisk jest wyłączony, dopóki słowo się nie zgadza). Przy pustej
+  kolejce wystarczy jedno potwierdzenie. Czyszczenie kasuje dane gry, kolejkę, adres API, klucz,
+  nazwę arkusza i historię importów/pobrań; zostaje tylko ID urządzenia – telefon jest „jak nowy”.
+  Stan kolejki jest sprawdzany **wewnątrz** transakcji czyszczącej, więc zmiana zapisana w ostatniej
+  chwili nie przepadnie po cichu (bez wymuszenia transakcja kończy się błędem i nic nie kasuje).
+  Dane z arkusza wracają po ponownym wpisaniu adresu i klucza (pierwsze uruchomienie).
 - Wpis w kolejce: `{ seq, tabela, rekordId, rekord, dodano, blad? }` (`blad` – powód
   odrzucenia przez serwer).
 
@@ -214,8 +249,8 @@ Klucze w `meta`:
 | Krok | Zakres |
 |---|---|
 | 3.1 ✅ | API: `ping`, zakładki i klucz (`przygotuj`). Aplikacja: ekran Ustawień (adres, klucz, „Sprawdź połączenie”, ID urządzenia, pamięć trwała). |
-| 3.2 | Wysyłanie i kolejka (`zapisz`, `_dziennik`), import do kolejki, pasek stanu, testy (poniżej). Kod gotowy; test na prawdziwym arkuszu: `apps-script/README.md`, sekcja E. |
-| 3.3 | Pobieranie (`pobierz`) i pierwsze uruchomienie (pusty telefon → pobranie wszystkiego), „Wyczyść dane”. |
+| 3.2 ✅ | Wysyłanie i kolejka (`zapisz`, `_dziennik`), import do kolejki, pasek stanu, testy (poniżej). Sprawdzone na arkuszu testowym. |
+| 3.3 | Pobieranie (`pobierz`) i pierwsze uruchomienie (pusty telefon → pobranie wszystkiego), „Wyczyść dane”. Kod gotowy; test: `apps-script/README.md`, sekcja F. |
 | 3.4 | Nowa gra (grupa, data, lokalizacja, gracze, kolejność przy stole). |
 | 3.5 | Wpis rundy (SUPER WIN / WIN, punkty, „R”, „Zapisz” tylko dla poprawnej rundy). |
 | 3.6 | Edycja rund w grze w toku, cofnięcie ostatniej rundy, koniec gry, usunięcie gry. |
@@ -264,3 +299,7 @@ Uzupełnienie z kroku 3.2 – tabela poniżej, wiersze 12–14.
 | 12 | Wpisy odrzucone | Nie są ponawiane automatycznie; wracają po „Ponów błędne”. Powód widoczny w Ustawieniach. |
 | 13 | Import do kolejki | `wczytajImport` dopisuje do kolejki wszystko, co faktycznie zapisał (w tej samej transakcji). Tak historia trafia do arkusza testowego, a po wyczyszczeniu telefonu – do właściwego. |
 | 14 | Jedyna droga zapisu | Zmiany z aplikacji tylko przez `zapiszRekordy` (rekordy + kolejka w jednej transakcji). |
+| 15 | Scalanie przy pobraniu | Rekord z arkusza wchodzi, gdy lokalnego nie ma albo jest ściśle nowszy; pobrane rekordy nie trafiają do kolejki. |
+| 16 | Wiersze niemożliwe do odczytania | Pomijane i zgłaszane w Ustawieniach; reszta wchodzi. Brak tabeli w odpowiedzi = błąd całego pobrania. |
+| 17 | Kiedy pobiera | Tylko pierwsze uruchomienie (telefon zupełnie pusty) i przycisk „Pobierz z arkusza”. Pobieranie w tle – etap 5. |
+| 18 | „Wyczyść dane” | Kasuje też adres API i klucz (telefon „jak nowy”), żeby po wyczyszczeniu nie pobrał od razu danych z powrotem z poprzedniego arkusza. Blokada przy niepustej kolejce, obejście przez USUŃ. |

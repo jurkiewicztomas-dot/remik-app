@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest'
+import { TABELE_ARKUSZA, wierszNaRekord } from './konwersja.ts'
+import type { NazwaTabeli } from './konwersja.ts'
+import { PRZYKLADY } from './przyklady-testowe.ts'
+
+/** Jak serwer zapisuje komórki (apps-script/remik-api.gs, naTekst): to, co wraca z `pobierz` */
+function jakWArkuszu(rekord: Record<string, unknown>): Record<string, string> {
+  const wynik: Record<string, string> = {}
+  for (const [pole, v] of Object.entries(rekord)) {
+    const tekst =
+      v === null || v === undefined
+        ? ''
+        : typeof v === 'boolean'
+          ? v
+            ? 'TRUE'
+            : 'FALSE'
+          : typeof v === 'object'
+            ? JSON.stringify(v)
+            : String(v)
+    if (tekst !== '') wynik[pole] = tekst // serwer pomija puste komórki
+  }
+  return wynik
+}
+
+describe('wierszNaRekord – odtwarzanie typów', () => {
+  for (const tabela of TABELE_ARKUSZA) {
+    it(`${tabela}: zapis jak w arkuszu i odczyt dają to samo`, () => {
+      for (const rekord of PRZYKLADY[tabela]) {
+        const w = wierszNaRekord(tabela, jakWArkuszu(rekord))
+        expect(w).toEqual({ rekord })
+      }
+    })
+  }
+
+  it('puste komórki dają null tylko tam, gdzie wolno (lokalizacja, miejsce, rozdawal)', () => {
+    const w = wierszNaRekord('gry', jakWArkuszu(PRZYKLADY.gry[1]))
+    expect(w).toMatchObject({ rekord: { lokalizacjaId: null } })
+  })
+
+  it('ignoruje nieznane kolumny', () => {
+    const w = wierszNaRekord('gracze', { ...jakWArkuszu(PRZYKLADY.gracze[0]), notatka: 'ręczna' })
+    expect(w).toEqual({ rekord: PRZYKLADY.gracze[0] })
+  })
+
+  it('akceptuje true/false małymi literami (ręczna edycja)', () => {
+    const w = wierszNaRekord('gracze', { ...jakWArkuszu(PRZYKLADY.gracze[0]), usunieto: 'true' })
+    expect(w).toMatchObject({ rekord: { usunieto: true } })
+  })
+})
+
+describe('wierszNaRekord – błędne wiersze są odrzucane z opisem', () => {
+  const dobry = () => jakWArkuszu(PRZYKLADY.rundy_wyniki[0])
+  const blad = (tabela: NazwaTabeli, wiersz: Record<string, string>) => {
+    const w = wierszNaRekord(tabela, wiersz)
+    return 'blad' in w ? w.blad : null
+  }
+
+  it('liczba całkowita: tekst, ułamek, spacja', () => {
+    expect(blad('rundy_wyniki', { ...dobry(), punkty: 'abc' })).toMatch(/punkty.*liczby całkowitej/)
+    expect(blad('rundy_wyniki', { ...dobry(), punkty: '12.5' })).toMatch(/punkty/)
+    expect(blad('rundy_wyniki', { ...dobry(), nrRundy: '1 ' })).toMatch(/nrRundy/)
+  })
+
+  it('brak wymaganych wartości', () => {
+    expect(blad('rundy_wyniki', { ...dobry(), punkty: '' })).toMatch(/punkty/)
+    const bezId = { ...dobry() }
+    delete bezId.id
+    expect(blad('rundy_wyniki', bezId)).toMatch(/„id”/)
+    expect(blad('gracze', { ...jakWArkuszu(PRZYKLADY.gracze[0]), imie: '' })).toMatch(/imie/)
+  })
+
+  it('zła wartość logiczna, status spoza listy, zła data', () => {
+    expect(blad('gracze', { ...jakWArkuszu(PRZYKLADY.gracze[0]), usunieto: 'tak' })).toMatch(/TRUE albo FALSE/)
+    expect(blad('rundy_wyniki', { ...dobry(), status: 'wygrana' })).toMatch(/niedozwolona/)
+    expect(blad('gry', { ...jakWArkuszu(PRZYKLADY.gry[0]), status: 'koniec' })).toMatch(/niedozwolona/)
+    expect(blad('gracze', { ...jakWArkuszu(PRZYKLADY.gracze[0]), zmieniono: 'wczoraj' })).toMatch(/zmieniono/)
+    expect(blad('gry', { ...jakWArkuszu(PRZYKLADY.gry[0]), data: '01.03.2024' })).toMatch(/RRRR-MM-DD/)
+  })
+
+  it('progi: zły JSON i brakujące wartości', () => {
+    const g = jakWArkuszu(PRZYKLADY.grupy[0])
+    expect(blad('grupy', { ...g, progi: '{nie json' })).toMatch(/JSON/)
+    expect(blad('grupy', { ...g, progi: '{"win":-50}' })).toMatch(/progów/)
+    expect(blad('grupy', { ...g, progi: '' })).toMatch(/progi/)
+  })
+})

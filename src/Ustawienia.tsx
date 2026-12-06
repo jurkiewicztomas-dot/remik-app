@@ -11,8 +11,16 @@ import {
 } from './db/baza.ts'
 import type { OstatniPing } from './db/baza.ts'
 import PasekStanu from './PasekStanu.tsx'
+import StrefaRyzyka from './StrefaRyzyka.tsx'
 import { czyOstrzecOZegarze, oczyscKlucz, ping, uwagaDoAdresu } from './sync/api.ts'
-import { odswiezStan, ponowBledne, wyslijTeraz, zaplanujWysylke } from './sync/synchronizacja.ts'
+import {
+  odswiezStan,
+  pobierzJesliPusty,
+  pobierzZArkusza,
+  ponowBledne,
+  wyslijTeraz,
+  zaplanujWysylke,
+} from './sync/synchronizacja.ts'
 import { useStanSynchronizacji } from './sync/useStanSynchronizacji.ts'
 import type { Ustawienia as UstawieniaApi, WynikPing } from './sync/api.ts'
 
@@ -80,6 +88,7 @@ export default function Ustawienia({ onWroc }: Props) {
       await zapisz()
       await odswiezStan()
       zaplanujWysylke() // po wpisaniu ustawień kolejka może ruszyć
+      void pobierzJesliPusty() // nowy telefon: pobierz dane z arkusza
       setKomunikat('Zapisano.')
     } catch (blad) {
       setKomunikat(`Nie udało się zapisać: ${opisBledu(blad)}`)
@@ -99,6 +108,7 @@ export default function Ustawienia({ onWroc }: Props) {
       setPolaczenie({ rodzaj: 'ok', wynik })
       await odswiezStan()
       zaplanujWysylke()
+      void pobierzJesliPusty() // nowy telefon: pobierz dane z arkusza
     } catch (blad) {
       setPolaczenie({ rodzaj: 'blad', komunikat: opisBledu(blad) })
     }
@@ -202,6 +212,14 @@ export default function Ustawienia({ onWroc }: Props) {
           <button type="button" className="przycisk drugi" onClick={() => void wyslijTeraz()} disabled={sync.wysylanie}>
             {sync.wysylanie ? 'Wysyłam…' : 'Wyślij teraz'}
           </button>
+          <button
+            type="button"
+            className="przycisk drugi"
+            onClick={() => void pobierzZArkusza()}
+            disabled={sync.pobieranie || !sync.skonfigurowano}
+          >
+            {sync.pobieranie ? 'Pobieram…' : 'Pobierz z arkusza'}
+          </button>
           {sync.bledow > 0 && (
             <button type="button" className="przycisk drugi" onClick={() => void ponowBledne()}>
               Ponów błędne ({sync.bledow})
@@ -222,8 +240,32 @@ export default function Ustawienia({ onWroc }: Props) {
             {sync.bledow > sync.bledne.length && <li>…i {sync.bledow - sync.bledne.length} więcej.</li>}
           </ul>
         )}
+        {sync.ostatniePobranie && (
+          <p className="podpowiedz">
+            Ostatnie pobranie ({dataICzas(sync.ostatniePobranie.czas)}): nowe {sync.ostatniePobranie.nowe},
+            zaktualizowane {sync.ostatniePobranie.zaktualizowane}, bez zmian {sync.ostatniePobranie.bezZmian}.
+          </p>
+        )}
+        {sync.ostatniePobranie && sync.ostatniePobranie.pominiete.length > 0 && (
+          <ul className="bledy-kolejki">
+            <li>
+              Pominięto {sync.ostatniePobranie.pominiete.length} wierszy z arkusza, których nie da się bezpiecznie
+              odczytać:
+            </li>
+            {sync.ostatniePobranie.pominiete.slice(0, 5).map((w, i) => (
+              <li key={i}>
+                <span className="kod">
+                  {w.tabela} · {w.id}
+                </span>
+                <br />
+                {w.powod}
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="podpowiedz">
-          Zmiany wysyłają się same: po zapisie, po powrocie internetu i po powrocie do aplikacji.
+          Zmiany wysyłają się same: po zapisie, po powrocie internetu i po powrocie do aplikacji. Nowy, pusty
+          telefon pobiera dane z arkusza sam, po wpisaniu adresu i klucza.
         </p>
       </section>
 
@@ -246,6 +288,16 @@ export default function Ustawienia({ onWroc }: Props) {
           <dd className="kod">{urzadzenie ?? '…'}</dd>
         </dl>
       </section>
+
+      <StrefaRyzyka
+        onWyczyszczono={() => {
+          setAdres('')
+          setKlucz('')
+          setOstatni(null)
+          setPolaczenie({ rodzaj: 'brak' })
+          setKomunikat(null)
+        }}
+      />
 
       <footer className="wersja">
         wersja {__APP_VERSION__} · {__APP_COMMIT__}

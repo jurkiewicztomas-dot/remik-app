@@ -106,8 +106,9 @@ Z Notatnika na komputerze usuń adres i klucz (zamknij bez zapisywania).
 
 ## C. Zmiana kodu skryptu (kolejne kroki etapu 3)
 
-> **Krok 3.2 zmienia kod skryptu** (dochodzi akcja `zapisz`): wklej nowy `remik-api.gs`
-> i wdróż nową wersję według poniższych punktów, zanim zaczniesz test z sekcji E.
+> **Kroki 3.2 i 3.3 zmieniają kod skryptu** (akcje `zapisz` i `pobierz`): po każdej aktualizacji
+> wklej nowy `remik-api.gs` i wdróż nową wersję według poniższych punktów, zanim zaczniesz test
+> z sekcji E albo F.
 
 Po wklejeniu nowej wersji `remik-api.gs` i zapisaniu (**Ctrl+S**) zmiana **nie działa od razu**
 dla aplikacji – trzeba wdrożyć nową wersję **tego samego** wdrożenia (adres się nie zmieni):
@@ -165,3 +166,52 @@ Testujesz na **arkuszu testowym** „Remik TEST”.
 Możesz dodać w arkuszu własną kolumnę (na końcu) albo zmienić kolejność kolumn – skrypt szuka
 kolumn po nazwie nagłówka. **Nie zmieniaj nazw nagłówków** w wierszu 1 i nie wpisuj nic
 w kolumnach `id` ani `zmieniono` istniejących wierszy.
+
+---
+
+## F. Test pobierania i „nowego telefonu” (krok 3.3)
+
+Po wdrożeniu nowej wersji skryptu (sekcja C) i po publikacji nowej wersji aplikacji (stopka:
+„wersja 0.4.0”). Testujesz na arkuszu **Remik TEST**.
+
+### F1. Pobieranie na obecnym telefonie
+
+1. ⚙ → sekcja **Synchronizacja** → **Pobierz z arkusza**.
+2. Po kilku sekundach pod przyciskami pojawi się: **„Ostatnie pobranie (…): nowe 0, zaktualizowane 0,
+   bez zmian N”**, gdzie N to liczba wszystkich rekordów (kilka tysięcy). Telefon ma już wszystko,
+   więc nic nie jest „nowe”.
+3. Pasek stanu dalej pokazuje „✓ wszystko wysłane” – pobranie nie dodaje nic do kolejki.
+4. Jeśli pojawi się „Pominięto … wierszy z arkusza”, przepisz mi komunikat (tabela, id, powód).
+   To znaczy, że ktoś (np. Ty ręcznie) zmienił komórkę na wartość, której aplikacja nie rozumie.
+
+### F2. Test „nowego telefonu” (sedno kroku 3.3)
+
+> **Uwaga:** usunięcie ikony z ekranu początkowego kasuje dane aplikacji na telefonie. Rób to
+> **tylko wtedy, gdy pasek stanu pokazuje „✓ wszystko wysłane”** (czyli wszystko jest w arkuszu).
+
+1. Zapisz sobie, ile gier pokazuje lista („gier: X” nad listą) przy filtrze „wszystkie”.
+2. Przygotuj **adres API** i **klucz**, bo nowa instalacja ich nie zna (usunąłeś je z notatek):
+   - adres: edytor skryptu → **Wdróż → Zarządzaj wdrożeniami** → przy wdrożeniu „Remik API”
+     skopiuj **Adres URL aplikacji internetowej** (kończy się na `/exec`),
+   - klucz: edytor skryptu → koło zębate (**Ustawienia projektu**) → na dole **Właściwości
+     skryptu** → `KLUCZ_API` (jeśli wartość jest ukryta, kliknij **Edytuj właściwości skryptu**).
+   Prześlij je sobie na telefon (np. wiadomością do siebie).
+3. Na iPhonie: przytrzymaj ikonę Remika → **Usuń zakładkę** (albo **Usuń aplikację**) → potwierdź.
+4. W Safari otwórz `https://jurkiewicztomas-dot.github.io/remik-app/` → **Udostępnij** →
+   **Do ekranu początkowego** → **Dodaj**. Otwórz nową ikonę.
+5. Zobaczysz pusty ekran: „Nie połączono z arkuszem” i „Brak gier”.
+6. ⚙ → wklej **Adres API** i **Klucz** → **Sprawdź połączenie**. Po ✅ aplikacja **sama** zacznie
+   pobierać (pasek: „Pobieram dane z arkusza…”), a po kilku–kilkunastu sekundach na liście
+   pojawią się wszystkie gry.
+7. Sprawdź: liczba gier zgadza się z punktem 1, a w Ustawieniach widać „Ostatnie pobranie: nowe N …”.
+8. Usuń adres i klucz z wiadomości, którą sobie wysłałeś.
+
+### F3. „Wyczyść dane” (opcjonalnie, ale warto raz zobaczyć)
+
+1. ⚙ → przewiń na dół do **Strefa ryzyka** → **Wyczyść dane z telefonu…**.
+2. Aplikacja najpierw wyśle kolejkę. Przy pustej kolejce zobaczysz pytanie z przyciskiem
+   **Tak, wyczyść**. Po kliknięciu telefon wraca do stanu „jak nowy” (pola adresu i klucza są puste).
+3. Wpisz adres i klucz jeszcze raz → **Sprawdź połączenie** → dane wracają z arkusza.
+4. Blokadę (gdy w kolejce są niewysłane zmiany) zobaczysz tylko, jeśli wyczyścisz dane w trybie
+   samolotowym po zrobieniu jakiejś zmiany. Wtedy przycisk „Wyczyść mimo to” działa dopiero po
+   wpisaniu **USUŃ** – i **bezpowrotnie traci** niewysłane zmiany. W teście nie wymuszaj tego.

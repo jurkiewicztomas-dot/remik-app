@@ -5,15 +5,21 @@
 // po powrocie internetu, po powrocie do aplikacji i na żądanie („Wyślij teraz”).
 // Po błędzie ponawia za minutę. Dwie wysyłki naraz są zablokowane.
 import {
+  czyTelefonPusty,
   idUrzadzenia,
   magazynKolejki,
   naZmianieKolejki,
   pobierzOstatniPing,
   pobierzUstawienia,
+  pobierzZapisanePobranie,
   statystykaKolejki,
   wyczyscBledyKolejki,
+  wyczyscWszystko,
+  zastosujPobranie,
 } from '../db/baza.ts'
 import { wyslijZapytanie } from './api.ts'
+import { odczytajPobranie } from './pobieranie.ts'
+import type { PominietyWiersz } from './pobieranie.ts'
 import { wyslijKolejke } from './wysylka.ts'
 import type { WpisKolejki } from './wysylka.ts'
 
@@ -21,6 +27,16 @@ import type { WpisKolejki } from './wysylka.ts'
 const LIMIT_ZAPISU_MS = 60_000
 const OPOZNIENIE_PO_ZAPISIE_MS = 1_500
 const PONOWIENIE_PO_BLEDZIE_MS = 60_000
+/** Pobranie czyta całe arkusze i może chwilę potrwać (zimny start Apps Script) */
+const LIMIT_POBIERANIA_MS = 60_000
+
+export interface OstatniePobranie {
+  czas: string
+  nowe: number
+  zaktualizowane: number
+  bezZmian: number
+  pominiete: PominietyWiersz[] // tylko z bieżącej sesji (po restarcie lista jest pusta)
+}
 
 export interface StanSynchronizacji {
   skonfigurowano: boolean // adres API i klucz są wpisane
@@ -32,6 +48,9 @@ export interface StanSynchronizacji {
   wysylanie: boolean
   ostatniBlad: string | null
   ostatniaUdana: string | null // ISO – ostatnia wysyłka, w której coś poszło do arkusza
+  pobieranie: boolean
+  bladPobierania: string | null
+  ostatniePobranie: OstatniePobranie | null
 }
 
 let stan: StanSynchronizacji = {
@@ -44,6 +63,9 @@ let stan: StanSynchronizacji = {
   wysylanie: false,
   ostatniBlad: null,
   ostatniaUdana: null,
+  pobieranie: false,
+  bladPobierania: null,
+  ostatniePobranie: null,
 }
 const sluchacze = new Set<() => void>()
 
@@ -61,12 +83,19 @@ function ustaw(zmiany: Partial<StanSynchronizacji>) {
 
 /** Odczytuje z bazy licznik kolejki, ustawienia i nazwę arkusza */
 export async function odswiezStan(): Promise<void> {
-  const [kolejka, ustawienia, ping] = await Promise.all([
+  const [kolejka, ustawienia, ping, pobranie] = await Promise.all([
     statystykaKolejki(),
     pobierzUstawienia(),
     pobierzOstatniPing(),
+    pobierzZapisanePobranie(),
   ])
-  ustaw({ ...kolejka, skonfigurowano: Boolean(ustawienia.adresApi && ustawienia.klucz), arkusz: ping?.arkusz ?? null })
+  ustaw({
+    ...kolejka,
+    skonfigurowano: Boolean(ustawienia.adresApi && ustawienia.klucz),
+    arkusz: ping?.arkusz ?? null,
+    // świeży wynik z tej sesji (z listą pominiętych wierszy) ma pierwszeństwo przed zapisanym w bazie
+    ostatniePobranie: stan.ostatniePobranie ?? (pobranie ? { ...pobranie, pominiete: [] } : null),
+  })
 }
 
 const opisBledu = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -136,6 +165,62 @@ function zaplanujPonowienie() {
   }, PONOWIENIE_PO_BLEDZIE_MS)
 }
 
+let pobieranieWToku: Promise<void> | null = null
+
+/**
+ * Pobiera z arkusza wszystkie dane i scala je z lokalnymi (nowszy `zmieniono` wygrywa;
+ * lokalne, jeszcze niewysłane zmiany nigdy nie są nadpisywane). Najpierw próbuje wysłać kolejkę.
+ * Błąd pobierania nie zmienia niczego w telefonie.
+ */
+export function pobierzZArkusza(): Promise<void> {
+  if (pobieranieWToku) return pobieranieWToku
+  pobieranieWToku = (async () => {
+    ustaw({ pobieranie: true, bladPobierania: null })
+    try {
+      const [ustawienia, urzadzenie] = await Promise.all([pobierzUstawienia(), idUrzadzenia()])
+      if (!ustawienia.adresApi || !ustawienia.klucz) throw new Error('Wpisz adres API i klucz w Ustawieniach.')
+      await wyslijTeraz() // błąd wysyłki nie przerywa pobierania – scalanie chroni lokalne zmiany
+      const odpowiedz = await wyslijZapytanie(ustawienia, urzadzenie, 'pobierz', null, { limitMs: LIMIT_POBIERANIA_MS })
+      const pobrane = odczytajPobranie(odpowiedz)
+      const wynik = await zastosujPobranie(pobrane.rekordy, pobrane.czasSerwera)
+      ustaw({ ostatniePobranie: { ...wynik, pominiete: pobrane.pominiete, czas: new Date().toISOString() } })
+    } catch (blad) {
+      ustaw({ bladPobierania: opisBledu(blad) })
+    } finally {
+      pobieranieWToku = null
+      ustaw({ pobieranie: false })
+      await odswiezStan().catch(() => {})
+    }
+  })()
+  return pobieranieWToku
+}
+
+/** Pierwsze uruchomienie: telefon pusty, a połączenie skonfigurowane → pobierz wszystko */
+export async function pobierzJesliPusty(): Promise<void> {
+  if (pobieranieWToku) return
+  const ustawienia = await pobierzUstawienia()
+  if (!ustawienia.adresApi || !ustawienia.klucz) return
+  if (!(await czyTelefonPusty())) return
+  await pobierzZArkusza()
+}
+
+/**
+ * Przed „Wyczyść dane”: wysyła kolejkę i zwraca, ile wpisów w niej zostało.
+ * 0 = wszystko dotarło do arkusza, można czyścić bez obaw.
+ */
+export async function przygotujCzyszczenie(): Promise<number> {
+  await wyslijTeraz()
+  const kolejka = await statystykaKolejki()
+  return kolejka.czeka + kolejka.bledow
+}
+
+/** „Wyczyść dane”: telefon wraca do stanu jak po świeżej instalacji (zostaje tylko ID urządzenia) */
+export async function wyczyscDane(mimoKolejki: boolean): Promise<void> {
+  await wyczyscWszystko({ mimoKolejki })
+  ustaw({ ostatniBlad: null, bladPobierania: null, ostatniePobranie: null, ostatniaUdana: null })
+  await odswiezStan()
+}
+
 /** „Ponów błędne”: wpisy odrzucone wracają do wysyłania */
 export async function ponowBledne(): Promise<void> {
   await wyczyscBledyKolejki()
@@ -157,6 +242,8 @@ export function uruchomSynchronizacje(): void {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') zaplanujWysylke(500)
   })
-  void odswiezStan().catch((e: unknown) => ustaw({ ostatniBlad: opisBledu(e) }))
+  void odswiezStan()
+    .then(pobierzJesliPusty) // nowy telefon: pobierz dane z arkusza
+    .catch((e: unknown) => ustaw({ ostatniBlad: opisBledu(e) }))
   zaplanujWysylke(500)
 }

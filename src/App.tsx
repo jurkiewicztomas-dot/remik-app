@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { pobierzDane, poprosOPamiecTrwala, wczytajImport } from './db/baza.ts'
+import { naZmianieDanych, pobierzDane, poprosOPamiecTrwala, wczytajImport } from './db/baza.ts'
 import { listaGier } from './model/listaGier.ts'
 import { sprawdzPlikImportu } from './model/scalanie.ts'
 import type { DaneRemika } from './model/typy.ts'
@@ -26,11 +26,19 @@ function App() {
   const [widok, setWidok] = useState<'gry' | 'ustawienia'>('gry')
 
   useEffect(() => {
-    pobierzDane()
-      .then(setDane)
-      .catch((e: unknown) => setKomunikat(`Nie udało się otworzyć bazy: ${String(e)}`))
+    // Lista gier odświeża się po każdej zmianie danych: zapis, import, pobranie z arkusza, czyszczenie
+    const odswiez = () =>
+      pobierzDane()
+        .then((d) => {
+          setDane(d)
+          setGrupaId((aktualna) => (aktualna && d.grupy.some((g) => g.id === aktualna) ? aktualna : null))
+        })
+        .catch((e: unknown) => setKomunikat(`Nie udało się otworzyć bazy: ${String(e)}`))
+    void odswiez()
+    const wypisz = naZmianieDanych(() => void odswiez())
     // Prośba o pamięć trwałą – żeby iOS nie usunął danych przy braku miejsca (wynik w Ustawieniach)
     void poprosOPamiecTrwala()
+    return wypisz
   }, [])
 
   async function importuj(e: ChangeEvent<HTMLInputElement>) {

@@ -3,7 +3,7 @@
 import { openDB } from 'idb'
 import type { DBSchema, IDBPDatabase } from 'idb'
 import { losoweId } from '../model/id.ts'
-import { czyNadpisac } from '../model/scalanie.ts'
+import { czyNadpisac, czyNowszy } from '../model/scalanie.ts'
 import type { Ustawienia } from '../sync/api.ts'
 import type { MagazynKolejki, WpisKolejki } from '../sync/wysylka.ts'
 import type {
@@ -119,6 +119,7 @@ export async function wczytajImport(plik: PlikImportu): Promise<WynikWczytania> 
   await meta.put(importy, 'importy')
 
   await tx.done
+  powiadomODanych()
   powiadomOKolejce()
   return wynik
 }
@@ -217,6 +218,17 @@ function nowyWpisKolejki(tabela: string, rekord: Rekord, dodano: string): WpisKo
 }
 
 const sluchaczeKolejki = new Set<() => void>()
+const sluchaczeDanych = new Set<() => void>()
+
+/** Wywoływane po każdej zmianie danych gry w bazie (zapis, import, pobranie, czyszczenie) */
+export function naZmianieDanych(sluchacz: () => void): () => void {
+  sluchaczeDanych.add(sluchacz)
+  return () => void sluchaczeDanych.delete(sluchacz)
+}
+
+function powiadomODanych() {
+  sluchaczeDanych.forEach((s) => s())
+}
 
 /** Wywoływane po każdym zapisie, który dodał wpisy do kolejki (uruchamia wysyłanie) */
 export function naZmianieKolejki(sluchacz: () => void): () => void {
@@ -245,6 +257,7 @@ export async function zapiszRekordy(zmiany: Zmiana[]): Promise<void> {
     operacje.push(tx.objectStore('kolejka').add(nowyWpisKolejki(tabela, rekord, dodano)))
   }
   await Promise.all([...operacje, tx.done])
+  powiadomODanych()
   powiadomOKolejce()
 }
 
@@ -299,4 +312,89 @@ export async function wyczyscBledyKolejki(): Promise<number> {
   await tx.done
   if (n > 0) powiadomOKolejce()
   return n
+}
+
+// --- pobieranie z arkusza i czyszczenie (docs/synchronizacja.md, rozdziały 2 i 5) ---
+
+export interface WynikPobrania {
+  nowe: number // rekordów, których telefon nie miał
+  zaktualizowane: number // rekordów, które w arkuszu są nowsze niż w telefonie
+  bezZmian: number // identyczne albo lokalnie nowsze (zostają)
+}
+
+/**
+ * Scala rekordy pobrane z arkusza z lokalnymi, w jednej transakcji (wszystko albo nic).
+ * Rekord z arkusza wchodzi, gdy lokalnego nie ma albo jest ściśle nowszy (czyNowszy).
+ * Pobrane rekordy NIE trafiają do kolejki – to byłoby odsyłanie arkuszowi jego własnych danych.
+ */
+export async function zastosujPobranie(
+  rekordy: Record<NazwaMagazynuDanych, Rekord[]>,
+  czasSerwera: string,
+): Promise<WynikPobrania> {
+  const db = await baza()
+  const magazyny = Object.values(MAGAZYNY)
+  const tx = db.transaction([...magazyny, 'meta' as const], 'readwrite')
+  const wynik: WynikPobrania = { nowe: 0, zaktualizowane: 0, bezZmian: 0 }
+
+  for (const magazyn of magazyny) {
+    const store = tx.objectStore(magazyn)
+    const lokalne = new Map(((await store.getAll()) as Rekord[]).map((r) => [r.id, r]))
+    for (const rekord of rekordy[magazyn]) {
+      const lokalny = lokalne.get(rekord.id)
+      if (!czyNowszy(lokalny, rekord)) {
+        wynik.bezZmian++
+        continue
+      }
+      if (lokalny) wynik.zaktualizowane++
+      else wynik.nowe++
+      await store.put(rekord as never)
+      lokalne.set(rekord.id, rekord)
+    }
+  }
+  await tx.objectStore('meta').put({ czas: new Date().toISOString(), czasSerwera, ...wynik }, 'pobranie')
+  await tx.done
+  powiadomODanych()
+  return wynik
+}
+
+export interface ZapisanePobranie extends WynikPobrania {
+  czas: string // zegar telefonu
+  czasSerwera: string
+}
+
+export async function pobierzZapisanePobranie(): Promise<ZapisanePobranie | null> {
+  return ((await (await baza()).get('meta', 'pobranie')) as ZapisanePobranie | undefined) ?? null
+}
+
+/** Telefon „jak nowy”: żadnych danych, pustej kolejki i żadnego pobrania w historii */
+export async function czyTelefonPusty(): Promise<boolean> {
+  const db = await baza()
+  const [liczby, pobranie] = await Promise.all([
+    Promise.all([...Object.values(MAGAZYNY).map((m) => db.count(m)), db.count('kolejka')]),
+    db.get('meta', 'pobranie'),
+  ])
+  return pobranie === undefined && liczby.every((n) => n === 0)
+}
+
+const KLUCZE_META_DO_USUNIECIA = ['ustawienia', 'ostatniPing', 'importy', 'pobranie']
+
+/**
+ * „Wyczyść dane”: kasuje dane gry, kolejkę, adres API i klucz (zostaje tylko ID urządzenia).
+ * Stan kolejki jest sprawdzany WEWNĄTRZ transakcji czyszczącej, więc zmiana zapisana
+ * w ostatniej chwili nie przepadnie po cichu: bez `mimoKolejki` niepusta kolejka = błąd, nic nie jest kasowane.
+ */
+export async function wyczyscWszystko(opcje: { mimoKolejki: boolean }): Promise<void> {
+  const db = await baza()
+  const magazyny = Object.values(MAGAZYNY)
+  const tx = db.transaction([...magazyny, 'kolejka' as const, 'meta' as const], 'readwrite')
+  const wKolejce = await tx.objectStore('kolejka').count()
+  if (wKolejce > 0 && !opcje.mimoKolejki) {
+    throw new Error(`W kolejce jest ${wKolejce} niewysłanych zmian – nic nie wyczyszczono.`)
+  }
+  for (const magazyn of magazyny) await tx.objectStore(magazyn).clear()
+  await tx.objectStore('kolejka').clear()
+  for (const klucz of KLUCZE_META_DO_USUNIECIA) await tx.objectStore('meta').delete(klucz)
+  await tx.done
+  powiadomODanych()
+  powiadomOKolejce()
 }

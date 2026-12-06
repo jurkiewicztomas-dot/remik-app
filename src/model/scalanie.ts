@@ -13,6 +13,17 @@ export function czyNadpisac(lokalny: Pick<Rekord, 'zmieniono'> | undefined, zPli
   return Date.parse(zPliku.zmieniono) >= Date.parse(lokalny.zmieniono)
 }
 
+/**
+ * Czy rekord pobrany z arkusza ma zastąpić lokalny?
+ * Tak, gdy lokalnego nie ma albo gdy `zmieniono` z arkusza jest ŚCIŚLE nowsze.
+ * Przy równym czasie to ten sam rekord (nie ma po co zapisywać), a lokalna zmiana,
+ * która jeszcze nie dotarła do arkusza, ma nowszy `zmieniono` i nigdy nie zostanie nadpisana.
+ */
+export function czyNowszy(lokalny: Pick<Rekord, 'zmieniono'> | undefined, zArkusza: Pick<Rekord, 'zmieniono'>): boolean {
+  if (!lokalny) return true
+  return Date.parse(zArkusza.zmieniono) > Date.parse(lokalny.zmieniono)
+}
+
 const TABELE_IMPORTU = [
   'grupy',
   'gracze',

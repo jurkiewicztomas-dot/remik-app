@@ -9,7 +9,7 @@
  *
  * Adnotacja @OnlyCurrentDoc (na górze) ogranicza uprawnienia skryptu do tego jednego arkusza.
  *
- * Krok 3.2: działają akcje `ping` i `zapisz`. `pobierz` dojdzie w kroku 3.3.
+ * Krok 3.3: działają akcje `ping`, `zapisz` i `pobierz`.
  */
 
 const WERSJA_API = 1;
@@ -126,7 +126,7 @@ function obsluzZapytanie(e) {
     case 'zapisz':
       return zapisz(zapytanie.dane, zapytanie.urzadzenie);
     case 'pobierz':
-      return bladOdp('Akcja „pobierz” jest jeszcze niedostępna (kolejny krok).');
+      return pobierz();
     default:
       return bladOdp('Nieznana akcja: ' + zapytanie.akcja);
   }
@@ -430,6 +430,66 @@ function dopiszDoDziennika(ss, czas, urzadzenie, wpisy, wyniki) {
     t.nowe.push(wiersz);
   });
   zapiszTabele(t);
+}
+
+// ---------------------------------------------------------------------------
+// Akcja `pobierz` (docs/synchronizacja.md, rozdział 2)
+// ---------------------------------------------------------------------------
+
+/**
+ * Zwraca WSZYSTKIE wiersze wszystkich tabel (także z usunieto = TRUE) jako
+ * {nazwaPola: tekst}. Puste komórki są pomijane (brak pola = pusta komórka),
+ * wiersze bez id – też. Odczyt pod tą samą blokadą co zapis, więc obraz jest spójny
+ * (nie złapiemy połowy trwającej paczki). Niczego nie zmienia w arkuszu.
+ */
+function pobierz() {
+  const blokada = LockService.getScriptLock();
+  if (!blokada.tryLock(CZEKANIE_NA_BLOKADE_MS)) {
+    return bladOdp('Arkusz jest zajęty (trwa inny zapis). Spróbuj za chwilę.');
+  }
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const dane = {};
+    Object.keys(TABELE).forEach(function (nazwa) {
+      dane[nazwa] = odczytajWiersze(ss, nazwa);
+    });
+    return { ok: true, czasSerwera: new Date().toISOString(), dane: dane };
+  } finally {
+    blokada.releaseLock();
+  }
+}
+
+/** Komórka jako tekst (komórki tekstowe i tak są tekstem; to zabezpieczenie na ręczne edycje) */
+function tekstKomorki(wartosc) {
+  if (wartosc === null || wartosc === undefined) return '';
+  if (wartosc instanceof Date) return wartosc.toISOString();
+  return String(wartosc);
+}
+
+function odczytajWiersze(ss, nazwa) {
+  const arkusz = ss.getSheetByName(nazwa);
+  if (!arkusz) return [];
+  const ostatniaKolumna = arkusz.getLastColumn();
+  const ostatniWiersz = arkusz.getLastRow();
+  if (ostatniaKolumna === 0 || ostatniWiersz < 2) return [];
+
+  const naglowki = arkusz.getRange(1, 1, 1, ostatniaKolumna).getValues()[0].map(String);
+  const kId = naglowki.indexOf('id');
+  if (kId === -1) return [];
+  const wartosci = arkusz.getRange(2, 1, ostatniWiersz - 1, ostatniaKolumna).getValues();
+
+  const wynik = [];
+  wartosci.forEach(function (wiersz) {
+    if (tekstKomorki(wiersz[kId]).trim() === '') return;
+    const obiekt = {};
+    naglowki.forEach(function (pole, k) {
+      if (pole === '') return;
+      const tekst = tekstKomorki(wiersz[k]);
+      if (tekst !== '') obiekt[pole] = tekst;
+    });
+    wynik.push(obiekt);
+  });
+  return wynik;
 }
 
 // ---------------------------------------------------------------------------

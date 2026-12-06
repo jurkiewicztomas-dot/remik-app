@@ -34,7 +34,7 @@ export default function PasekStanu({ onUstawienia }: Props) {
     )
   }
 
-  const problem = stan.bledow > 0 || stan.ostatniBlad !== null
+  const problem = stan.bledow > 0 || stan.ostatniBlad !== null || stan.bladPobierania !== null
   const wszystkoWyslane = stan.czeka === 0 && stan.bledow === 0
   return (
     <div className={`pasek${problem ? ' blad' : ''}`}>
@@ -47,7 +47,9 @@ export default function PasekStanu({ onUstawienia }: Props) {
         </span>
         {stan.bledow > 0 && <span>błędy: {stan.bledow}</span>}
       </div>
+      {stan.pobieranie && <div className="pasek-linia">Pobieram dane z arkusza…</div>}
       {stan.ostatniBlad && <div className="pasek-blad">⚠️ {stan.ostatniBlad}</div>}
+      {stan.bladPobierania && <div className="pasek-blad">⚠️ Pobieranie: {stan.bladPobierania}</div>}
     </div>
   )
 }

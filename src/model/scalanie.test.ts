@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { czyNadpisac, sprawdzPlikImportu } from './scalanie.ts'
+import { czyNadpisac, czyNowszy, sprawdzPlikImportu } from './scalanie.ts'
 
 describe('czyNadpisac – reguła wczytywania importu', () => {
   const rekord = (zmieniono: string) => ({ zmieniono })
@@ -22,6 +22,27 @@ describe('czyNadpisac – reguła wczytywania importu', () => {
 
   it('porównuje czas, a nie tekst (różny zapis milisekund)', () => {
     expect(czyNadpisac(rekord('2024-03-01T12:00:00.5Z'), rekord('2024-03-01T12:00:00.000Z'))).toBe(false)
+  })
+})
+
+describe('czyNowszy – reguła pobierania z arkusza', () => {
+  const rekord = (zmieniono: string) => ({ zmieniono })
+
+  it('wstawia, gdy lokalnego rekordu nie ma', () => {
+    expect(czyNowszy(undefined, rekord('2024-03-01T12:00:00.000Z'))).toBe(true)
+  })
+
+  it('nadpisuje tylko ścisłe nowszym', () => {
+    expect(czyNowszy(rekord('2024-03-01T12:00:00.000Z'), rekord('2024-03-02T12:00:00.000Z'))).toBe(true)
+    expect(czyNowszy(rekord('2024-03-01T12:00:00.000Z'), rekord('2024-03-01T12:00:00.000Z'))).toBe(false)
+  })
+
+  it('nie nadpisuje lokalnej, nowszej zmiany (jeszcze niewysłanej)', () => {
+    expect(czyNowszy(rekord('2024-03-05T08:30:00.000Z'), rekord('2024-03-01T12:00:00.000Z'))).toBe(false)
+  })
+
+  it('porównuje czas, a nie tekst', () => {
+    expect(czyNowszy(rekord('2024-03-01T12:00:00.5Z'), rekord('2024-03-01T12:00:00.000Z'))).toBe(false)
   })
 })
 

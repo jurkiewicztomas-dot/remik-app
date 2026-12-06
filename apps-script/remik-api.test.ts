@@ -4,6 +4,8 @@
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { TABELE_ARKUSZA, wierszNaRekord } from '../src/sync/konwersja.ts'
+import { PRZYKLADY } from '../src/sync/przyklady-testowe.ts'
 
 const KOD = readFileSync(new URL('./remik-api.gs', import.meta.url), 'utf8')
 const URZADZENIE = 'ur_k2m9xqa4dp'
@@ -190,6 +192,7 @@ interface Odp {
   blad?: string
   czasSerwera?: string
   wyniki?: { seq: number; wynik: string; powod?: string }[]
+  dane?: Record<string, Record<string, string>[]>
 }
 
 function wyslij(dane: unknown, akcja = 'zapisz', urzadzenie = URZADZENIE): Odp {
@@ -472,6 +475,71 @@ describe('zapisz – błędy całego zapytania (kolejka w aplikacji zostaje bez 
     const o = wyslij(wpisy)
     expect(o.ok).toBe(true)
     expect(o.wyniki).toHaveLength(500)
+  })
+})
+
+describe('pobierz', () => {
+  it('zwraca wszystkie tabele, także z usunieto; puste komórki pomija', () => {
+    wyslij([
+      wpisGracza(1, 'gc_aaaaaaaaaa', 'Ala'),
+      { seq: 2, tabela: 'gracze', rekord: { ...gracz('gc_bbbbbbbbbb', 'Bartek'), usunieto: true } },
+      { seq: 3, tabela: 'gry', rekord: { id: 'ga_x', grupaId: 'gr_x', data: '2024-03-01', lokalizacjaId: null, status: 'zakonczona', utworzono: T0, zmieniono: T0, usunieto: false } },
+    ])
+    const o = wyslij(null, 'pobierz')
+    expect(o.ok).toBe(true)
+    expect(Number.isNaN(Date.parse(o.czasSerwera as string))).toBe(false)
+    expect(Object.keys(o.dane as object).sort()).toEqual([...TABELE_ARKUSZA].sort())
+    expect((o.dane as NonNullable<Odp['dane']>).gracze.map((w) => [w.imie, w.usunieto])).toEqual([
+      ['Ala', 'FALSE'],
+      ['Bartek', 'TRUE'],
+    ])
+    const gra = (o.dane as NonNullable<Odp['dane']>).gry[0]
+    expect(gra).not.toHaveProperty('lokalizacjaId') // pusta komórka = brak pola
+    expect((o.dane as NonNullable<Odp['dane']>).rundy_wyniki).toEqual([])
+  })
+
+  it('pomija wiersze bez id i puste nagłówki; niczego nie zmienia w arkuszu', () => {
+    wyslij([wpisGracza(1, 'gc_aaaaaaaaaa', 'Ala')])
+    arkuszGraczy().dopisz({ id: '  ', imie: 'Duch', zmieniono: T0 })
+    arkuszGraczy().dopisz({ id: 'gc_cccccccccc', imie: 'Celina', zmieniono: T0 })
+    const przed = JSON.stringify([...arkuszGraczy().komorki])
+    const wywolania = arkuszGraczy().wywolaniaSetValues.length
+    const o = wyslij(null, 'pobierz')
+    expect((o.dane as NonNullable<Odp['dane']>).gracze.map((w) => w.imie)).toEqual(['Ala', 'Celina'])
+    expect(JSON.stringify([...arkuszGraczy().komorki])).toBe(przed)
+    expect(arkuszGraczy().wywolaniaSetValues.length).toBe(wywolania)
+    expect(dziennik().wiersze()).toHaveLength(1) // pobieranie nie dopisuje do dziennika
+  })
+
+  it('brakująca zakładka daje pustą listę, a pusty arkusz – puste tabele', () => {
+    s.arkusze.delete('lokalizacje')
+    const o = wyslij(null, 'pobierz')
+    expect(o.ok).toBe(true)
+    expect((o.dane as NonNullable<Odp['dane']>).lokalizacje).toEqual([])
+  })
+
+  it('brak blokady → ok:false; blokada zwalniana', () => {
+    s.zablokowane.tak = true
+    const o = wyslij(null, 'pobierz')
+    expect(o).toMatchObject({ ok: false, blad: expect.stringMatching(/zajęty/) })
+    s.zablokowane.tak = false
+    wyslij(null, 'pobierz')
+    expect(s.zwolnienia.n).toBe(1)
+  })
+
+  it('kontrakt: rekordy zapisane przez zapisz wracają z pobierz identyczne po konwersji w aplikacji', () => {
+    const wpisy: Wpis[] = []
+    let seq = 1
+    for (const tabela of TABELE_ARKUSZA) {
+      for (const rekord of PRZYKLADY[tabela]) wpisy.push({ seq: seq++, tabela, rekord })
+    }
+    expect(wyslij(wpisy).wyniki?.every((w) => w.wynik === 'przyjety')).toBe(true)
+
+    const o = wyslij(null, 'pobierz')
+    for (const tabela of TABELE_ARKUSZA) {
+      const odczytane = (o.dane as NonNullable<Odp['dane']>)[tabela].map((w) => wierszNaRekord(tabela, w))
+      expect(odczytane).toEqual(PRZYKLADY[tabela].map((rekord) => ({ rekord })))
+    }
   })
 })
 
