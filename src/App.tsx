@@ -5,6 +5,7 @@ import { listaGier } from './model/listaGier.ts'
 import { sprawdzPlikImportu } from './model/scalanie.ts'
 import type { DaneRemika } from './model/typy.ts'
 import PasekStanu from './PasekStanu.tsx'
+import NowaGra from './NowaGra.tsx'
 import Ustawienia from './Ustawienia.tsx'
 
 const dataBuilda = new Date(__BUILD_DATE__).toLocaleString('pl-PL', {
@@ -23,7 +24,7 @@ function App() {
   const [grupaId, setGrupaId] = useState<string | null>(null)
   const [komunikat, setKomunikat] = useState<string | null>(null)
   const [trwa, setTrwa] = useState(false)
-  const [widok, setWidok] = useState<'gry' | 'ustawienia'>('gry')
+  const [widok, setWidok] = useState<'gry' | 'ustawienia' | 'nowaGra'>('gry')
 
   useEffect(() => {
     // Lista gier odświeża się po każdej zmianie danych: zapis, import, pobranie z arkusza, czyszczenie
@@ -67,12 +68,18 @@ function App() {
   const grupy = dane ? [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')) : []
 
   if (widok === 'ustawienia') return <Ustawienia onWroc={() => setWidok('gry')} />
+  if (widok === 'nowaGra' && dane) {
+    return <NowaGra dane={dane} onWroc={() => setWidok('gry')} onUtworzono={() => setWidok('gry')} />
+  }
 
   return (
     <main className="ekran">
       <header className="naglowek">
         <h1>Remik</h1>
         <div className="przyciski">
+          <button type="button" className="przycisk" onClick={() => setWidok('nowaGra')} disabled={!dane}>
+            Nowa gra
+          </button>
           <label className={`przycisk${trwa ? ' wylaczony' : ''}`}>
             {trwa ? 'Wczytuję…' : 'Importuj'}
             <input type="file" accept=".json,application/json" onChange={importuj} disabled={trwa} hidden />
@@ -120,16 +127,29 @@ function App() {
               {g.lokalizacja && <span>{g.lokalizacja}</span>}
               {grupaId === null && <span>{g.grupa}</span>}
               <span>rund: {g.rund}</span>
+              {g.status === 'w_toku' && <span className="znaczek-w-toku">w toku</span>}
             </div>
-            <ol className="wyniki">
-              {g.wyniki.map((w) => (
-                <li key={w.graczId} className={w.miejsce === 1 ? 'zwyciezca' : undefined}>
-                  <span className="miejsce">{w.miejsce}.</span>
-                  <span className="imie">{w.imie}</span>
-                  <span className="suma">{punkty(w.suma)}</span>
-                </li>
-              ))}
-            </ol>
+            {g.status === 'w_toku' && g.rund === 0 && g.przyStole.length > 0 ? (
+              // Gra bez rund: nie ma jeszcze miejsc (same zera), więc pokazujemy kolejność przy stole
+              <ol className="stol" aria-label="Kolejność przy stole">
+                {g.przyStole.map((imie, i) => (
+                  <li key={imie}>
+                    {i + 1}. {imie}
+                    {i === 0 && <span className="rozdajacy">R</span>}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <ol className="wyniki">
+                {g.wyniki.map((w) => (
+                  <li key={w.graczId} className={w.miejsce === 1 ? 'zwyciezca' : undefined}>
+                    <span className="miejsce">{w.miejsce}.</span>
+                    <span className="imie">{w.imie}</span>
+                    <span className="suma">{punkty(w.suma)}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
           </li>
         ))}
       </ul>

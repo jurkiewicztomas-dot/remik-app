@@ -359,3 +359,82 @@ h2 {
   background: #dc3545;
   color: #fff;
 }
+
+/* --- Nowa gra --- */
+
+.formularz select {
+  width: 100%;
+  font-size: 16px; /* 16px – inaczej iPhone powiększa stronę */
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: none;
+}
+
+.podtytul {
+  margin-top: 16px;
+}
+
+.skladgry {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skladgry li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.skladgry .miejsce {
+  width: 1.6em;
+  color: var(--przygaszony);
+}
+
+.skladgry .imie {
+  flex: 1;
+}
+
+.rozdajacy {
+  display: inline-block;
+  min-width: 1.6em;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 6px;
+  color: #3a2d00;
+  background: var(--zloty);
+}
+
+.bledy-formularza {
+  padding-left: 18px;
+}
+
+.znaczek-w-toku {
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 8px;
+  color: #3a2d00;
+  background: var(--zloty);
+}
+
+.stol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stol .rozdajacy {
+  margin-left: 4px;
+}

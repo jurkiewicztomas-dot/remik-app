@@ -41,7 +41,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 
 - `src/` – kod aplikacji (`main.tsx` start, `App.tsx` ekran, `index.css` style).
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
-  miejsca, ID, scalanie importu, lista gier) + testy `*.test.ts`.
+  miejsca, ID, scalanie importu, lista gier, zakładanie gry) + testy `*.test.ts`.
+- `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`).
 - `src/Ustawienia.tsx` – ekran ustawień (adres API, klucz, „Sprawdź połączenie”).
 - `src/db/baza.ts` – IndexedDB (otwarcie bazy, wczytanie importu, odczyt danych, `meta`).
 - `src/sync/` – komunikacja z API: `api.ts` (zapytania, ocena odpowiedzi, zegar), `wysylka.ts`
@@ -228,8 +229,8 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 1. Szkielet PWA ✅ (opublikowany, działa na iPhonie: offline i autoaktualizacja)
 2. Model danych i import historii ✅ (typy, IndexedDB, skrypt importu, przycisk „Importuj”,
    lista gier; import sprawdzony na iPhonie)
-3. Gra na żywo i synchronizacja ← w toku (3.1 ✅, 3.2 ✅; 3.3: kod gotowy, do przetestowania –
-   `apps-script/README.md`, sekcja F)
+3. Gra na żywo i synchronizacja ← w toku (3.1 ✅, 3.2 ✅, 3.3 ✅; 3.4 nowa gra: kod gotowy,
+   do przetestowania na iPhonie)
 4. Statystyki
 5. Gość i kopie zapasowe
 6. Zarządzanie grupami

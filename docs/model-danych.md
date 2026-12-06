@@ -166,7 +166,8 @@ wartości logiczne = `TRUE`/`FALSE`.
 
 **Zakładanie gry:** grupa → data → lokalizacja (na górze miejsca, w których grupa już grała,
 można dodać nowe) → gracze (domyślnie członkowie grupy, można dodać innego gracza)
-→ kolejność przy stole.
+→ kolejność przy stole. Gracze: 2–8, tylko istniejący (nowych dodaje się w etapie 6).
+Szczegóły: `docs/synchronizacja.md`, „Nowa gra (krok 3.4)”.
 
 **Wpisywanie rundy:**
 

@@ -250,11 +250,26 @@ Klucze w `meta`:
 |---|---|
 | 3.1 ✅ | API: `ping`, zakładki i klucz (`przygotuj`). Aplikacja: ekran Ustawień (adres, klucz, „Sprawdź połączenie”, ID urządzenia, pamięć trwała). |
 | 3.2 ✅ | Wysyłanie i kolejka (`zapisz`, `_dziennik`), import do kolejki, pasek stanu, testy (poniżej). Sprawdzone na arkuszu testowym. |
-| 3.3 | Pobieranie (`pobierz`) i pierwsze uruchomienie (pusty telefon → pobranie wszystkiego), „Wyczyść dane”. Kod gotowy; test: `apps-script/README.md`, sekcja F. |
-| 3.4 | Nowa gra (grupa, data, lokalizacja, gracze, kolejność przy stole). |
+| 3.3 ✅ | Pobieranie (`pobierz`) i pierwsze uruchomienie (pusty telefon → pobranie wszystkiego), „Wyczyść dane”. Sprawdzone: test „nowego telefonu”. |
+| 3.4 | Nowa gra (grupa, data, lokalizacja, gracze, kolejność przy stole) – opis niżej. Kod gotowy, do przetestowania na iPhonie. |
 | 3.5 | Wpis rundy (SUPER WIN / WIN, punkty, „R”, „Zapisz” tylko dla poprawnej rundy). |
 | 3.6 | Edycja rund w grze w toku, cofnięcie ostatniej rundy, koniec gry, usunięcie gry. |
 | 3.7 | Pełny test, kopie zapasowe, przejście na właściwy arkusz. |
+
+### Nowa gra (krok 3.4)
+
+- Ekran `src/NowaGra.tsx` (przycisk „Nowa gra”), logika w `src/model/nowaGra.ts` (testy w `nowaGra.test.ts`).
+- Grupa domyślnie = grupa ostatniej gry; data = dziś (lokalna), w jednym dniu może być wiele gier;
+  miejsce nieobowiązkowe – na górze miejsca, w których grupa już grała (najczęstsze pierwsze),
+  potem reszta słownika alfabetycznie, można dodać nowe (nazwa zgodna z istniejącą, bez względu
+  na wielkość liter, używa istniejącego miejsca – bez duplikatu).
+- Gracze: domyślnie członkowie grupy, można odznaczyć i dodać dowolnego istniejącego gracza
+  (nowi gracze – etap 6). 2–8 graczy (stałe `MIN_GRACZY`, `MAX_GRACZY`). Kolejność przy stole
+  = kolejność na liście (▲▼), pierwszy rozdaje w rundzie 1.
+- Zapis jedną transakcją przez `zapiszRekordy`: `gry` (`w_toku`), `gra_gracze` (`miejscePrzyStole` 1…n)
+  i – tylko przy nowym miejscu – `lokalizacje`. Zmiana Apps Script nie jest potrzebna.
+- Gra w toku na liście: znaczek „w toku”, a bez rund – gracze w kolejności przy stole (R przy pierwszym).
+  Do kroku 3.5 nie ma ekranu gry, a do 3.6 nie da się jej usunąć.
 
 ### Testy vitest w kroku 3.2
 

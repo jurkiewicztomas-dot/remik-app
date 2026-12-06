@@ -66,4 +66,25 @@ describe('listaGier', () => {
     const gra = listaGier(dane, null).find((g) => g.graId === 'ga_3')!
     expect(gra.wyniki).toEqual([{ graczId: 'gc_ala', imie: 'Ala', suma: 0, miejsce: 1 }])
   })
+
+  it('podaje status gry i kolejność przy stole (pustą, gdy nieznana)', () => {
+    const lista = listaGier(dane, null)
+    const g3 = lista.find((g) => g.graId === 'ga_3')!
+    expect([g3.status, g3.przyStole]).toEqual(['w_toku', ['Ala']])
+    const g1 = lista.find((g) => g.graId === 'ga_1')!
+    expect([g1.status, g1.przyStole]).toEqual(['zakonczona', []])
+  })
+
+  it('kolejność przy stole wg miejsc, nie wg kolejności zapisu', () => {
+    const z = {
+      ...dane,
+      graGracze: [
+        ...dane.graGracze.filter((x) => x.graId !== 'ga_3'),
+        { id: 'ga_3:gc_celina', graId: 'ga_3', graczId: 'gc_celina', miejscePrzyStole: 1, ...czas('2024-02-01') },
+        { id: 'ga_3:gc_ala', graId: 'ga_3', graczId: 'gc_ala', miejscePrzyStole: 3, ...czas('2024-02-01') },
+        { id: 'ga_3:gc_bartek', graId: 'ga_3', graczId: 'gc_bartek', miejscePrzyStole: 2, ...czas('2024-02-01') },
+      ],
+    }
+    expect(listaGier(z, null).find((g) => g.graId === 'ga_3')!.przyStole).toEqual(['Celina', 'Bartek', 'Ala'])
+  })
 })
