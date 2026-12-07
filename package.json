@@ -1,7 +1,7 @@
 {
   "name": "remik-app",
   "private": true,
-  "version": "0.10.1",
+  "version": "0.10.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "ikony": "pwa-assets-generator",
     "test": "vitest run",
-    "import": "node scripts/import-historii.ts"
+    "import": "node scripts/import-historii.ts",
+    "logo": "node scripts/generuj-logo.ts"
   },
   "dependencies": {
     "@fontsource/roboto-condensed": "^5.3.1",

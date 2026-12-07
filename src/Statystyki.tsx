@@ -26,7 +26,7 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
   return (
     <Ekran>
       <header className="naglowek">
-        <h1>Statystyki</h1>
+        <h1>Wyniki</h1>
         <button type="button" className="przycisk drugi" onClick={onWroc}>
           Wróć
         </button>

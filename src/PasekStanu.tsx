@@ -4,12 +4,7 @@ import { useEffect, useState } from 'react'
 import { useStanSynchronizacji } from './sync/useStanSynchronizacji.ts'
 import { wiekOpis } from './sync/wysylka.ts'
 
-interface Props {
-  /** Gdy podane, przy braku konfiguracji pokazujemy przycisk przejścia do Ustawień */
-  onUstawienia?: () => void
-}
-
-export default function PasekStanu({ onUstawienia }: Props) {
+export default function PasekStanu() {
   const stan = useStanSynchronizacji()
   // Wiek najstarszej zmiany rośnie sam – odświeżamy napis co pół minuty
   const [teraz, setTeraz] = useState(() => Date.now())
@@ -25,11 +20,6 @@ export default function PasekStanu({ onUstawienia }: Props) {
           Nie połączono z arkuszem
           {stan.czeka > 0 ? ` – zmiany czekają: ${stan.czeka}` : ''}.
         </span>
-        {onUstawienia && (
-          <button type="button" className="przycisk maly" onClick={onUstawienia}>
-            Ustawienia
-          </button>
-        )}
       </div>
     )
   }

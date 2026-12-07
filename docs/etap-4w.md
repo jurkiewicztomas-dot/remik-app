@@ -12,9 +12,9 @@ wygląd, rozmieszczenie i nawigację.
 | Krok | Co | Stan |
 |---|---|---|
 | Inwentaryzacja i plan | spis elementów, pytania, plan | ✅ zaakceptowane 07.12.2026 |
-| W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | ✅ 0.10.1 – czeka na „OK” po teście na iPhonie |
-| W2 | ekran główny | następny |
-| W3 | widok HISTORIA | |
+| W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | ✅ 0.10.1 – przetestowany na iPhonie i zaakceptowany |
+| W2 | ekran główny | ✅ 0.10.2 – czeka na „OK” po teście na iPhonie |
+| W3 | widok HISTORIA | następny (po „OK”) |
 | W4 | restyling pozostałych widoków | |
 | W5 | PWA: ikona i kolory | |
 
@@ -82,12 +82,12 @@ Stany w stopce (kolejność = pierwszeństwo):
 - Ze specyfikacji **nie** robimy czerwonego oznaczania rund czekających na wysłanie (nowa funkcja).
 
 ### Logo
-- Statyczny SVG odtworzony ze wzoru; napisy zamienione na ścieżki jednorazowym skryptem
-  (`scripts/`, np. z `opentype.js`), żeby logo nie zależało od czcionki.
+- Statyczny SVG odtworzony ze wzoru; napisy to ścieżki (obrysowane ze wzoru, `scripts/generuj-logo.ts`),
+  więc logo nie zależy od czcionki.
 - Wypełnienie: `<pattern>` rewersu karty (ukośna kratka z drobnymi białymi krzyżykami), REMIK
-  czerwony, SCORE granatowy, biała obwódka (`paint-order: stroke`), miękki cień. Obie linie tej
-  samej szerokości.
-- Krój dobrać do wzoru; pokazać właścicielowi porównanie (Anton, Archivo Black).
+  czerwony, SCORE granatowy, biała obwódka (osobna warstwa pod wypełnieniem), miękki cień. Obie
+  linie tej samej szerokości.
+- Planowane porównanie krojów (Anton, Archivo Black) odpadło: litery są obrysowane wprost ze wzoru.
 
 ## 4. Kroki
 
@@ -150,14 +150,12 @@ wyłączone); ustawienia (połączenie, synchronizacja, urządzenie, strefa ryzy
 - `src/wyglad/`: `tokeny.css`, style komponentów, kafelek tła SVG, komponenty z W1, logo.
 - Nowe ekrany: `src/EkranGlowny.tsx`, `src/Historia.tsx`; `App.tsx` zostaje przełącznikiem widoków.
 - Logika wyboru gry dla WRÓĆ DO GRY i stanu stopki: czyste funkcje z testami.
-- Pakiety: `@fontsource/roboto-condensed` (krój wyświetlacza; porównać z Barlow Condensed),
-  do logo `@fontsource/anton` i `opentype.js` (tylko narzędzia).
+- Pakiety: `@fontsource/roboto-condensed` (krój wyświetlacza). Logo nie wymaga pakietów.
 
 Pułapki:
 - `workbox.globPatterns` w `vite.config.ts` nie obejmuje `woff2` – bez dopisania czcionki nie
   zadziałają offline.
 - Polskie znaki wymagają podzbioru `latin-ext`.
-- `opentype.js` nie czyta `woff2` – w skrypcie logo użyć pliku `.woff`.
 - `Statystyki.tsx` ma lokalny komponent `Karta` – kolizja nazwy z komponentem wspólnym.
 - Przyklejona kolumna w `.podsumowanie` ma tło `--sukno` – dopasować przy zmianie tła.
 - IMPORT to `<label>` z ukrytym polem pliku – `Przycisk` musi to obsłużyć.
@@ -188,3 +186,18 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
   - Do poprawienia w W4: znaczek „w toku” na ekranie gry ma jasny napis na złotym tle (błąd sprzed 4W);
     przyklejona kolumna „Podsumowania” widoczna jako ciemniejszy pasek; lokalny `Karta`
     w `Statystyki.tsx`.
+- 07.12.2026: W1 przetestowany na iPhonie i zaakceptowany przez właściciela.
+- 07.12.2026 (W2):
+  - Logo: litery obrysowane ze wzoru jako ścieżki, bez `opentype.js` i czcionek Anton / Archivo Black
+    (instalację pakietów odrzuciły uprawnienia Claude Code, a obrys odwzorowuje wzór bezpośrednio).
+    Kolory z `tokeny.css`, więc granat jest ciemniejszy niż na makiecie. Cień pod logo to CSS
+    `drop-shadow` (token `--cien-logo`). Bez „przetarć” farby widocznych na wzorze.
+  - WRÓĆ DO GRY pomija grę w toku, której ekranu nie da się otworzyć (niepełne dane) – inaczej
+    na zawsze zasłoniłaby NOWĄ GRĘ.
+  - HISTORIA przeniesiona bez przerabiania: przycisk „Importuj” pod nagłówkiem w starym stylu.
+    IMPORT w nagłówku i nowy układ w W3. Stan filtra i komunikatu zostaje w `App.tsx`.
+  - Tytuł dawnych „Statystyk” zmieniony na „Wyniki” (reszta ekranu bez zmian do W4).
+  - Z paska stanu usunięty przycisk „Ustawienia” (pasek jest już tylko w Ustawieniach).
+  - Godzina builda nie jest już nigdzie pokazywana: stopka ma datę, Ustawienia skrót commita.
+  - Do poprawienia w W3: znaczek „w toku” na liście gier ma jasny napis na złotym tle (jak na
+    ekranie gry).

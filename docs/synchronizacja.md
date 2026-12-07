@@ -206,7 +206,9 @@ Klucze w `meta`:
 - Przy starcie aplikacja prosi o **pamięć trwałą** (`navigator.storage.persist()`), żeby
   system nie usunął IndexedDB przy braku miejsca. Wynik widać w Ustawieniach.
 - **Pasek stanu** (krok 3.2): nazwa arkusza, „czeka: N”, wiek najstarszej niewysłanej
-  zmiany, liczba błędów (wpisy `odrzucony`, ostatni błąd wysyłania).
+  zmiany, liczba błędów (wpisy `odrzucony`, ostatni błąd wysyłania). Od 0.10.2 jest w Ustawieniach
+  (sekcja „Synchronizacja”). Ekran główny ma w stopce tylko krótki stan, np. „3 w kolejce”
+  (`src/sync/stopka.ts`, tabela stanów: `docs/etap-4w.md`, rozdz. 3); dotknięcie otwiera Ustawienia.
 - **„Wyczyść dane”** (krok 3.3, Ustawienia → „Strefa ryzyka”): najpierw synchronizacja (wysyłka
   kolejki); gdy w kolejce cokolwiek zostaje (także wpisy z błędem) – **blokada**, obejście tylko
   po wpisaniu słowa **USUŃ** (przycisk jest wyłączony, dopóki słowo się nie zgadza). Przy pustej

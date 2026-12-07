@@ -26,8 +26,9 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   cache'uje wszystkie pliki (offline) i sam podmienia aplikację na nową wersję.
 - Ikony: źródło `public/favicon.svg`; PNG (w tym `apple-touch-icon-180x180.png`)
   generuje `@vite-pwa/assets-generator` wg `pwa-assets.config.ts`. Wygenerowane PNG są w repo.
-- Wersja na ekranie: `version` z `package.json` + skrót commita + data builda
-  (stałe `__APP_VERSION__`, `__APP_COMMIT__`, `__BUILD_DATE__` z `define` w `vite.config.ts`).
+- Wersja na ekranie: stopka ekranu głównego `v0.10.2 · 07.12.2026` (`version` z `package.json` + data
+  builda); skrót commita w stopce Ustawień (stałe `__APP_VERSION__`, `__APP_COMMIT__`, `__BUILD_DATE__`
+  z `define` w `vite.config.ts`).
 - `base: '/remik-app/'` – ścieżka strony na GitHub Pages.
 - Czcionka wyświetlacza: `@fontsource/roboto-condensed` (800, latin + latin-ext), w pamięci offline
   dzięki `woff2` w `workbox.globPatterns`.
@@ -41,7 +42,11 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 
 ## Struktura plików
 
-- `src/` – kod aplikacji (`main.tsx` start, `App.tsx` ekran, `index.css` style widoków sprzed 4W).
+- `src/` – kod aplikacji (`main.tsx` start, `App.tsx` przełącznik widoków i dane, `index.css` style
+  widoków sprzed 4W).
+- `src/EkranGlowny.tsx` – ekran główny (zębatka, logo, NOWA GRA / WRÓĆ DO GRY, WYNIKI, HISTORIA, stopka;
+  logika: `src/model/graDoPowrotu.ts`, `src/sync/stopka.ts`).
+- `src/Historia.tsx` – lista gier, filtr grupy i import.
 - `src/wyglad/` – tokeny, czcionki, tło i komponenty wspólne (patrz „Wygląd”).
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
@@ -64,6 +69,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   `remik-kopie.gs` – codzienna kopia arkusza (osobny projekt Apps Script, test `remik-kopie.test.ts`).
 - `scripts/` – import historii: `import-historii.ts` (odczyt xlsx, zapis), `import-logika.ts`
   (budowa rekordów, testowana na fikcyjnych wierszach), `import-config.example.json`.
+  `generuj-logo.ts` – tworzy `src/wyglad/logo.svg` (`npm run logo`; pliku SVG nie edytujemy ręcznie).
 - `public/` – pliki kopiowane bez zmian (ikony, favicon).
 - `vite.config.ts` – build, `base`, manifest i service worker.
 - `.github/workflows/deploy.yml` – publikacja na GitHub Pages.
@@ -92,6 +98,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 | `npm run preview` | podgląd zbudowanej wersji (z service workerem) |
 | `npm run lint` | oxlint |
 | `npm run ikony` | regeneruje ikony PNG po zmianie `public/favicon.svg` |
+| `npm run logo` | regeneruje `src/wyglad/logo.svg` (po zmianie skryptu lub kolorów w `tokeny.css`) |
 | `npm test` | testy (vitest) |
 | `npm run import` | import historii z Excela → `C:\Projekty\remik-dane\` (konfiguracja: `import-config.json` tamże) |
 
@@ -185,8 +192,8 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
   Zakładka `_dziennik` tylko do dopisywania (czas, urzadzenie, tabela, id, zmieniono, wynik, rekord).
 - Klucz: losowy, generowany w skrypcie (`przygotuj()`), w Script Properties. Adres API i klucz
   wpisywane w aplikacji (`meta`), **nigdy w repo**.
-- Telefon: `navigator.storage.persist()`; pasek stanu (arkusz, „czeka: N”, wiek najstarszej
-  zmiany, błędy); „Wyczyść dane” najpierw synchronizuje, przy niepustej kolejce blokada –
+- Telefon: `navigator.storage.persist()`; pasek stanu w Ustawieniach (arkusz, „czeka: N”, wiek najstarszej
+  zmiany, błędy), skrót w stopce ekranu głównego; „Wyczyść dane” najpierw synchronizuje, przy niepustej kolejce blokada –
   obejście tylko po wpisaniu USUŃ.
 - Gra: usuwanie miękkie z potwierdzeniem; edycja rund tylko w grze w toku; cofnąć można
   tylko ostatnią rundę; zakończoną grę można wznowić tylko do 24 h od jej założenia (`utworzono`).
@@ -283,7 +290,8 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
    Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅ (0.10.0),
    4d Miejsca, 4e ciekawostki, 4f nowe statystyki.
    Kolejność dalszych prac: etap 4W (nowy wygląd, kroki W1–W5) → 4d, 4e, 4f.
-   Etap 4W: W1 fundament ✅ (0.10.1), **następny krok W2** – szczegóły i postęp w `docs/etap-4w.md`.
+   Etap 4W: W1 fundament ✅ (0.10.1), W2 ekran główny ✅ (0.10.2), **następny krok W3** (po „OK”
+   właściciela) – szczegóły i postęp w `docs/etap-4w.md`.
    Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Gość i kopie zapasowe
 6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,

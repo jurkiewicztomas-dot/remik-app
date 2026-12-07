@@ -26,7 +26,7 @@
 /* env(...) = odstęp od notcha, paska stanu i paska „home”; działa dzięki viewport-fit=cover w index.html */
 .ekran {
   /* Widoki z tabelami: 16 px – przy szerszym marginesie ze specyfikacji tabele się łamią.
-     Ekran główny dostanie clamp(16px, 8vw, 40px) w kroku W2. */
+     Ekran główny ma marginesy ze specyfikacji (.w-start niżej). */
   --margines-boczny: 16px;
   --margines-gorny: calc(env(safe-area-inset-top) + 16px);
   --margines-lewy: calc(env(safe-area-inset-left) + var(--margines-boczny));
@@ -38,6 +38,102 @@
   display: flex;
   flex-direction: column;
   padding: var(--margines-gorny) var(--margines-prawy) calc(env(safe-area-inset-bottom) + 12px) var(--margines-lewy);
+}
+
+/* --- Ekran główny (rozdz. 5): góra ok. 40% wysokości, przyciski, stopka; bez przewijania --- */
+
+.w-start {
+  --margines-boczny: clamp(16px, 8vw, 40px);
+  --margines-gorny: calc(env(safe-area-inset-top) + 4px);
+  height: 100dvh;
+}
+
+/* Zębatka i logo. Na niskim ekranie ta część się kurczy (logo maleje), przyciski nie. */
+.w-start-gora {
+  flex: 0 1 40%;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+}
+
+.w-start-zebatka {
+  align-self: flex-end;
+  width: 48px;
+  height: 48px;
+  /* Zębatka stoi bliżej krawędzi niż przyciski, jak na wzorze */
+  margin-right: calc(5px - var(--margines-boczny));
+}
+
+.w-start-logo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+}
+
+/* Obraz wypełnia całe wolne miejsce i zachowuje proporcje (contain) */
+.w-start-logo img {
+  position: absolute;
+  top: 0;
+  left: 3%;
+  width: 94%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(var(--cien-logo));
+}
+
+.w-start-przyciski {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 4.8dvh, 42px);
+  padding: 12px 0;
+}
+
+/* Trzy identyczne przyciski o jednym rozmiarze czcionki (min. 72 px wysokości) */
+.w-start-przyciski .w-przycisk {
+  width: 100%;
+  height: clamp(72px, 23.8vw, 96px);
+  padding: 0 8px;
+  font-size: clamp(38px, 12.5vw, 54px);
+}
+
+.w-start-stopka {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 6px;
+  min-height: 24px;
+  font-size: 12px;
+  color: var(--bialy-60);
+}
+
+/* Dotknięcie stanu otwiera ustawienia; niewidzialne ::after powiększa strefę dotyku do 44 px */
+.w-start-stan {
+  position: relative;
+  padding: 3px 4px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.w-start-stan::after {
+  content: '';
+  position: absolute;
+  inset: -12px -4px;
+}
+
+.w-start-stan--alarm {
+  padding: 3px 10px;
+  background: var(--bialy);
+  color: var(--czerwien);
+  font-weight: 700;
 }
 
 /* --- Nagłówek podstrony (rozdz. 6) --- */

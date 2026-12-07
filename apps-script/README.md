@@ -135,9 +135,10 @@ Testujesz na **arkuszu testowym** „Remik TEST”.
 
 ### Na iPhonie (albo na komputerze w `npm run dev`)
 
-1. Otwórz aplikację. Na górze, pod nagłówkiem, jest **pasek stanu** z nazwą arkusza
-   i napisem „✓ wszystko wysłane” (gdy nic nie czeka).
-2. Kliknij **Importuj** i wybierz plik `remik-import.json` (ten z historią).
+1. Otwórz aplikację i wejdź w ⚙. W sekcji **Synchronizacja** jest **pasek stanu** z nazwą arkusza
+   i napisem „✓ wszystko wysłane” (gdy nic nie czeka). Na ekranie głównym w stopce widać skrót
+   („zsynchronizowano” albo np. „3 w kolejce”).
+2. Na ekranie głównym wybierz **HISTORIA** → **Importuj** i wskaż plik `remik-import.json` (ten z historią).
    - Na iPhonie plik musi być dostępny w aplikacji Pliki (np. przez iCloud Drive lub Dysk Google).
 3. Po wczytaniu pasek pokaże **„czeka: N”** (N = liczba rekordów w pliku, to kilka tysięcy), a liczba zacznie maleć w skokach po 500:
    dane wysyłają się paczkami. Całość może potrwać kilkadziesiąt sekund do kilku minut.
@@ -347,10 +348,10 @@ Adres i klucz – tymczasowo w Notatniku (bez zapisywania w folderze projektu).
 
 ### H6. Import historii do właściwego arkusza
 
-1. **Importuj** → nowy `remik-import.json`.
+1. **HISTORIA** → **Importuj** → nowy `remik-import.json`.
 2. Pasek: „czeka: N” maleje w skokach po 500 → **„✓ wszystko wysłane”** (do kilku minut).
 3. Arkusz „Remik”: zakładki `grupy` … `rundy_wyniki` wypełnione, `_dziennik` z wynikami `przyjety`.
-4. Liczba gier na liście (filtr „wszystkie”) = liczba `gry:` z podsumowania `npm run import` w terminalu
+4. Liczba gier w HISTORII (filtr „wszystkie”) = liczba `gry:` z podsumowania `npm run import` w terminalu
    (bez gier „usuniętych” podanych w nawiasie).
 
 ### H7. Kopie zapasowe właściwego arkusza
