@@ -1,9 +1,10 @@
-// Ekran HISTORIA: lista rozegranych gier z filtrem grupy i importem (przeniesiona z ekranu głównego
+// Ekran HISTORIA: lista rozegranych gier z filtrem grupy, aktualizacją z arkusza i importem (przeniesiona z ekranu głównego
 // bez przerabiania; nowy układ w kroku W3). Stan trzyma App.tsx, żeby nie ginął po wyjściu z ekranu.
 import { useMemo } from 'react'
 import type { ChangeEvent } from 'react'
 import { listaGier } from './model/listaGier.ts'
 import type { DaneRemika } from './model/typy.ts'
+import { useStanSynchronizacji } from './sync/useStanSynchronizacji.ts'
 import Ekran from './wyglad/Ekran.tsx'
 import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
 
@@ -22,6 +23,7 @@ interface Props {
   komunikat: string | null
   trwaImport: boolean
   onImport: (e: ChangeEvent<HTMLInputElement>) => void
+  onAktualizuj: () => void
   onOtworzGre: (graId: string) => void
   onWroc: () => void
 }
@@ -33,9 +35,11 @@ export default function Historia({
   komunikat,
   trwaImport,
   onImport,
+  onAktualizuj,
   onOtworzGre,
   onWroc,
 }: Props) {
+  const { pobieranie } = useStanSynchronizacji()
   const gry = useMemo(() => (dane ? listaGier(dane, grupaId) : []), [dane, grupaId])
   const grupy = dane ? [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')) : []
 
@@ -44,6 +48,9 @@ export default function Historia({
       <NaglowekPodstrony tytul="Historia" onWroc={onWroc} />
 
       <div className="przyciski">
+        <button type="button" className="przycisk" onClick={onAktualizuj} disabled={pobieranie}>
+          {pobieranie ? 'Aktualizuję…' : 'Aktualizuj'}
+        </button>
         <label className={`przycisk${trwaImport ? ' wylaczony' : ''}`}>
           {trwaImport ? 'Wczytuję…' : 'Importuj'}
           <input type="file" accept=".json,application/json" onChange={onImport} disabled={trwaImport} hidden />

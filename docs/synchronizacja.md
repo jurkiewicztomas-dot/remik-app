@@ -132,7 +132,8 @@ Aplikacja:
 
 **Kiedy pobiera:** (1) pierwsze uruchomienie – telefon jest zupełnie pusty (brak danych, kolejki
 i wcześniejszego pobrania), a adres i klucz są wpisane: przy starcie aplikacji oraz po „Zapisz”
-i „Sprawdź połączenie”; (2) ręcznie: **Pobierz z arkusza** w Ustawieniach. Pobierania w tle
+i „Sprawdź połączenie”; (2) ręcznie: **Pobierz z arkusza** w Ustawieniach albo **Aktualizuj** w HISTORII (od 0.10.3, to samo
+pobranie; wynik pokazuje się nad listą gier). Pobierania w tle
 (np. przy każdym starcie, dla drugiego urządzenia) na razie nie ma – dojdzie, gdy będzie potrzebne
 (etap 5: gość).
 
@@ -388,7 +389,7 @@ Uzupełnienie z kroku 3.2 – tabela poniżej, wiersze 12–14.
 | 14 | Jedyna droga zapisu | Zmiany z aplikacji tylko przez `zapiszRekordy` (rekordy + kolejka w jednej transakcji). |
 | 15 | Scalanie przy pobraniu | Rekord z arkusza wchodzi, gdy lokalnego nie ma albo jest ściśle nowszy; pobrane rekordy nie trafiają do kolejki. |
 | 16 | Wiersze niemożliwe do odczytania | Pomijane i zgłaszane w Ustawieniach; reszta wchodzi. Brak tabeli w odpowiedzi = błąd całego pobrania. |
-| 17 | Kiedy pobiera | Tylko pierwsze uruchomienie (telefon zupełnie pusty) i przycisk „Pobierz z arkusza”. Pobieranie w tle – etap 5. |
+| 17 | Kiedy pobiera | Tylko pierwsze uruchomienie (telefon zupełnie pusty) i przyciski „Pobierz z arkusza” / „Aktualizuj”. Pobieranie w tle – etap 5. |
 | 18 | „Wyczyść dane” | Kasuje też adres API i klucz (telefon „jak nowy”), żeby po wyczyszczeniu nie pobrał od razu danych z powrotem z poprzedniego arkusza. Blokada przy niepustej kolejce, obejście przez USUŃ. |
 | 19 | Zmiany gry (3.6) | Poprawiać można każdą rundę gry w toku (cała runda naraz); cofnąć – tylko ostatnią (formularz po cofnięciu pusty). Wznowienie zakończonej gry – tylko do 24 h od jej założenia. Gier z historii nie usuwa się w aplikacji. `zmieniono` zawsze późniejsze od poprzedniej wersji rekordu. |
 | 20 | Kopie zapasowe (3.7) | Osobny projekt Apps Script bez wdrożenia (uprawnienie do Dysku poza publicznym API). Kopia raz dziennie, 30 ostatnich, starsze do kosza Dysku. ID arkusza i folderu tylko we właściwościach skryptu. |

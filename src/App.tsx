@@ -4,6 +4,8 @@ import type { ChangeEvent } from 'react'
 import { naZmianieDanych, pobierzDane, poprosOPamiecTrwala, wczytajImport } from './db/baza.ts'
 import { sprawdzPlikImportu } from './model/scalanie.ts'
 import type { DaneRemika } from './model/typy.ts'
+import { opisAktualizacji } from './sync/pobieranie.ts'
+import { pobierzStan, pobierzZArkusza } from './sync/synchronizacja.ts'
 import EkranGlowny from './EkranGlowny.tsx'
 import EkranGry from './EkranGry.tsx'
 import Historia from './Historia.tsx'
@@ -61,6 +63,14 @@ function App() {
     }
   }
 
+  /** „Aktualizuj” w HISTORII = to samo pobranie co „Pobierz z arkusza” w Ustawieniach */
+  async function aktualizuj() {
+    setKomunikat(null)
+    await pobierzZArkusza() // błędy trafiają do stanu synchronizacji, funkcja ich nie rzuca
+    const { bladPobierania, ostatniePobranie } = pobierzStan()
+    setKomunikat(opisAktualizacji(bladPobierania, ostatniePobranie))
+  }
+
   function otworzGre(graId: string, skad: 'start' | 'historia') {
     setOtwartaGra(graId)
     setPowrotZGry(skad)
@@ -87,6 +97,7 @@ function App() {
         komunikat={komunikat}
         trwaImport={trwa}
         onImport={importuj}
+        onAktualizuj={() => void aktualizuj()}
         onOtworzGre={(graId) => otworzGre(graId, 'historia')}
         onWroc={naStart}
       />

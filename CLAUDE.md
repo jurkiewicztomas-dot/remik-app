@@ -46,13 +46,13 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   widoków sprzed 4W).
 - `src/EkranGlowny.tsx` – ekran główny (zębatka, logo, NOWA GRA / WRÓĆ DO GRY, WYNIKI, HISTORIA, stopka;
   logika: `src/model/graDoPowrotu.ts`, `src/sync/stopka.ts`).
-- `src/Historia.tsx` – lista gier, filtr grupy i import.
+- `src/Historia.tsx` – lista gier, filtr grupy, „Aktualizuj” (pobranie z arkusza) i import.
 - `src/wyglad/` – tokeny, czcionki, tło i komponenty wspólne (patrz „Wygląd”).
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
   `silnik.ts`: `policzStatystyki`, `karty.ts`: teksty kart graczy, `daneTestowe.ts`: fikcyjne gry do testów).
-- `src/Statystyki.tsx` – ekran statystyk (przełącznik Globalne | Grupowe, rozwijana karta na gracza).
+- `src/Statystyki.tsx` – ekran statystyk (przełącznik Grupowe | Globalne, domyślnie Grupowe; rozwijana karta na gracza).
 - `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`).
 - `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
   (logika: `src/model/wpisRundy.ts`, `src/model/zmianyGry.ts`).
@@ -217,7 +217,7 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
   (`src/sync/konwersja.ts`), wiersz niemożliwy do odczytania pomija i zgłasza. Scalanie: rekord
   z arkusza wchodzi, gdy lokalnego nie ma albo jest ŚCIŚLE nowszy; pobrane rekordy NIE trafiają do
   kolejki. Pobiera tylko pierwsze uruchomienie (telefon zupełnie pusty + wpisane adres i klucz)
-  i przycisk „Pobierz z arkusza”.
+  oraz przyciski „Pobierz z arkusza” (Ustawienia) i „Aktualizuj” (HISTORIA) – to to samo pobranie.
 - „Wyczyść dane” (Ustawienia → Strefa ryzyka): najpierw wysyłka; niepusta kolejka = blokada,
   obejście po wpisaniu USUŃ; kasuje też adres API i klucz (zostaje ID urządzenia). Kolejka
   sprawdzana wewnątrz transakcji czyszczącej.
@@ -290,7 +290,7 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
    Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅ (0.10.0),
    4d Miejsca, 4e ciekawostki, 4f nowe statystyki.
    Kolejność dalszych prac: etap 4W (nowy wygląd, kroki W1–W5) → 4d, 4e, 4f.
-   Etap 4W: W1 fundament ✅ (0.10.1), W2 ekran główny ✅ (0.10.2), **następny krok W3** (po „OK”
+   Etap 4W: W1 fundament ✅ (0.10.1), W2 ekran główny ✅ (0.10.2, poprawki 0.10.3), **następny krok W3** (po „OK”
    właściciela) – szczegóły i postęp w `docs/etap-4w.md`.
    Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Gość i kopie zapasowe

@@ -11,7 +11,7 @@ import type { DaneRemika } from './model/typy.ts'
 import Ekran from './wyglad/Ekran.tsx'
 
 function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) {
-  const [zakres, setZakres] = useState<'globalne' | 'grupowe'>('globalne')
+  const [zakres, setZakres] = useState<'grupowe' | 'globalne'>('grupowe')
   const [wybrana, setWybrana] = useState<string | null>(null)
 
   const grupy = useMemo(() => [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')), [dane])
@@ -33,11 +33,11 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
       </header>
 
       <div className="przelacznik">
-        <button type="button" aria-pressed={zakres === 'globalne'} onClick={() => setZakres('globalne')}>
-          Globalne
-        </button>
         <button type="button" aria-pressed={zakres === 'grupowe'} onClick={() => setZakres('grupowe')}>
           Grupowe
+        </button>
+        <button type="button" aria-pressed={zakres === 'globalne'} onClick={() => setZakres('globalne')}>
+          Globalne
         </button>
       </div>
 

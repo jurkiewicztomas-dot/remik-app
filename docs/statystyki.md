@@ -84,6 +84,8 @@ Szczegóły:
 
 ## 4. Widoki (kroki 4b–4d)
 
+Przełącznik na górze ekranu WYNIKI: **Grupowe** (po lewej, otwiera się domyślnie) | **Globalne**.
+
 - **4b Globalne** – karta na gracza ze wszystkich gier: liczba gier i rund, ranking, maksymalna liczba
   punktów (data, miejsce), udziały sposobów + wygrana, średnie przy „wyjściu” i „bez wyjścia”, Joker.
 - **4c Grupowe → Gracze** – lista grup z bazy → dla wybranej grupy to samo co wyżej, plus suma punktów

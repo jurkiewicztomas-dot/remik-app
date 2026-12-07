@@ -22,6 +22,20 @@ export interface Pobrane {
   czasSerwera: string
 }
 
+/** Komunikat po „Aktualizuj” w HISTORII: błąd albo to, co przyszło z arkusza */
+export function opisAktualizacji(
+  blad: string | null,
+  wynik: { nowe: number; zaktualizowane: number; pominiete: PominietyWiersz[] } | null,
+): string {
+  if (blad !== null || wynik === null) return `Nie udało się zaktualizować: ${blad ?? 'brak odpowiedzi.'}`
+  const opis =
+    wynik.nowe + wynik.zaktualizowane === 0
+      ? 'Dane są aktualne – w arkuszu nie ma nic nowszego.'
+      : `Zaktualizowano z arkusza. Nowe: ${wynik.nowe}, zaktualizowane: ${wynik.zaktualizowane}.`
+  const pominiete = wynik.pominiete.length
+  return pominiete ? `${opis} Pominięte wiersze: ${pominiete} (szczegóły w Ustawieniach).` : opis
+}
+
 export function odczytajPobranie(odp: OdpowiedzOk): Pobrane {
   const dane = odp.dane
   if (typeof dane !== 'object' || dane === null || Array.isArray(dane)) {

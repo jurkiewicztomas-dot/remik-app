@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BladApi } from './api.ts'
 import type { OdpowiedzOk } from './api.ts'
 import { TABELE_ARKUSZA } from './konwersja.ts'
-import { odczytajPobranie } from './pobieranie.ts'
+import { odczytajPobranie, opisAktualizacji } from './pobieranie.ts'
 import { czyPotwierdzenieUsuniecia } from './czyszczenie.ts'
 
 const T = '2026-12-01T10:00:00.000Z'
@@ -55,5 +55,30 @@ describe('czyPotwierdzenieUsuniecia', () => {
   })
   it('odrzuca resztę', () => {
     for (const t of ['', 'tak', 'USU', 'usuń dane', 'OK']) expect(czyPotwierdzenieUsuniecia(t)).toBe(false)
+  })
+})
+
+describe('opisAktualizacji', () => {
+  const nic = { nowe: 0, zaktualizowane: 0, pominiete: [] }
+
+  it('mówi, że dane są aktualne, gdy nic nie przyszło', () => {
+    expect(opisAktualizacji(null, nic)).toBe('Dane są aktualne – w arkuszu nie ma nic nowszego.')
+  })
+
+  it('podaje liczbę nowych i zaktualizowanych rekordów', () => {
+    expect(opisAktualizacji(null, { ...nic, nowe: 3, zaktualizowane: 1 })).toBe(
+      'Zaktualizowano z arkusza. Nowe: 3, zaktualizowane: 1.',
+    )
+  })
+
+  it('zgłasza pominięte wiersze', () => {
+    const pominiete = [{ tabela: 'gry', id: 'ga_x', powod: 'zły status' }]
+    expect(opisAktualizacji(null, { ...nic, nowe: 2, pominiete })).toBe(
+      'Zaktualizowano z arkusza. Nowe: 2, zaktualizowane: 0. Pominięte wiersze: 1 (szczegóły w Ustawieniach).',
+    )
+  })
+
+  it('błąd ma pierwszeństwo przed wynikiem wcześniejszego pobrania', () => {
+    expect(opisAktualizacji('Brak internetu.', { ...nic, nowe: 5 })).toBe('Nie udało się zaktualizować: Brak internetu.')
   })
 })

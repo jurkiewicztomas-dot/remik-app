@@ -13,7 +13,7 @@ wygląd, rozmieszczenie i nawigację.
 |---|---|---|
 | Inwentaryzacja i plan | spis elementów, pytania, plan | ✅ zaakceptowane 07.12.2026 |
 | W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | ✅ 0.10.1 – przetestowany na iPhonie i zaakceptowany |
-| W2 | ekran główny | ✅ 0.10.2 – czeka na „OK” po teście na iPhonie |
+| W2 | ekran główny | ✅ 0.10.2, poprawki 0.10.3 – czeka na „OK” |
 | W3 | widok HISTORIA | następny (po „OK”) |
 | W4 | restyling pozostałych widoków | |
 | W5 | PWA: ikona i kolory | |
@@ -44,7 +44,8 @@ wygląd, rozmieszczenie i nawigację.
   lub wznowioną** (spośród `w_toku` ta z najnowszym `gra.zmieniono`; wpisy rund nie zmieniają
   rekordu gry). Logiki nie blokujemy: gier w toku może być kilka, pozostałe są w HISTORII.
   Nową grę z ekranu głównego można założyć dopiero po zakończeniu lub usunięciu trwających.
-- **WYNIKI** otwiera dotychczasowy moduł „Statystyki” bez zmian w działaniu; tytuł ekranu WYNIKI.
+- **WYNIKI** otwiera dotychczasowy moduł „Statystyki”; tytuł ekranu WYNIKI. Przełącznik: Grupowe po lewej
+  i domyślnie, Globalne po prawej.
 - **Zębatka** działa jak dotychczas (ustawienia).
 - **Stopka:** `v0.10.2 · 07.12.2026` (wersja z `package.json` + data builda z `define` w Vite)
   i stan synchronizacji małą czcionką. Dotknięcie stanu otwiera ustawienia. Pełne informacje
@@ -66,6 +67,8 @@ Stany w stopce (kolejność = pierwszeństwo):
   działaniem. Klikalna cała karta gry, która ma ekran gry; przycisk „Otwórz grę” / „Pokaż grę” zostaje.
 - W prawym górnym rogu mały przycisk **IMPORT**, działający identycznie jak obecny import.
   Komunikat o wyniku importu pokazuje się w HISTORII.
+- Przycisk **Aktualizuj** pobiera dane z arkusza (to samo co „Pobierz z arkusza” w Ustawieniach);
+  wynik lub błąd pokazuje się nad listą.
 - Filtr na górze listy: Wszystkie / każda grupa z bazy, domyślnie Wszystkie; licznik „gier: N” zostaje.
 - Błąd „Nie udało się otworzyć bazy” pokazuje się **w HISTORII**, więc przycisk HISTORIA musi być
   aktywny także wtedy, gdy dane się nie wczytały (NOWA GRA i WYNIKI są wtedy wyłączone, jak dziś).
@@ -103,7 +106,7 @@ wspólnych, bez kolorów na sztywno”, odnośnik do specyfikacji).
 WRÓĆ DO GRY, stopka. Bez przewijania na iPhone SE i Pro Max.
 *Sprawdzenie:* ekran obok wzoru na iPhonie; wszystkie przyciski prowadzą tam, gdzie wcześniej.
 
-**W3. HISTORIA:** lista gier, filtr grup, IMPORT w nagłówku, wstecz.
+**W3. HISTORIA:** lista gier, filtr grup, Aktualizuj, IMPORT w nagłówku, wstecz.
 *Sprawdzenie:* lista jak wcześniej (gry z importu i z aplikacji), import działa z nowego miejsca.
 
 **W4. Restyling pozostałych widoków, jeden widok na commit:** nowa gra, gra na żywo i wpis rundy
@@ -201,3 +204,8 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
   - Godzina builda nie jest już nigdzie pokazywana: stopka ma datę, Ustawienia skrót commita.
   - Do poprawienia w W3: znaczek „w toku” na liście gier ma jasny napis na złotym tle (jak na
     ekranie gry).
+- 07.12.2026 (poprawki przed W3, na prośbę właściciela, 0.10.3):
+  - WYNIKI: Grupowe po lewej i wybrane po otwarciu, Globalne po prawej.
+  - HISTORIA: przycisk „Aktualizuj”. Bez nowej logiki: wysyła kolejkę, potem pobiera; z arkusza
+    wchodzą tylko rekordy, których telefon nie ma albo które są nowsze (`zmieniono`).
+  - W W3 rozmieścić „Aktualizuj” obok IMPORT.
