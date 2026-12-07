@@ -630,8 +630,10 @@
 
 /* --- Tabele na białej karcie (rozdz. 7): przewijanie w bok wewnątrz karty, pierwsza kolumna stoi --- */
 
+/* Bez bocznego marginesu karty: przewijane liczby prześwitywałyby w nim obok przyklejonej kolumny.
+   Odstęp od krawędzi dają skrajne komórki (niżej). */
 .w-karta.w-tabela {
-  padding: 4px 8px;
+  padding: 4px 0;
   overflow-x: auto;
 }
 
@@ -671,7 +673,12 @@
 .w-tabela tr > :first-child {
   position: sticky;
   left: 0;
+  padding-left: 12px;
   text-align: left;
+}
+
+.w-tabela tr > :last-child {
+  padding-right: 12px;
 }
 
 .w-tabela thead th {
@@ -718,7 +725,7 @@
 
 .w-tabela td.w-komorka-poprawki {
   width: 1%;
-  padding: 0;
+  padding: 0 8px 0 0;
 }
 
 /* --- Ekran gry --- */
@@ -894,16 +901,6 @@
 /* Po przewinięciu strony tabela zajmuje cały ekran pod nagłówkiem; reszta przewija się w karcie */
 .w-karta.w-porownanie {
   max-height: calc(100dvh - env(safe-area-inset-top) - 88px);
-  /* Bez bocznego marginesu karty: przewijane liczby prześwitywałyby w nim obok przyklejonej kolumny */
-  padding: 0 0 4px;
-}
-
-.w-porownanie tr > :first-child {
-  padding-left: 12px;
-}
-
-.w-porownanie tr > :last-child {
-  padding-right: 12px;
 }
 
 .w-porownanie th,
