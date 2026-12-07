@@ -36,13 +36,14 @@ Kod (bez Reacta – w etapie 6 zbudujemy na nim kreator statystyk):
 | `src/model/statystyki/zbiorGier.ts` | `przygotujGry` (gry do statystyk), `filtrujGry` (filtr), `pozycjaWGrze`, `porownajChronologicznie` |
 | `src/model/statystyki/silnik.ts` | `policzStatystyki(gry)` → `{ gier, rund, gracze[], rekordyGier }` |
 | `src/model/statystyki/rekordyGier.ts` | rekordy jednej gry: udziały (od 5 rund) i różnice punktów |
-| `src/model/statystyki/lokale.ts` | zakładka MIEJSCE: `listaLokali`, `domyslnyLokal`, `okresGier` |
+| `src/model/statystyki/lokale.ts` | filtr „Miejsce”: `listaLokali`, `okresGier` |
+| `src/model/statystyki/zakres.ts` | `przelaczGrupe`, `opisZbioru`, `wybierzCiekawostke` |
 | `src/model/statystyki/opisy.ts` | `OPISY` (etykieta, sekcja, format, kierunek), `wyroznienia`, `pozycjePrzyStatystyce` |
 | `src/model/statystyki/forma.ts` | `policzForme` – forma z ostatnich N gier |
 | `src/model/statystyki/pulpit.ts` | kafelki: `ostatniaGra`, `najlepszaForma`, `najwiecejWygranych`, `kandydaciCiekawostek` |
 | `src/model/statystyki/karty.ts` | `kartyGraczy` – teksty o graczu na ekran |
 | `src/model/statystyki/tabela.ts` | `tabelaGraczy` – wiersze i komórki tabeli porównawczej |
-| `src/model/statystyki/ogolne.ts` | `zestawienieOgolne` – rekordy, „najwięcej / najmniej” i passy zakładki OGÓLNE |
+| `src/model/statystyki/ogolne.ts` | `zestawienieOgolne` – rekordy, „najwięcej / najmniej” i passy ekranu Rekordy i passy |
 | `src/model/statystyki/daneTestowe.ts` | budowanie fikcyjnych gier do testów |
 | `*.test.ts` obok | testy z ręcznie policzonymi wynikami |
 
@@ -229,7 +230,7 @@ Pełny projekt ekranu: [`wyniki.md`](wyniki.md). Ekrany (wersja 2):
 | **Pojedynki** | bilans każdy z każdym (od 4h) |
 
 Zrobione w układzie z zakładkami OGÓLNE | GRACZ | MIEJSCE: **4b–4g** ✅ (0.9.0–0.15.0), sprawdzone na
-iPhonie. Teraz przebudowa układu (**4P**), potem **4h**.
+iPhonie. Teraz przebudowa układu (**4P**; 4P-1 i 4P-2 zrobione), potem **4h**.
 
 | Krok | Zakres | Wersja |
 |---|---|---|
@@ -239,8 +240,8 @@ iPhonie. Teraz przebudowa układu (**4P**), potem **4h**.
 | **4P-4** | Karta gracza, sprzątanie, dokumentacja | 0.16.0 |
 | **4h** | nowe statystyki (rozdz. 6) | |
 
-**Wyświetlanie** (`karty.ts` i `tabela.ts` – wynik silnika → teksty; ekrany `src/Statystyki.tsx`
-i `src/TabelaGraczy.tsx`):
+**Wyświetlanie** (`karty.ts` i `tabela.ts` – wynik silnika → teksty; ekrany `src/Statystyki.tsx`,
+`src/Pulpit.tsx`, `src/TabelaGraczy.tsx` i `src/Ogolne.tsx`):
 
 - Gracze w kolejności pozycji; przy remisie – alfabetycznie po imieniu; poniżej progu na końcu.
 - Liczby po polsku: przecinek, minus „−”. Średnie i procenty z jednym miejscem po przecinku.

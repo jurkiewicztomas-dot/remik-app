@@ -112,6 +112,9 @@ export interface KartaGracza {
   joker: { razy: string; losowal: string; wylosowal: string; procent: string }
 }
 
+/** „1. Gracz A”; poniżej progu „— Gracz A” */
+export const nazwaZPozycja = (k: KartaGracza): string => `${k.pozycja === null ? BRAK : `${k.pozycja}.`} ${k.imie}`
+
 /** Karty w kolejności rankingu (poniżej progu na końcu); przy remisie – alfabetycznie po imieniu */
 export function kartyGraczy(
   statystyki: Statystyki,

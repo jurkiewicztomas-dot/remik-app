@@ -1,193 +1,130 @@
-// Ekran „Wyniki” (układ z 0.15.0 – nowy: docs/wyniki.md): zakres, grupa, zakładki i wybór lokalu. Liczy silnik
-// (model/statystyki/silnik.ts), tabelę przygotowuje tabela.ts, a zakładkę OGÓLNE – ogolne.ts.
+// Ekran „Wyniki” (docs/wyniki.md): pasek zakresu (grupy i miejsce), a pod nim pulpit albo ekran szczegółów.
+// Zakres liczy zakres.ts, statystyki – silnik (model/statystyki/silnik.ts).
 import { useMemo, useState } from 'react'
 import { domyslnaGrupa } from './model/nowaGra.ts'
-import { domyslnyLokal, listaLokali, okresGier } from './model/statystyki/lokale.ts'
+import { policzForme } from './model/statystyki/forma.ts'
+import { listaLokali } from './model/statystyki/lokale.ts'
 import { zestawienieOgolne } from './model/statystyki/ogolne.ts'
+import { kandydaciCiekawostek, najlepszaForma, najwiecejWygranych, ostatniaGra } from './model/statystyki/pulpit.ts'
 import { policzStatystyki } from './model/statystyki/silnik.ts'
 import { bezSekcji, tabelaGraczy } from './model/statystyki/tabela.ts'
+import { opisZbioru, przelaczGrupe, wybierzCiekawostke } from './model/statystyki/zakres.ts'
+import type { Zakres } from './model/statystyki/zakres.ts'
 import { filtrujGry, przygotujGry } from './model/statystyki/zbiorGier.ts'
-import type { GraDoStatystyk } from './model/statystyki/zbiorGier.ts'
 import type { DaneRemika } from './model/typy.ts'
 import Ogolne from './Ogolne.tsx'
+import Pulpit from './Pulpit.tsx'
 import TabelaGraczy from './TabelaGraczy.tsx'
 import ChipyWyboru from './wyglad/ChipyWyboru.tsx'
 import Ekran from './wyglad/Ekran.tsx'
-import Karta from './wyglad/Karta.tsx'
 import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
-import PrzelacznikSegmentowy from './wyglad/PrzelacznikSegmentowy.tsx'
+import PigulkaWyboru from './wyglad/PigulkaWyboru.tsx'
 
-type Zakladka = 'ogolne' | 'gracz' | 'miejsce'
+type Podekran = 'pulpit' | 'porownanie' | 'rekordy'
+
+const TYTULY = { porownanie: 'Porównanie', rekordy: 'Rekordy i passy' }
 
 function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) {
-  const [zakres, setZakres] = useState<'grupowe' | 'globalne'>('grupowe')
-  const [wybrana, setWybrana] = useState<string | null>(null)
-  const [zakladka, setZakladka] = useState<Zakladka>('ogolne')
+  const [podekran, setPodekran] = useState<Podekran>('pulpit')
+  const [wybrany, setWybrany] = useState<Zakres | null>(null)
+  // Losowane raz, przy otwarciu ekranu – ciekawostka nie przeskakuje przy każdym odrysowaniu
+  const [los] = useState(Math.random)
 
   const grupy = useMemo(() => [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')), [dane])
-  const domyslna = useMemo(() => domyslnaGrupa(dane), [dane])
-  // Wybór z chipów; zanim coś wybierzesz – grupa ostatniej gry (jak w „Nowej grze”)
-  const grupaId = grupy.find((g) => g.id === (wybrana ?? domyslna))?.id ?? grupy[0]?.id
-
-  // Wszystkie widoki liczy ten sam silnik – różnią się tylko zbiorem gier
   const wszystkie = useMemo(() => przygotujGry(dane), [dane])
-  const grupowe = useMemo(
-    () => filtrujGry(wszystkie, { grupaIds: grupaId === undefined ? [] : [grupaId] }),
-    [wszystkie, grupaId],
-  )
 
-  // Zbiór gier bieżącego zakresu: Grupowe albo Globalne (null = nie ma żadnej grupy)
-  const zbior = zakres === 'globalne' ? wszystkie : grupaId === undefined ? null : grupowe
-  // key: po zmianie zbioru gier widok powstaje od nowa (domyślny lokal, tabela od lewej, sekcje rozwinięte)
-  const klucz = zakres === 'globalne' ? 'globalne' : grupaId
+  // Zanim coś zmienisz – sama grupa ostatniej gry (jak w „Nowej grze”)
+  const domyslna = useMemo(() => domyslnaGrupa(dane), [dane])
+  const zaznaczone = wybrany?.grupaIds.filter((id) => grupy.some((g) => g.id === id)) ?? []
+  const grupaIds = zaznaczone.length ? zaznaczone : grupy.filter((g) => g.id === domyslna).map((g) => g.id)
+  const klucz = grupaIds.join()
+
+  const wGrupach = useMemo(() => filtrujGry(wszystkie, { grupaIds: klucz.split(',') }), [wszystkie, klucz])
+  const lokale = useMemo(() => listaLokali(wGrupach, dane.lokalizacje), [wGrupach, dane])
+  const lokalId = lokale.find((l) => l.id === wybrany?.lokalId)?.id ?? null
+
+  const gry = useMemo(
+    () => (lokalId === null ? wGrupach : filtrujGry(wGrupach, { lokalizacjaId: lokalId })),
+    [wGrupach, lokalId],
+  )
+  const wyniki = useMemo(() => {
+    const statystyki = policzStatystyki(gry)
+    const forma = policzForme(gry)
+    const ogolne = zestawienieOgolne(statystyki, dane)
+    return {
+      tabela: tabelaGraczy(statystyki, dane),
+      ogolne,
+      forma,
+      ostatnia: ostatniaGra(gry, dane),
+      najlepsza: najlepszaForma(statystyki, forma, dane),
+      wygrane: najwiecejWygranych(forma, dane),
+      ciekawostki: kandydaciCiekawostek(ogolne),
+    }
+  }, [gry, dane])
+
+  // Przy filtrze lokalu passy znikają: liczone z części gier nie byłyby passami
+  const bezPassow = lokalId !== null
+
+  const otworz = (nowy: Podekran) => {
+    setPodekran(nowy)
+    window.scrollTo(0, 0)
+  }
 
   return (
     <Ekran>
-      <NaglowekPodstrony tytul="Wyniki" onWroc={onWroc} />
+      <NaglowekPodstrony tytul="Wyniki" onWroc={podekran === 'pulpit' ? onWroc : () => otworz('pulpit')} />
 
       <div className="w-wyniki">
-        <PrzelacznikSegmentowy
-          etykieta="Zakres statystyk"
-          opcje={[
-            { wartosc: 'grupowe', napis: 'Grupowe' },
-            { wartosc: 'globalne', napis: 'Globalne' },
-          ]}
-          wartosc={zakres}
-          onZmiana={setZakres}
-        />
-
-        {zakres === 'grupowe' && grupaId !== undefined && (
-          <ChipyWyboru
-            etykieta="Grupa"
-            opcje={grupy.map((g) => ({ wartosc: g.id, napis: g.nazwa }))}
-            wartosc={grupaId}
-            onZmiana={setWybrana}
-          />
-        )}
-
-        <PrzelacznikSegmentowy<Zakladka>
-          etykieta="Widok statystyk"
-          opcje={[
-            { wartosc: 'ogolne', napis: 'Ogólne' },
-            { wartosc: 'gracz', napis: 'Gracz' },
-            { wartosc: 'miejsce', napis: 'Miejsce' },
-          ]}
-          wartosc={zakladka}
-          onZmiana={setZakladka}
-        />
-
-        {zbior === null ? (
+        {grupy.length === 0 ? (
           <p className="w-pusto">Nie ma jeszcze żadnej grupy.</p>
-        ) : zakladka === 'miejsce' ? (
-          <Miejsce key={klucz} gry={zbior} dane={dane} />
         ) : (
-          <ZbiorGier
-            key={klucz}
-            widok={zakladka}
-            gry={zbior}
-            dane={dane}
-            brakGier={
-              zakres === 'globalne'
-                ? 'Brak zakończonych gier – nie ma jeszcze z czego liczyć.'
-                : 'Ta grupa nie ma jeszcze zakończonych gier – nie ma z czego liczyć.'
-            }
-          />
+          <>
+            <ChipyWyboru
+              etykieta="Grupy"
+              opcje={grupy.map((g) => ({ wartosc: g.id, napis: g.nazwa }))}
+              wartosc={grupaIds}
+              onZmiana={(id) => setWybrany(przelaczGrupe({ grupaIds, lokalId }, id, wszystkie, dane.lokalizacje))}
+            />
+            <PigulkaWyboru
+              etykieta="Miejsce"
+              opcje={[{ wartosc: '', napis: 'wszystkie' }, ...lokale.map((l) => ({ wartosc: l.id, napis: l.nazwa }))]}
+              wartosc={lokalId ?? ''}
+              onZmiana={(id) => setWybrany({ grupaIds, lokalId: id || null })}
+            />
+
+            {gry.length === 0 ? (
+              <p className="w-pusto">Brak zakończonych gier w wybranym zakresie – nie ma z czego liczyć.</p>
+            ) : (
+              <>
+                <p className="w-podpis">{opisZbioru(gry)}</p>
+                {podekran !== 'pulpit' && <h2 className="w-podtytul">{TYTULY[podekran]}</h2>}
+
+                {podekran === 'pulpit' ? (
+                  <Pulpit
+                    gracze={wyniki.tabela.gracze}
+                    forma={wyniki.forma}
+                    ostatnia={wyniki.ostatnia}
+                    najlepsza={wyniki.najlepsza}
+                    wygrane={wyniki.wygrane}
+                    ciekawostka={wybierzCiekawostke(wyniki.ciekawostki, los, bezPassow)}
+                    onPorownanie={() => otworz('porownanie')}
+                    onRekordy={() => otworz('rekordy')}
+                  />
+                ) : podekran === 'porownanie' ? (
+                  // key: po zmianie zbioru gier tabela powstaje od nowa (od lewej, sekcje rozwinięte)
+                  <TabelaGraczy
+                    key={`${klucz}|${lokalId}`}
+                    tabela={bezPassow ? bezSekcji(wyniki.tabela, 'passy') : wyniki.tabela}
+                  />
+                ) : (
+                  <Ogolne zestawienie={wyniki.ogolne} bezPassow={bezPassow} />
+                )}
+              </>
+            )}
+          </>
         )}
       </div>
     </Ekran>
-  )
-}
-
-/** Statystyki zbioru gier policzone raz – wspólne dla OGÓLNE, GRACZ i MIEJSCE */
-function useStatystyki(gry: GraDoStatystyk[], dane: DaneRemika) {
-  return useMemo(() => {
-    const wynik = policzStatystyki(gry)
-    return {
-      gier: wynik.gier,
-      rund: wynik.rund,
-      tabela: tabelaGraczy(wynik, dane),
-      ogolne: zestawienieOgolne(wynik, dane),
-    }
-  }, [gry, dane])
-}
-
-/** Liczba gier i rund, a pod nią OGÓLNE albo tabela porównawcza dla podanego zbioru gier */
-function ZbiorGier({
-  widok,
-  gry,
-  dane,
-  brakGier,
-}: {
-  widok: 'ogolne' | 'gracz'
-  gry: GraDoStatystyk[]
-  dane: DaneRemika
-  brakGier: string
-}) {
-  const { gier, rund, tabela, ogolne } = useStatystyki(gry, dane)
-
-  if (gier === 0) return <p className="w-pusto">{brakGier}</p>
-
-  return (
-    <>
-      <p className="w-podpis">
-        Gier: <strong>{gier}</strong> · rund: <strong>{rund}</strong>
-      </p>
-      {widok === 'ogolne' ? <Ogolne zestawienie={ogolne} /> : <TabelaGraczy tabela={tabela} />}
-    </>
-  )
-}
-
-/** Chipy lokali, a pod nimi nagłówek i tabela dla gier z wybranego lokalu */
-function Miejsce({ gry, dane }: { gry: GraDoStatystyk[]; dane: DaneRemika }) {
-  const [wybrany, setWybrany] = useState<string | null>(null)
-  const lokale = useMemo(() => listaLokali(gry, dane.lokalizacje), [gry, dane])
-  // Zanim coś wybierzesz – lokal ostatniej gry w zbiorze
-  const lokalId = lokale.find((l) => l.id === wybrany)?.id ?? domyslnyLokal(gry, lokale)
-
-  if (lokalId === null) return <p className="w-pusto">Brak zakończonych gier z podanym miejscem</p>
-
-  return (
-    <>
-      <ChipyWyboru
-        etykieta="Miejsce"
-        opcje={lokale.map((l) => ({ wartosc: l.id, napis: l.nazwa }))}
-        wartosc={lokalId}
-        onZmiana={setWybrany}
-      />
-      <Lokal key={lokalId} gry={gry} lokalizacjaId={lokalId} dane={dane} />
-    </>
-  )
-}
-
-const dataPL = (data: string) => data.split('-').reverse().join('.')
-
-function Lokal({ gry, lokalizacjaId, dane }: { gry: GraDoStatystyk[]; lokalizacjaId: string; dane: DaneRemika }) {
-  const wLokalu = useMemo(() => filtrujGry(gry, { lokalizacjaId }), [gry, lokalizacjaId])
-  const { gier, rund, tabela } = useStatystyki(wLokalu, dane)
-  const okres = okresGier(wLokalu)
-
-  return (
-    <>
-      <Karta className="w-lokal">
-        <dl>
-          <div>
-            <dt>Gry</dt>
-            <dd>{gier}</dd>
-          </div>
-          <div>
-            <dt>Rundy</dt>
-            <dd>{rund}</dd>
-          </div>
-          {okres && (
-            <div className="w-lokal-okres">
-              <dt>Okres</dt>
-              <dd>{okres.od === okres.do ? dataPL(okres.od) : `${dataPL(okres.od)} – ${dataPL(okres.do)}`}</dd>
-            </div>
-          )}
-        </dl>
-      </Karta>
-      <TabelaGraczy tabela={bezSekcji(tabela, 'passy')} />
-    </>
   )
 }
 

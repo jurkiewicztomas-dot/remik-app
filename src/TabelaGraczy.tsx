@@ -1,7 +1,7 @@
-// Tabela porównawcza zakładek GRACZ i MIEJSCE (docs/wyniki.md, rozdz. 6). Tylko wyświetlanie – wiersze, teksty
+// Tabela porównawcza ekranu „Porównanie” (docs/wyniki.md, rozdz. 6). Tylko wyświetlanie – wiersze, teksty
 // i wyróżnienia przygotowuje model/statystyki/tabela.ts.
 import { useState } from 'react'
-import { BRAK } from './model/statystyki/karty.ts'
+import { nazwaZPozycja } from './model/statystyki/karty.ts'
 import type { KartaGracza, PassaNaKarcie, Rekordowy } from './model/statystyki/karty.ts'
 import type { Sekcja } from './model/statystyki/opisy.ts'
 import type { Komorka, Tabela } from './model/statystyki/tabela.ts'
@@ -14,8 +14,6 @@ type Szczegoly =
   | { rodzaj: 'rekord'; tytul: string; imie: string; rekord: Rekordowy }
   | { rodzaj: 'pozycja'; tytul: string; imie: string; gry: NonNullable<Komorka['gry']> }
   | { rodzaj: 'passa'; tytul: string; imie: string; passa: PassaNaKarcie }
-
-const nazwa = (g: KartaGracza) => `${g.pozycja === null ? BRAK : `${g.pozycja}.`} ${g.imie}`
 
 /**
  * Granat dla najlepszej wartości, czerwień dla najgorszej, szary poniżej progu. Co jest „najlepsze”,
@@ -41,7 +39,7 @@ export default function TabelaGraczy({ tabela }: { tabela: Tabela }) {
               {tabela.gracze.map((g) => (
                 <th key={g.graczId} className={g.porownywalny ? undefined : 'w-szary'}>
                   <button type="button" onClick={() => setSzczegoly({ rodzaj: 'gracz', gracz: g })}>
-                    {nazwa(g)}
+                    {nazwaZPozycja(g)}
                   </button>
                 </th>
               ))}
@@ -111,7 +109,7 @@ export default function TabelaGraczy({ tabela }: { tabela: Tabela }) {
       </Karta>
 
       {szczegoly?.rodzaj === 'gracz' && (
-        <Okno tytul={nazwa(szczegoly.gracz)} onZamknij={() => setSzczegoly(null)}>
+        <Okno tytul={nazwaZPozycja(szczegoly.gracz)} onZamknij={() => setSzczegoly(null)}>
           <SzczegolyGracza karta={szczegoly.gracz} />
         </Okno>
       )}
@@ -167,8 +165,8 @@ export default function TabelaGraczy({ tabela }: { tabela: Tabela }) {
   )
 }
 
-/** Karta szczegółów gracza: wszystko o jednym graczu w jednym miejscu */
-function SzczegolyGracza({ karta: k }: { karta: KartaGracza }) {
+/** Karta szczegółów gracza: wszystko o jednym graczu w jednym miejscu (także z rankingu na pulpicie) */
+export function SzczegolyGracza({ karta: k }: { karta: KartaGracza }) {
   return (
     <div className="w-szczegoly">
       <p>

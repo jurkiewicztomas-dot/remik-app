@@ -1,8 +1,8 @@
-// Zakładka MIEJSCE: lokale, domyślny lokal, nagłówek i zawężenie gier. Dane fikcyjne.
+// Filtr „Miejsce”: lokale, okres i zawężenie gier. Dane fikcyjne.
 import { describe, expect, it } from 'vitest'
 import { zbudujDane } from './daneTestowe.ts'
 import type { OpisGry } from './daneTestowe.ts'
-import { domyslnyLokal, listaLokali, okresGier } from './lokale.ts'
+import { listaLokali, okresGier } from './lokale.ts'
 import { policzStatystyki } from './silnik.ts'
 import { tabelaGraczy } from './tabela.ts'
 import { filtrujGry, przygotujGry } from './zbiorGier.ts'
@@ -49,25 +49,9 @@ describe('listaLokali', () => {
     expect(listaLokali(gry, [...dane.lokalizacje].reverse()).map((l) => l.nazwa)).toEqual(['Miejsce X', 'Miejsce Y'])
   })
 
-  it('brak gier z lokalem → pusta lista i brak domyślnego', () => {
+  it('brak gier z lokalem → pusta lista', () => {
     const gry = wszystkie.filter((g) => g.lokalizacjaId === null)
     expect(listaLokali(gry, dane.lokalizacje)).toEqual([])
-    expect(domyslnyLokal(gry, [])).toBeNull()
-  })
-})
-
-describe('domyslnyLokal', () => {
-  it('lokal najnowszej gry; nowsza gra bez lokalu się nie liczy', () => {
-    // Grupa 1: najnowsza z lokalem to ga_2 (05.03, X); ga_4 (01.09) nie ma lokalu. Wszystkie: ga_6 (Y)
-    expect(domyslnyLokal(grupa1, listaLokali(grupa1, dane.lokalizacje))).toBe('lk_x')
-    expect(domyslnyLokal(wszystkie, listaLokali(wszystkie, dane.lokalizacje))).toBe('lk_y')
-  })
-
-  it('dwie gry tego samego dnia: rozstrzyga `utworzono`', () => {
-    const gry = przygotujGry(
-      zbudujDane([gra('ga_1', '2024-01-10', 'lk_y', { godzina: 2 }), gra('ga_2', '2024-01-10', 'lk_x')]),
-    )
-    expect(domyslnyLokal(gry, listaLokali(gry, dane.lokalizacje))).toBe('lk_y')
   })
 })
 

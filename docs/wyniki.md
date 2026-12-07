@@ -1,7 +1,7 @@
 # Projekt WYNIKI, wersja 2
 
 Pulpit i ekrany szczegółów zamiast zakładek OGÓLNE | GRACZ | MIEJSCE. Wdrażamy w krokach 4P-1…4P-4
-(rozdz. 9), potem 4h. Do czasu 4P-2 aplikacja pokazuje układ z 0.15.0 (poprzednia wersja tego pliku jest
+(rozdz. 9), potem 4h. Od 4P-2 (0.15.1) działa pulpit (układ z 0.15.0 i poprzednia wersja tego pliku są
 w historii gita). Definicje statystyk: [`statystyki.md`](statystyki.md).
 
 Rozdziały 2 i 3 są przeniesione bez zmian, więc używają dawnych nazw: **GRACZ** = Porównanie, **OGÓLNE** =
@@ -12,6 +12,8 @@ Rekordy i passy, **MIEJSCE** = filtr miejsca.
 - Nagłówek podstrony: ‹ i tytuł WYNIKI. Stan wewnątrz widoku `statystyki`: podekran = `pulpit` | `karta` |
   `porownanie` | `rekordy` | `pojedynki`, oraz zakres i miejsce. ‹ z podekranu wraca na pulpit (zakres
   i miejsce zostają), z pulpitu na ekran startowy.
+- Chipy grup, pigułka Miejsce i linia „N gier · M rund · od–do” są widoczne **na każdym podekranie**
+  (decyzja z 4P-2). Pod linią podekran ma swoją nazwę.
 - **Pasek zakresu:** chipy wszystkich grup z bazy, wielokrotny wybór. Co najmniej jedna zaznaczona
   (ostatniej nie da się odznaczyć). Domyślnie zaznaczona tylko grupa ostatniej gry. Wszystkie zaznaczone =
   dawne Globalne. Wybór nie jest zapamiętywany po wyjściu z WYNIKI (aplikacja nie przechowuje „bieżącej
@@ -170,11 +172,12 @@ Trzy sekcje z nagłówkami (bez zwijania; do decyzji po 4h):
 
 - **4P-1.** ✅ Silnik: filtr z wieloma grupami, forma z N gier, pozycja gracza przy statystyce, dane kafelków.
   Bez zmian widocznych; numer wersji zostaje (0.15.0).
-- **4P-2.** Pulpit: pasek zakresu, pigułka Miejsce, linia „N gier · M rund · od–do”, ranking z formą,
+- **4P-2.** ✅ Pulpit: pasek zakresu, pigułka Miejsce, linia „N gier · M rund · od–do”, ranking z formą,
   kafelki, linki. Dotychczasowe widoki GRACZ i OGÓLNE dostępne jako Porównanie i Rekordy i passy (treść bez
-  zmian). Wersja 0.15.1.
+  zmian). Wersja 0.15.1. Zrobione od razu: ukrycie pass przy filtrze lokalu i usunięcie zakładek. Do czasu 4P-4
+  dotknięcie wiersza rankingu otwiera dotychczasowe okno gracza.
 - **4P-3.** Porównanie ze zwiniętymi sekcjami; Rekordy i passy z sekcjami Rekordy / Liderzy / Najdłuższe
-  passy; ukrycie pass przy filtrze lokalu; usunięcie zakładek OGÓLNE | GRACZ | MIEJSCE. Wersja 0.15.2.
+  passy. Wersja 0.15.2.
 - **4P-4.** Karta gracza z pozycjami i ‹ ›; sprzątanie starych komponentów i stylów (`index.css`, jeśli nic
   innego ich nie używa); dokumentacja. Wersja 0.16.0.
 - **4h.** Nowe statystyki według rozdz. 8.

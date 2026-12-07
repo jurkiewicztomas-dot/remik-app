@@ -1,11 +1,11 @@
-// Zakładka OGÓLNE ekranu „Wyniki” (docs/wyniki.md, rozdz. 7). Tylko wyświetlanie – rekordy i skrajności
+// Ekran „Rekordy i passy” (docs/wyniki.md, rozdz. 7). Tylko wyświetlanie – rekordy i skrajności
 // przygotowuje model/statystyki/ogolne.ts.
 import type { Ogolne as Zestawienie, Strona } from './model/statystyki/ogolne.ts'
 import Karta from './wyglad/Karta.tsx'
 
 const klasa = (s: Strona) => (s.wyroznienie === 'najlepszy' ? 'w-lider' : s.wyroznienie && 'w-ostatni')
 
-export default function Ogolne({ zestawienie }: { zestawienie: Zestawienie }) {
+export default function Ogolne({ zestawienie, bezPassow }: { zestawienie: Zestawienie; bezPassow: boolean }) {
   return (
     <>
       <h2 className="w-podtytul">Rekordy</h2>
@@ -61,26 +61,30 @@ export default function Ogolne({ zestawienie }: { zestawienie: Zestawienie }) {
         ))}
       </Karta>
 
-      <h2 className="w-podtytul">Najdłuższe passy</h2>
-      <Karta className="w-rekord w-passy">
-        {zestawienie.passy.map((p) => (
-          <section key={p.klucz}>
-            <div className="w-rekord-naglowek">
-              <h3>{p.tytul}</h3>
-              <span className="w-rekord-punkty">{p.dlugosc}</span>
-            </div>
-            <ul>
-              {p.posiadacze.lista.map((g) => (
-                <li key={g.graczId}>
-                  <strong>{g.imie}</strong>
-                  <small>{g.okres}</small>
-                </li>
-              ))}
-            </ul>
-            {p.posiadacze.reszta > 0 && <p>+{p.posiadacze.reszta}</p>}
-          </section>
-        ))}
-      </Karta>
+      {!bezPassow && (
+        <>
+          <h2 className="w-podtytul">Najdłuższe passy</h2>
+          <Karta className="w-rekord w-passy">
+            {zestawienie.passy.map((p) => (
+              <section key={p.klucz}>
+                <div className="w-rekord-naglowek">
+                  <h3>{p.tytul}</h3>
+                  <span className="w-rekord-punkty">{p.dlugosc}</span>
+                </div>
+                <ul>
+                  {p.posiadacze.lista.map((g) => (
+                    <li key={g.graczId}>
+                      <strong>{g.imie}</strong>
+                      <small>{g.okres}</small>
+                    </li>
+                  ))}
+                </ul>
+                {p.posiadacze.reszta > 0 && <p>+{p.posiadacze.reszta}</p>}
+              </section>
+            ))}
+          </Karta>
+        </>
+      )}
     </>
   )
 }
