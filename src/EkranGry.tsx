@@ -20,7 +20,12 @@ import {
   zbudujPoprawkeRundy,
 } from './model/zmianyGry.ts'
 import type { DaneRemika } from './model/typy.ts'
+import Chip from './wyglad/Chip.tsx'
+import ChipStatusu from './wyglad/ChipStatusu.tsx'
 import Ekran from './wyglad/Ekran.tsx'
+import Karta from './wyglad/Karta.tsx'
+import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
+import { Przycisk } from './wyglad/Przycisk.tsx'
 
 /** "2024-03-01" → "01.03.2024" */
 const dataPL = (data: string) => data.split('-').reverse().join('.')
@@ -65,20 +70,11 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
     if (edytowana !== null) formularz.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [edytowana])
 
-  const naglowek = (
-    <header className="naglowek">
-      <h1>Gra</h1>
-      <button type="button" className="przycisk" onClick={onWroc}>
-        Wróć
-      </button>
-    </header>
-  )
-
   if ('blad' in widok) {
     return (
       <Ekran>
-        {naglowek}
-        <p className="pusto">{widok.blad}</p>
+        <NaglowekPodstrony tytul="Gra" onWroc={onWroc} />
+        <p className="w-pusto">{widok.blad}</p>
       </Ekran>
     )
   }
@@ -167,6 +163,11 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
   const wznow = () => void wykonaj('akcje', 'Nie udało się wznowić gry', () => wznowGre(dane, graId), () => {})
   const usun = () => void wykonaj('akcje', 'Nie udało się usunąć gry', () => usunGre(dane, graId), onWroc)
 
+  // Mniej punktów = lepiej: granat dla lidera, czerwień dla ostatniego miejsca (gdy nie ma remisu wszystkich)
+  const ostatnieMiejsce = Math.max(...widok.gracze.map((g) => g.miejsce))
+  const klasaMiejsca = (miejsce: number) =>
+    miejsce === 1 ? 'w-lider' : miejsce === ostatnieMiejsce ? 'w-ostatni' : undefined
+
   const anulujPotwierdzenie = () => {
     setPotwierdz(null)
     setBlad(null)
@@ -174,103 +175,110 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
 
   return (
     <Ekran>
-      {naglowek}
+      <NaglowekPodstrony
+        tytul={[dataPL(widok.gra.data), widok.lokalizacja].filter(Boolean).join(' · ')}
+        onWroc={onWroc}
+      />
 
-      <div className="gra-opis">
-        <strong>{dataPL(widok.gra.data)}</strong>
-        {widok.lokalizacja && <span>{widok.lokalizacja}</span>}
+      <div className="w-gra-naglowek">
         <span>{widok.grupa}</span>
-        {wTrakcie ? <span className="znaczek-w-toku">w toku</span> : <span>zakończona</span>}
+        {wTrakcie ? <Chip kolor="zielen">w toku</Chip> : <span>zakończona</span>}
       </div>
 
       {wTrakcie && (
-        <form ref={formularz} className={`formularz${runda ? ' poprawka' : ''}`} onSubmit={zapisz}>
-          <h2>{runda ? `Poprawka rundy ${runda.nr}` : `Runda ${widok.nastepnaRunda}`}</h2>
-          <ul className="wpis-rundy">
+        <form ref={formularz} className={`w-formularz w-runda${runda ? ' w-runda--poprawka' : ''}`} onSubmit={zapisz}>
+          <h2 className="w-podtytul">{runda ? `Poprawka rundy ${runda.nr}` : `Runda ${widok.nastepnaRunda}`}</h2>
+          <ul className="w-wpis">
             {widok.gracze.map((g) => {
               const status = ocena.statusy[g.graczId]
               const zwyciezca = status === 'win' || status === 'super_win'
+              const tekst = teksty[g.graczId]?.trim() ?? ''
               return (
-                <li key={g.graczId} className={zwyciezca ? 'zwyciezca-rundy' : undefined}>
-                  <div className="wpis-gracz">
-                    <span className="imie">{g.imie}</span>
-                    {g.graczId === rozdajacyFormularza && (
-                      <span className="rozdajacy" title={runda ? 'Rozdawał w tej rundzie' : 'Rozdaje w tej rundzie'}>
-                        R
+                <li key={g.graczId}>
+                  <Karta className={zwyciezca ? 'w-wpis-karta w-wpis-karta--wygrana' : 'w-wpis-karta'}>
+                    <div className="w-wpis-gracz">
+                      <strong>{g.imie}</strong>
+                      {g.graczId === rozdajacyFormularza && (
+                        <Chip kolor="zielen" kolko title={runda ? 'Rozdawał w tej rundzie' : 'Rozdaje w tej rundzie'}>
+                          R
+                        </Chip>
+                      )}
+                      {g.graczId === losujacyFormularza && (
+                        <Chip kolor="granat" kolko wypelniony={joker} title="Losuje kartę przed rozdaniem">
+                          J
+                        </Chip>
+                      )}
+                      {status && <ChipStatusu status={status} />}
+                      <span className="w-wpis-suma">
+                        {punkty(g.suma)} · {g.miejsce}.
                       </span>
-                    )}
-                    {g.graczId === losujacyFormularza && (
-                      <span className={`joker-znak${joker ? ' wylosowany' : ''}`} title="Losuje kartę przed rozdaniem">
-                        J
-                      </span>
-                    )}
-                    <span className="suma-gracza">
-                      {punkty(g.suma)} · {g.miejsce}.
-                    </span>
-                  </div>
-                  <div className="wpis-pola">
-                    <button
-                      type="button"
-                      className={`przycisk maly${teksty[g.graczId]?.trim() === String(widok.progi.superWin) ? '' : ' drugi'}`}
-                      onClick={() => ustawWygrana(g.graczId, widok.progi.superWin)}
-                    >
-                      SUPER WIN
-                    </button>
-                    <button
-                      type="button"
-                      className={`przycisk maly${teksty[g.graczId]?.trim() === String(widok.progi.win) ? '' : ' drugi'}`}
-                      onClick={() => ustawWygrana(g.graczId, widok.progi.win)}
-                    >
-                      WIN
-                    </button>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      pattern="-?[0-9]*"
-                      placeholder="punkty"
-                      aria-label={`Punkty: ${g.imie}`}
-                      value={teksty[g.graczId] ?? ''}
-                      onChange={(e) => setTeksty((t) => ({ ...t, [g.graczId]: e.target.value }))}
-                      autoComplete="off"
-                    />
-                  </div>
+                    </div>
+                    <div className="w-wpis-pola">
+                      <Przycisk
+                        wariant="maly"
+                        className={tekst === String(widok.progi.superWin) ? 'w-wygrana w-przycisk--pelny' : 'w-wygrana'}
+                        aria-pressed={tekst === String(widok.progi.superWin)}
+                        onClick={() => ustawWygrana(g.graczId, widok.progi.superWin)}
+                      >
+                        Super win
+                      </Przycisk>
+                      <Przycisk
+                        wariant="maly"
+                        className={tekst === String(widok.progi.win) ? 'w-wygrana w-przycisk--pelny' : 'w-wygrana'}
+                        aria-pressed={tekst === String(widok.progi.win)}
+                        onClick={() => ustawWygrana(g.graczId, widok.progi.win)}
+                      >
+                        Win
+                      </Przycisk>
+                      <input
+                        className="w-pole w-pole--na-karcie"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="-?[0-9]*"
+                        placeholder="punkty"
+                        aria-label={`Punkty: ${g.imie}`}
+                        aria-invalid={tekst !== '' && !status}
+                        value={teksty[g.graczId] ?? ''}
+                        onChange={(e) => setTeksty((t) => ({ ...t, [g.graczId]: e.target.value }))}
+                        autoComplete="off"
+                      />
+                    </div>
+                  </Karta>
                 </li>
               )
             })}
           </ul>
 
           {/* Przed rozdaniem gracz siedzący przed rozdającym losuje jedną kartę – Joker zostaje u niego */}
-          <label className="joker-wybor">
-            <input type="checkbox" checked={joker} onChange={(e) => setJoker(e.target.checked)} />
-            <span>
-              Joker wylosowany <span className="podpowiedz">(losuje: {imieLosujacego})</span>
-            </span>
-          </label>
+          <Karta className="w-joker">
+            <label>
+              <input type="checkbox" checked={joker} onChange={(e) => setJoker(e.target.checked)} />
+              <span>
+                <strong>Joker wylosowany</strong> (losuje: {imieLosujacego})
+              </span>
+            </label>
+          </Karta>
 
-          {ocena.bledy.length > 0 && Object.keys(teksty).length > 0 && (
-            <ul className="podpowiedz bledy-formularza">
-              {ocena.bledy.map((b) => (
-                <li key={b}>{b}</li>
-              ))}
-            </ul>
+          {((ocena.bledy.length > 0 && Object.keys(teksty).length > 0) || blad?.gdzie === 'formularz') && (
+            <Karta className="w-bledy">
+              {Object.keys(teksty).length > 0 && ocena.bledy.map((b) => <p key={b}>{b}</p>)}
+              {blad?.gdzie === 'formularz' && <p role="alert">{blad.tekst}</p>}
+            </Karta>
           )}
-          {blad?.gdzie === 'formularz' && <p className="wynik blad">{blad.tekst}</p>}
 
-          <div className="przyciski">
-            <button type="submit" className="przycisk" disabled={!ocena.poprawna || !zmieniona || zapisuje}>
-              {zapisuje ? 'Zapisuję…' : runda ? 'Zapisz poprawkę' : 'Zapisz rundę'}
-            </button>
-            {runda && (
-              <button type="button" className="przycisk drugi" onClick={anulujPoprawke} disabled={zapisuje}>
-                Anuluj
-              </button>
-            )}
-          </div>
+          <Przycisk type="submit" disabled={!ocena.poprawna || !zmieniona || zapisuje}>
+            {zapisuje ? 'Zapisuję…' : runda ? 'Zapisz poprawkę' : 'Zapisz rundę'}
+          </Przycisk>
+          {runda && (
+            <Przycisk wariant="drugorzedny" onClick={anulujPoprawke} disabled={zapisuje}>
+              Anuluj
+            </Przycisk>
+          )}
         </form>
       )}
 
-      <h2 className="podtytul">Podsumowanie</h2>
-      <div className="tabela-rund podsumowanie">
+      <h2 className="w-podtytul w-odstep">Podsumowanie</h2>
+      <Karta className="w-tabela">
         <table>
           <thead>
             <tr>
@@ -284,7 +292,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
             <tr>
               <th>Miejsce</th>
               {widok.gracze.map((g) => (
-                <td key={g.graczId} className={g.miejsce === 1 ? 'wygrana' : undefined}>
+                <td key={g.graczId} className={klasaMiejsca(g.miejsce)}>
                   {g.miejsce}.
                 </td>
               ))}
@@ -292,16 +300,18 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
             <tr>
               <th>Suma</th>
               {widok.gracze.map((g) => (
-                <td key={g.graczId} className={g.miejsce === 1 ? 'wygrana' : undefined}>
-                  <strong>{punkty(g.suma)}</strong>
+                <td key={g.graczId} className={klasaMiejsca(g.miejsce)}>
+                  <strong className="w-suma">{punkty(g.suma)}</strong>
                 </td>
               ))}
             </tr>
-            {SPOSOBY_ZAKONCZENIA.map(({ status, opis }) => (
+            {SPOSOBY_ZAKONCZENIA.map(({ status }) => (
               <tr key={status}>
-                <th>{opis}</th>
+                <th>
+                  <ChipStatusu status={status} />
+                </th>
                 {widok.gracze.map((g) => (
-                  <td key={g.graczId} className={g.zakonczenia[status] === 0 ? 'zero' : undefined}>
+                  <td key={g.graczId} className={g.zakonczenia[status] === 0 ? 'w-zero' : undefined}>
                     {g.zakonczenia[status]}
                   </td>
                 ))}
@@ -309,13 +319,13 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
             ))}
           </tbody>
         </table>
-      </div>
+      </Karta>
 
-      <h2 className="podtytul">Przebieg gry</h2>
+      <h2 className="w-podtytul w-odstep">Przebieg gry</h2>
       {widok.rundy.length === 0 ? (
-        <p className="pusto">Nie ma jeszcze żadnej rundy.</p>
+        <p className="w-pusto">Nie ma jeszcze żadnej rundy.</p>
       ) : (
-        <div className="tabela-rund">
+        <Karta className="w-tabela w-tabela--przewijana">
           <table>
             <thead>
               <tr>
@@ -328,152 +338,140 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
             </thead>
             <tbody>
               {widok.rundy.map((r) => (
-                <tr key={r.nr} className={r.nr === runda?.nr ? 'edytowana' : undefined}>
+                <tr key={r.nr} className={r.nr === runda?.nr ? 'w-edytowana' : undefined}>
                   <th>{r.nr}</th>
                   {widok.gracze.map((g) => (
-                    <td key={g.graczId} className={r.statusy[g.graczId]?.endsWith('win') ? 'wygrana' : undefined}>
+                    <td key={g.graczId} className={r.statusy[g.graczId]?.endsWith('win') ? 'w-lider' : undefined}>
                       {r.punkty[g.graczId] === undefined ? '–' : punkty(r.punkty[g.graczId])}
-                      {r.rozdajacyId === g.graczId && <span className="rozdajacy mini">R</span>}
+                      {r.rozdajacyId === g.graczId && (
+                        <Chip kolor="zielen" kolko className="w-chip--mini">
+                          R
+                        </Chip>
+                      )}
                       {r.joker === true && r.losujacyId === g.graczId && (
-                        <span className="joker-znak wylosowany mini" title="Wylosował(a) Jokera">
+                        <Chip kolor="granat" kolko wypelniony className="w-chip--mini" title="Wylosował(a) Jokera">
                           J
-                        </span>
+                        </Chip>
                       )}
                     </td>
                   ))}
                   {wTrakcie && (
-                    <td className="komorka-poprawki">
-                      <button
-                        type="button"
-                        className="przycisk maly drugi"
+                    <td className="w-komorka-poprawki">
+                      <Przycisk
+                        wariant="ikona"
                         onClick={() => zacznijPoprawke(r)}
                         disabled={zapisuje}
                         aria-label={`Popraw rundę ${r.nr}`}
                         title={`Popraw rundę ${r.nr}`}
                       >
                         ✎
-                      </button>
+                      </Przycisk>
                     </td>
                   )}
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </Karta>
       )}
 
       {/* Akcje gry – ukryte w trakcie poprawki rundy, żeby nie mieszać dwóch rzeczy naraz */}
       {!runda && (
         <>
-          <section className="akcje-gry">
-            {blad?.gdzie === 'akcje' && <p className="wynik blad">{blad.tekst}</p>}
+          <section className="w-formularz w-akcje">
+            {blad?.gdzie === 'akcje' && (
+              <Karta className="w-bledy">
+                <p role="alert">{blad.tekst}</p>
+              </Karta>
+            )}
 
             {wTrakcie && potwierdz === 'cofnij' && ostatnia && (
               <>
-                <p className="komunikat">
+                <Karta className="w-pytanie">
                   Cofnąć rundę {ostatnia.nr}? Jej wyniki zostaną usunięte, a rundę {ostatnia.nr} wpiszesz od nowa.
-                </p>
-                <div className="przyciski">
-                  <button type="button" className="przycisk niebezpieczny" onClick={cofnij} disabled={zapisuje}>
-                    Tak, cofnij
-                  </button>
-                  <button type="button" className="przycisk drugi" onClick={anulujPotwierdzenie} disabled={zapisuje}>
-                    Anuluj
-                  </button>
-                </div>
+                </Karta>
+                <Przycisk wariant="niebezpieczny" onClick={cofnij} disabled={zapisuje}>
+                  Tak, cofnij
+                </Przycisk>
+                <Przycisk wariant="drugorzedny" onClick={anulujPotwierdzenie} disabled={zapisuje}>
+                  Anuluj
+                </Przycisk>
               </>
             )}
 
             {wTrakcie && potwierdz === 'zakoncz' && (
               <>
-                <p className="komunikat">
+                <Karta className="w-pytanie">
                   Zakończyć grę? Rund nie będzie już można zmieniać. Wznowić grę można tylko do{' '}
                   {dataGodzinaPL(wznowienieDo(widok.gra))} (24 godziny od jej założenia).
-                </p>
-                <div className="przyciski">
-                  <button type="button" className="przycisk" onClick={zakoncz} disabled={zapisuje}>
-                    Tak, zakończ
-                  </button>
-                  <button type="button" className="przycisk drugi" onClick={anulujPotwierdzenie} disabled={zapisuje}>
-                    Anuluj
-                  </button>
-                </div>
+                </Karta>
+                <Przycisk wariant="niebezpieczny" onClick={zakoncz} disabled={zapisuje}>
+                  Tak, zakończ
+                </Przycisk>
+                <Przycisk wariant="drugorzedny" onClick={anulujPotwierdzenie} disabled={zapisuje}>
+                  Anuluj
+                </Przycisk>
               </>
             )}
 
             {wTrakcie && potwierdz !== 'cofnij' && potwierdz !== 'zakoncz' && (
               <>
-                <div className="przyciski">
-                  {ostatnia && (
-                    <button
-                      type="button"
-                      className="przycisk drugi"
-                      onClick={() => setPotwierdz('cofnij')}
-                      disabled={zapisuje || niezapisane}
-                    >
-                      Cofnij rundę {ostatnia.nr}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="przycisk"
-                    onClick={() => setPotwierdz('zakoncz')}
-                    disabled={zapisuje || niezapisane || !ostatnia}
+                {ostatnia && (
+                  <Przycisk
+                    wariant="drugorzedny"
+                    onClick={() => setPotwierdz('cofnij')}
+                    disabled={zapisuje || niezapisane}
                   >
-                    Zakończ grę
-                  </button>
-                </div>
+                    Cofnij rundę {ostatnia.nr}
+                  </Przycisk>
+                )}
+                <Przycisk
+                  wariant="niebezpieczny"
+                  onClick={() => setPotwierdz('zakoncz')}
+                  disabled={zapisuje || niezapisane || !ostatnia}
+                >
+                  Zakończ grę
+                </Przycisk>
                 {niezapisane && (
-                  <p className="podpowiedz">
+                  <p className="w-podpowiedz">
                     W formularzu są wpisane, niezapisane punkty lub Joker – zapisz rundę albo wyczyść pola, żeby cofnąć rundę
                     lub zakończyć grę.
                   </p>
                 )}
                 {!ostatnia && (
-                  <p className="podpowiedz">Gra nie ma rund, więc nie ma czego kończyć – możesz ją usunąć niżej.</p>
+                  <p className="w-podpowiedz">Gra nie ma rund, więc nie ma czego kończyć – możesz ją usunąć niżej.</p>
                 )}
               </>
             )}
 
             {!wTrakcie && moznaWznowic && (
               <>
-                <div className="przyciski">
-                  <button type="button" className="przycisk drugi" onClick={wznow} disabled={zapisuje}>
-                    Wznów grę
-                  </button>
-                </div>
-                <p className="podpowiedz">Możliwe do {dataGodzinaPL(wznowienieDo(widok.gra))}.</p>
+                <Przycisk wariant="drugorzedny" onClick={wznow} disabled={zapisuje}>
+                  Wznów grę
+                </Przycisk>
+                <p className="w-podpowiedz">Możliwe do {dataGodzinaPL(wznowienieDo(widok.gra))}.</p>
               </>
             )}
           </section>
 
-          <section className="formularz strefa-ryzyka">
+          <section className="w-formularz w-usuwanie">
             {potwierdz === 'usun' ? (
               <>
-                <p className="komunikat">
+                <Karta className="w-pytanie">
                   Usunąć grę z {dataPL(widok.gra.data)} (rund: {widok.rundy.length})? Zniknie z listy gier i ze
                   statystyk. W arkuszu zostanie oznaczona jako usunięta.
-                </p>
-                <div className="przyciski">
-                  <button type="button" className="przycisk niebezpieczny" onClick={usun} disabled={zapisuje}>
-                    Tak, usuń grę
-                  </button>
-                  <button type="button" className="przycisk drugi" onClick={anulujPotwierdzenie} disabled={zapisuje}>
-                    Anuluj
-                  </button>
-                </div>
+                </Karta>
+                <Przycisk wariant="niebezpieczny" onClick={usun} disabled={zapisuje}>
+                  Tak, usuń grę
+                </Przycisk>
+                <Przycisk wariant="drugorzedny" onClick={anulujPotwierdzenie} disabled={zapisuje}>
+                  Anuluj
+                </Przycisk>
               </>
             ) : (
-              <div className="przyciski">
-                <button
-                  type="button"
-                  className="przycisk niebezpieczny"
-                  onClick={() => setPotwierdz('usun')}
-                  disabled={zapisuje}
-                >
-                  Usuń grę…
-                </button>
-              </div>
+              <Przycisk wariant="niebezpieczny" onClick={() => setPotwierdz('usun')} disabled={zapisuje}>
+                Usuń grę…
+              </Przycisk>
             )}
           </section>
         </>

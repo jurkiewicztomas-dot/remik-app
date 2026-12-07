@@ -16,6 +16,7 @@
   /* Pochodne powyższych */
   --tlo-naglowka: rgba(4, 34, 11, 0.9); /* --tlo-brzeg, krycie 90% */
   --tlo-wzor-krycie: 0.6;
+  --granat-jasny: #dde1ef; /* tło poprawianej rundy; nieprzezroczyste, bo kolumna jest przyklejona */
   --cien: 0 4px 14px rgba(0, 0, 0, 0.3);
   --cien-logo: 0 6px 8px rgba(0, 0, 0, 0.55); /* parametry drop-shadow pod logo */
 
@@ -34,7 +35,6 @@
   --linia: rgba(255, 255, 255, 0.12);
   --zloty: #ffd866;
   --zloty-tlo: rgba(255, 216, 102, 0.18);
-  --na-zlotym: #3a2d00;
   --alarm: #dc3545;
   --alarm-tlo: rgba(220, 53, 69, 0.3);
   --alarm-obwodka: rgba(220, 53, 69, 0.6);

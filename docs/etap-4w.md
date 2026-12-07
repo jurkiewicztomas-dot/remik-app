@@ -15,7 +15,7 @@ wygląd, rozmieszczenie i nawigację.
 | W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | ✅ 0.10.1 – przetestowany na iPhonie i zaakceptowany |
 | W2 | ekran główny | ✅ 0.10.2, poprawki 0.10.3 – przetestowany na iPhonie i zaakceptowany |
 | W3 | widok HISTORIA | ✅ 0.10.4 – przetestowany na iPhonie i zaakceptowany |
-| W4 | restyling pozostałych widoków | Nowa gra wdrożona w 0.10.5 – czeka na „OK”; dalej: ekran gry, WYNIKI, ustawienia |
+| W4 | restyling pozostałych widoków | Nowa gra ✅ (0.10.5); ekran gry wdrożony w 0.10.6 – czeka na „OK”; dalej: WYNIKI, ustawienia |
 | W5 | PWA: ikona i kolory | |
 
 Kolejność prac: 4.0, 4a, 4b, 4c, W1, W2, W3–W5, potem 4d–4f.
@@ -230,6 +230,15 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
   - Napis przycisku bez zmian („Utwórz grę”), choć specyfikacja podaje przykład ROZPOCZNIJ GRĘ.
   - Nowe klasy formularzy (`w-formularz`, `w-etykieta`, `w-podpowiedz`, `w-bledy`) są wspólne dla
     kolejnych widoków W4.
+- 07.12.2026: „Nowa gra” zaakceptowana; na życzenie właściciela przycisk nazywa się „Rozpocznij”.
+- 07.12.2026 (W4, ekran gry, 0.10.6):
+  - Tytuł: data i miejsce; pod nim grupa i stan gry.
+  - Przy wpisie rundy jedna biała karta na gracza; po wpisaniu punktów chip statusu (`ChipStatusu`),
+    błędne punkty mają czerwoną obwódkę. Zwycięzca rundy: granatowa ramka.
+  - ZAKOŃCZ GRĘ jest przyciskiem niebezpiecznym (wg rozdz. 8 specyfikacji); usuwanie na samym dole.
+  - Tabele na białych kartach; „Przebieg gry” przewija się w karcie (70% wysokości ekranu),
+    żeby nagłówek z imionami został na górze.
+  - Znika błąd jasnego napisu „w toku” na złotym tle i ciemny pasek przyklejonej kolumny.
 
 ## 9. Świadome odstępstwa od specyfikacji wyglądu
 

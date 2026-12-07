@@ -601,3 +601,240 @@
 .w-karta .w-przycisk--ikona {
   color: var(--zielen-tekst);
 }
+
+/* --- Pomocnicze --- */
+
+.w-odstep {
+  margin: 24px 0 8px;
+}
+
+.w-pytanie {
+  font-size: 15px;
+}
+
+.w-pole--na-karcie {
+  border: 1.5px solid var(--zielen-tekst);
+}
+
+.w-pole--na-karcie[aria-invalid='true'] {
+  border-color: var(--czerwien);
+}
+
+.w-chip.w-chip--mini {
+  margin-left: 3px;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  vertical-align: 1px;
+}
+
+/* --- Tabele na białej karcie (rozdz. 7): przewijanie w bok wewnątrz karty, pierwsza kolumna stoi --- */
+
+.w-karta.w-tabela {
+  padding: 4px 8px;
+  overflow-x: auto;
+}
+
+/* Długa tabela przewija się w karcie także w pionie – dzięki temu nagłówek może zostać na górze */
+.w-karta.w-tabela--przewijana {
+  max-height: 70dvh;
+  overflow: auto;
+  padding-top: 0;
+}
+
+.w-tabela table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.w-tabela th,
+.w-tabela td {
+  padding: 7px 4px;
+  text-align: right;
+  font-weight: 400;
+  white-space: nowrap;
+  background: var(--bialy);
+}
+
+.w-tabela thead th {
+  font-weight: 700;
+  border-bottom: 2px solid var(--zielen-tekst);
+}
+
+.w-tabela tbody tr:nth-child(even) > * {
+  background: var(--szary-wiersz);
+}
+
+.w-tabela tr > :first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+}
+
+.w-tabela thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.w-tabela thead th:first-child {
+  z-index: 2;
+}
+
+.w-tabela .w-lider {
+  color: var(--granat);
+  font-weight: 700;
+}
+
+.w-tabela .w-ostatni {
+  color: var(--czerwien);
+}
+
+/* Sam tekst bledszy – opacity wyblakłoby też tło przyklejonej komórki */
+.w-tabela .w-zero {
+  color: color-mix(in srgb, var(--zielen-tekst) 45%, transparent);
+}
+
+.w-tabela .w-chip {
+  font-size: 11px;
+}
+
+.w-tabela th .w-chip {
+  padding: 1px 6px;
+}
+
+.w-suma {
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.w-tabela tbody tr.w-edytowana > * {
+  background: var(--granat-jasny);
+}
+
+.w-tabela td.w-komorka-poprawki {
+  width: 1%;
+  padding: 0;
+}
+
+/* --- Ekran gry --- */
+
+/* Pod nagłówkiem: grupa i stan gry */
+.w-gra-naglowek {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 15px;
+}
+
+/* Chip na zielonym tle: biały */
+.w-gra-naglowek .w-chip {
+  color: var(--bialy);
+}
+
+/* Po dotknięciu ✎ ekran przewija się do formularza – nie może schować się pod przyklejonym nagłówkiem */
+.w-runda {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 76px);
+}
+
+/* Poprawka wyróżniona ramką, żeby nie pomylić jej z wpisem nowej rundy */
+.w-runda--poprawka {
+  margin-top: 12px;
+  padding: 0 8px 12px;
+  border: 3px solid var(--bialy);
+  border-radius: var(--promien-karty);
+}
+
+.w-wpis {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.w-karta.w-wpis-karta {
+  padding: 10px 12px;
+}
+
+.w-karta.w-wpis-karta--wygrana {
+  box-shadow:
+    inset 0 0 0 3px var(--granat),
+    var(--cien);
+}
+
+.w-wpis-gracz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.w-wpis-suma {
+  margin-left: auto;
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.w-wpis-pola {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.w-wpis-pola .w-pole {
+  flex: 1;
+  width: 0;
+}
+
+/* SUPER WIN / WIN: granat jak chipy statusów, pełna wysokość dotyku */
+.w-karta .w-przycisk--maly.w-wygrana {
+  min-height: 48px;
+  border-color: var(--granat);
+  color: var(--granat);
+}
+
+.w-karta .w-przycisk--maly.w-wygrana.w-przycisk--pelny {
+  background: var(--granat);
+  color: var(--bialy);
+}
+
+.w-karta.w-joker {
+  padding: 4px 12px;
+}
+
+.w-joker label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.w-joker input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: var(--granat);
+}
+
+.w-akcje {
+  margin-top: 16px;
+}
+
+/* Usuwanie osobno, na samym dole, z dala od codziennych przycisków */
+.w-usuwanie {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bialy-60);
+}
