@@ -24,8 +24,9 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Vite 8, React 19, TypeScript 7, lint: oxlint.
 - PWA: `vite-plugin-pwa` (Workbox), `registerType: 'autoUpdate'` – service worker
   cache'uje wszystkie pliki (offline) i sam podmienia aplikację na nową wersję.
-- Ikony: źródło `public/favicon.svg`; PNG (w tym `apple-touch-icon-180x180.png`)
-  generuje `@vite-pwa/assets-generator` wg `pwa-assets.config.ts`. Wygenerowane PNG są w repo.
+- Ikony: `public/favicon.svg` tworzy `npm run logo` (nie edytujemy ręcznie); z niego PNG (w tym
+  `apple-touch-icon-180x180.png`) i `favicon.ico` generuje `npm run ikony` wg `pwa-assets.config.ts`.
+  Wygenerowane pliki są w repo.
 - Wersja na ekranie: stopka ekranu głównego `v0.10.2 · 07.12.2026` (`version` z `package.json` + data
   builda); skrót commita w stopce Ustawień (stałe `__APP_VERSION__`, `__APP_COMMIT__`, `__BUILD_DATE__`
   z `define` w `vite.config.ts`).
@@ -70,7 +71,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   `remik-kopie.gs` – codzienna kopia arkusza (osobny projekt Apps Script, test `remik-kopie.test.ts`).
 - `scripts/` – import historii: `import-historii.ts` (odczyt xlsx, zapis), `import-logika.ts`
   (budowa rekordów, testowana na fikcyjnych wierszach), `import-config.example.json`.
-  `generuj-logo.ts` – tworzy `src/wyglad/logo.svg` (`npm run logo`; pliku SVG nie edytujemy ręcznie).
+  `generuj-logo.ts` – tworzy `src/wyglad/logo.svg` i `public/favicon.svg` (`npm run logo`; tych SVG nie
+  edytujemy ręcznie). `token.ts` – odczyt koloru z `tokeny.css` dla skryptu i plików konfiguracji.
 - `public/` – pliki kopiowane bez zmian (ikony, favicon).
 - `vite.config.ts` – build, `base`, manifest i service worker.
 - `.github/workflows/deploy.yml` – publikacja na GitHub Pages.
@@ -89,8 +91,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Nowe ekrany tylko z komponentów wspólnych, bez kolorów na sztywno.
 - **Ustawienia zostają w starym wyglądzie** (decyzja właściciela) – nie przerabiamy ich. Ich style to
   `index.css` (nic tam nie dodajemy) i tokeny „tymczasowe” w `tokeny.css`.
-- Zasady „kolory tylko w `tokeny.css`” i „nowe ekrany z komponentów wspólnych” będą w pełni spełnione
-  dopiero po W5: dziś `index.html` i `vite.config.ts` mają kolory na sztywno. Wyjątek: Ustawienia.
+- Manifest i `index.html` (`%KOLOR_PWA%`) dostają kolor `--tlo-brzeg` z tokenów podczas builda.
+  Wyjątek od obu zasad powyżej: Ustawienia.
 - Świadome odstępstwa od specyfikacji: [`docs/etap-4w.md`](docs/etap-4w.md), rozdz. 9.
 - W 4W przełączanie widoków (`widok` w `App.tsx`) zostaje – przed zmianą nawigacji pytaj.
 
@@ -103,8 +105,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 | `npm run build` | sprawdzenie typów + build produkcyjny do `dist/` |
 | `npm run preview` | podgląd zbudowanej wersji (z service workerem) |
 | `npm run lint` | oxlint |
-| `npm run ikony` | regeneruje ikony PNG po zmianie `public/favicon.svg` |
-| `npm run logo` | regeneruje `src/wyglad/logo.svg` (po zmianie skryptu lub kolorów w `tokeny.css`) |
+| `npm run ikony` | regeneruje ikony PNG i `favicon.ico` po zmianie `public/favicon.svg` |
+| `npm run logo` | regeneruje `logo.svg` i `favicon.svg` (po zmianie skryptu, wzoru tła lub kolorów) |
 | `npm test` | testy (vitest) |
 | `npm run import` | import historii z Excela → `C:\Projekty\remik-dane\` (konfiguracja: `import-config.json` tamże) |
 
@@ -305,7 +307,7 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    Etap 4W: W1 fundament ✅ (0.10.1); W2 ekran główny ✅ (0.10.2, poprawki 0.10.3);
    W3 HISTORIA ✅ (0.10.4); W4: Nowa gra ✅ (0.10.5), ekran gry ✅ (0.10.6),
    WYNIKI ✅ (0.10.7), Ustawienia poza zakresem;
-   następny **W5** (ikona i kolory PWA) – szczegóły i postęp w `docs/etap-4w.md`.
+   W5 ikona i kolory PWA (0.10.8) – czeka na test na iPhonie; szczegóły i postęp w `docs/etap-4w.md`.
    Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)

@@ -1,16 +1,11 @@
-// Generuje src/wyglad/logo.svg (REMIK SCORE). Uruchomienie: npm run logo
+// Generuje src/wyglad/logo.svg (REMIK SCORE) i public/favicon.svg (ikona z literą R).
+// Uruchomienie: npm run logo (po zmianie ikony także: npm run ikony)
 //
 // Litery są obrysowane ze wzoru docs/design/wzor-ekran-glowny.jpeg jako zwykłe ścieżki,
 // więc logo nie zależy od żadnej czcionki. Wypełnienie to rewers karty (ukośna kratka z białymi
 // krzyżykami), kolory czytane z src/wyglad/tokeny.css – po zmianie tokenu uruchom skrypt ponownie.
 import { readFileSync, writeFileSync } from 'node:fs'
-
-const tokeny = readFileSync(new URL('../src/wyglad/tokeny.css', import.meta.url), 'utf-8')
-function token(nazwa: string): string {
-  const znaleziony = tokeny.match(new RegExp(`--${nazwa}:\\s*([^;]+);`))
-  if (!znaleziony) throw new Error(`Brak tokenu --${nazwa} w tokeny.css`)
-  return znaleziony[1].trim()
-}
+import { token } from './token.ts'
 
 // Współrzędne odczytane z czterech powiększonych (×2) wycinków wzoru. Każda grupa liter ma lewy
 // górny róg swojego wycinka; `obrys` przelicza punkt z wycinka na piksele wzoru. W ścieżkach są
@@ -20,10 +15,14 @@ function obrys(x0: number, y0: number, sciezka: string): string {
   return sciezka.replace(/\d+/g, (liczba) => String((nr++ % 2 === 0 ? x0 : y0) + Number(liczba) / 2))
 }
 
-const REMIK = [
-  // R
+// Litera R z napisu REMIK – używana też w ikonie
+const LITERA_R = [
   obrys(170, 190, 'M51 64 L255 64 C385 64 466 125 466 236 C466 330 438 392 384 420 L478 722 L330 722 L238 422 L194 422 L194 722 L51 722 Z'),
   obrys(170, 190, 'M196 167 L248 167 C300 167 327 195 327 258 C327 325 300 355 245 355 L196 355 Z'),
+].join(' ')
+
+const REMIK = [
+  LITERA_R,
   // E
   obrys(170, 190, 'M573 64 L903 64 L903 174 L719 174 L719 333 L863 333 L863 438 L719 438 L719 614 L906 614 L906 723 L573 723 Z'),
   // M, I, K
@@ -94,3 +93,37 @@ const svg =
 
 writeFileSync(new URL('../src/wyglad/logo.svg', import.meta.url), svg)
 console.log(`Zapisano src/wyglad/logo.svg (${Math.round(svg.length / 1024)} KB)`)
+
+// --- Ikona aplikacji (specyfikacja, rozdz. 10) ---
+
+// Wzór kart ten sam co na tle aplikacji: bierzemy zawartość kafelka i barwimy na kolor tokenu.
+const kafelek = readFileSync(new URL('../src/wyglad/wzor-tla.svg', import.meta.url), 'utf-8')
+const wzorKart = kafelek
+  .slice(kafelek.indexOf('<defs>'), kafelek.lastIndexOf('</svg>'))
+  .replaceAll('#000', token('tlo-wzor'))
+
+// Litera ma 300 z 512 px wysokości i leży na środku, więc mieści się w „bezpiecznym kole”
+// ikony maskable (Android może przyciąć rogi). Środek obrysu R we wzorze: (302, 386), wysokość 329.
+const naSrodku = `translate(256 256) scale(${(300 / 329).toFixed(3)}) translate(-302 -386)`
+
+const ikona =
+  `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512">` +
+  `<defs>` +
+  `<radialGradient id="sukno" r=".71"><stop offset="0" stop-color="${token('tlo-srodek')}"/>` +
+  `<stop offset="1" stop-color="${token('tlo-brzeg')}"/></radialGradient>` +
+  `<pattern id="karty" patternUnits="userSpaceOnUse" width="160" height="160">` +
+  `<g fill="${token('tlo-wzor')}">${wzorKart}</g></pattern>` +
+  `<filter id="rozmycie" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>` +
+  rewers('rewers-czerwony', token('czerwien')) +
+  litery('r', LITERA_R) +
+  `</defs>` +
+  `<rect width="512" height="512" fill="url(#sukno)"/>` +
+  // Pełne krycie (na tle aplikacji słabsze): przy 180 px słabszy wzór był niewidoczny
+  `<rect width="512" height="512" fill="url(#karty)"/>` +
+  `<g transform="${naSrodku}">` +
+  `<use href="#r" y="10" stroke="#000" stroke-width="28" stroke-linejoin="round" opacity=".55" filter="url(#rozmycie)"/>` +
+  napis('r', 'rewers-czerwony') +
+  `</g></svg>\n`
+
+writeFileSync(new URL('../public/favicon.svg', import.meta.url), ikona)
+console.log(`Zapisano public/favicon.svg (${Math.round(ikona.length / 1024)} KB)`)

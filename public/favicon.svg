@@ -1,9 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Prosta ikona: zielone sukno, karta z literą R i kierem -->
-  <rect width="512" height="512" fill="#0f5132"/>
-  <g transform="rotate(-8 256 256)">
-    <rect x="146" y="96" width="220" height="320" rx="26" fill="#ffffff"/>
-    <text x="186" y="196" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="700" fill="#c1121f">R</text>
-    <path d="M256 360 C 200 318 196 268 228 262 C 244 259 254 270 256 280 C 258 270 268 259 284 262 C 316 268 312 318 256 360 Z" fill="#c1121f"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512"><defs><radialGradient id="sukno" r=".71"><stop offset="0" stop-color="#0c4a1c"/><stop offset="1" stop-color="#04220b"/></radialGradient><pattern id="karty" patternUnits="userSpaceOnUse" width="160" height="160"><g fill="#073312"><defs>
+    <path id="kier" d="M0 14C-4 10-15 3-15-5c0-6 4-9 8-9 4 0 6 3 7 6 1-3 3-6 7-6 4 0 8 3 8 9 0 8-11 15-15 19Z"/>
+    <path id="pik" d="M0-15C4-10 14-4 14 3c0 5-3 7-7 7-3 0-5-1-6-3 0 4 2 7 4 8H-5c2-1 4-4 4-8-1 2-3 3-6 3-4 0-7-2-7-7 0-7 10-13 14-18Z"/>
+    <path id="karo" d="M0-15 11 0 0 15-11 0Z"/>
+    <g id="trefl">
+      <circle cy="-8" r="6.5"/>
+      <circle cx="-7.5" cy="3" r="6.5"/>
+      <circle cx="7.5" cy="3" r="6.5"/>
+      <path d="M-2-6h4v7l3 14h-10l3-14Z"/>
+    </g>
+  </defs>
+  <path stroke="#073312" stroke-width="3" fill="none"
+        d="M-10-10 170 170M70-10 170 90M-10 70 90 170M50-10-10 50M130-10-10 130M170 30 30 170M170 110 110 170"/>
+  <use xlink:href="#pik" x="60" y="20"/>
+  <use xlink:href="#kier" x="140" y="20"/>
+  <use xlink:href="#karo" x="20" y="60"/>
+  <use xlink:href="#trefl" x="100" y="60"/>
+  <use xlink:href="#kier" x="60" y="100"/>
+  <use xlink:href="#pik" x="140" y="100"/>
+  <use xlink:href="#trefl" x="20" y="140"/>
+  <use xlink:href="#karo" x="100" y="140"/>
+</g></pattern><filter id="rozmycie" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter><pattern id="rewers-czerwony" patternUnits="userSpaceOnUse" width="50" height="50"><rect width="50" height="50" fill="#b81d18"/><path d="M0 0L50 50M50 0L0 50M-5 5L5-5M45-5L55 5M-5 45L5 55M45 55L55 45" fill="none" stroke="#ffffff" stroke-width="4" opacity=".7"/><path d="M15 0h20M25 -10v20M15 50h20M25 40v20M-10 25h20M0 15v20M40 25h20M50 15v20" fill="none" stroke="#ffffff" stroke-width="5" opacity=".85"/></pattern><path id="r" d="M195.5 222 L297.5 222 C362.5 222 403 252.5 403 308 C403 355 389 386 362 400 L409 551 L335 551 L289 401 L267 401 L267 551 L195.5 551 Z M268 273.5 L294 273.5 C320 273.5 333.5 287.5 333.5 319 C333.5 352.5 320 367.5 292.5 367.5 L268 367.5 Z" fill-rule="evenodd" clip-rule="evenodd"/><clipPath id="przyciecie-r"><use href="#r"/></clipPath></defs><rect width="512" height="512" fill="url(#sukno)"/><rect width="512" height="512" fill="url(#karty)"/><g transform="translate(256 256) scale(0.912) translate(-302 -386)"><use href="#r" y="10" stroke="#000" stroke-width="28" stroke-linejoin="round" opacity=".55" filter="url(#rozmycie)"/><use href="#r" fill="#ffffff" stroke="#ffffff" stroke-width="28" stroke-linejoin="round"/><use href="#r" fill="url(#rewers-czerwony)"/><g clip-path="url(#przyciecie-r)" fill="none" stroke="#000"><use href="#r" stroke-width="24" opacity=".18"/><use href="#r" stroke-width="12" opacity=".25"/></g></g></svg>

@@ -16,7 +16,7 @@ wygląd, rozmieszczenie i nawigację.
 | W2 | ekran główny | ✅ 0.10.2, poprawki 0.10.3 – przetestowany na iPhonie i zaakceptowany |
 | W3 | widok HISTORIA | ✅ 0.10.4 – przetestowany na iPhonie i zaakceptowany |
 | W4 | restyling pozostałych widoków | ✅ Nowa gra (0.10.5), ekran gry (0.10.6), WYNIKI (0.10.7) – zaakceptowane; Ustawienia poza zakresem |
-| W5 | PWA: ikona i kolory | |
+| W5 | PWA: ikona i kolory | 0.10.8 – czeka na test na iPhonie |
 
 Kolejność prac: 4.0, 4a, 4b, 4c, W1, W2, W3–W5, potem 4d–4f.
 
@@ -249,6 +249,13 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
 - 07.12.2026: WYNIKI zaakceptowane. Właściciel usunął restyling Ustawień z W4 i z planu – ekran
   zostaje w starym wyglądzie, razem z jego stylami w `index.css` i tokenami „tymczasowymi”
   w `tokeny.css`. W4 zakończony; następny W5 (w nowym czacie).
+- 07.12.2026 (W5, 0.10.8):
+  - Ikona powstaje skryptem (`npm run logo` → `public/favicon.svg`, potem `npm run ikony`): ta sama
+    litera R i rewers co w logo, ten sam kafelek wzoru co na tle.
+  - Wzór kart w ikonie ma pełne krycie – przy 180 px słabszy był niewidoczny.
+  - Jedna grafika dla zwykłej ikony i maskable (litera mieści się w bezpiecznym kole), bez
+    dodatkowych marginesów generatora.
+  - `theme-color` i `background_color` czytane z `--tlo-brzeg`; `black-translucent` już był.
 
 ## 9. Świadome odstępstwa od specyfikacji wyglądu
 

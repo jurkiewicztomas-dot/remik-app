@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { token } from './scripts/token.ts'
+
+// Kolor paska i ekranu startowego = brzeg tła aplikacji (specyfikacja, rozdz. 10)
+const kolorPwa = token('tlo-brzeg')
 
 // Wersja z package.json + krótki skrót commita + data builda.
 // Pokazujemy je na ekranie, żeby na telefonie było widać, czy jest już nowa wersja.
@@ -31,6 +35,11 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    {
+      // Wstawia kolor z tokenu w miejsce %KOLOR_PWA% w index.html
+      name: 'kolor-pwa',
+      transformIndexHtml: (html: string) => html.replace('%KOLOR_PWA%', kolorPwa),
+    },
     VitePWA({
       // Nowa wersja instaluje się i przeładowuje stronę sama, bez pytania użytkownika.
       registerType: 'autoUpdate',
@@ -43,8 +52,8 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/remik-app/',
         scope: '/remik-app/',
-        background_color: '#0f5132',
-        theme_color: '#0f5132',
+        background_color: kolorPwa,
+        theme_color: kolorPwa,
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
