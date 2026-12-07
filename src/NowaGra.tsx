@@ -241,7 +241,7 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
           )}
 
           <Przycisk type="submit" disabled={bledy.length > 0 || zapisuje}>
-            {zapisuje ? 'Zapisuję…' : 'Utwórz grę'}
+            {zapisuje ? 'Zapisuję…' : 'Rozpocznij'}
           </Przycisk>
           <p className="w-podpowiedz">Minimum graczy: {MIN_GRACZY}.</p>
         </form>
