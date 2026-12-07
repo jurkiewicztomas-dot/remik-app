@@ -5,7 +5,7 @@ import { kartyGraczy } from './karty.ts'
 import type { KartaGracza } from './karty.ts'
 import { OPISY, porownywane } from './opisy.ts'
 import type { KluczStatystyki, Wyroznienie } from './opisy.ts'
-import type { Statystyki, StatystykiGracza } from './silnik.ts'
+import type { RodzajPassy, Statystyki, StatystykiGracza } from './silnik.ts'
 
 /** Tyle imion pokazujemy przy remisie; reszta to „+N” */
 const LIMIT = 3
@@ -61,8 +61,25 @@ export interface WierszSkrajnosci {
   najmniej: Strona | null
 }
 
+export interface PosiadaczPassy {
+  graczId: string
+  imie: string
+  /** „01.03.2024 – 05.04.2024” albo jedna data */
+  okres: string
+}
+
+export interface RekordPassy {
+  klucz: RodzajPassy
+  tytul: string
+  /** „—”, gdy nikt nie miał takiej passy */
+  dlugosc: string
+  /** Wszyscy z tą długością, każdy raz (ze swoją najnowszą passą), od najnowszej */
+  posiadacze: Skrocona<PosiadaczPassy>
+}
+
 export interface Ogolne {
   rekordy: RekordOgolny[]
+  passy: RekordPassy[]
   skrajnosci: WierszSkrajnosci[]
 }
 
@@ -71,6 +88,16 @@ const REKORDY = [
   { klucz: 'max_gra', pole: 'maxGra', tytul: 'Najwięcej punktów w jednej grze', najlepszy: Math.max },
   { klucz: 'min_gra', pole: 'minGra', tytul: 'Najmniej punktów w jednej grze', najlepszy: Math.min },
 ] as const
+
+const TYTULY_PASS: [RodzajPassy, string][] = [
+  ['wygrane', 'Wygrane rundy'],
+  ['wyjscie', 'Rundy z wyjściem'],
+  ['bez_wyjscia', 'Rundy bez wyjścia'],
+  ['pierwsza', 'Gry na 1. pozycji'],
+  ['druga', 'Gry na 2. pozycji'],
+  ['trzecia', 'Gry na 3. pozycji'],
+  ['ostatnia', 'Gry na ostatniej pozycji'],
+]
 
 /** Wiersze „najwięcej / najmniej” w kolejności wyświetlania */
 const SKRAJNOSCI: KluczStatystyki[] = [
@@ -124,6 +151,23 @@ export function zestawienieOgolne(
     }
   })
 
+  // Passy, tak jak rekordy, bez progu porównań
+  const passy = TYTULY_PASS.map(([klucz, tytul]): RekordPassy => {
+    const wyniki = statystyki.gracze.flatMap((g) => {
+      const p = g.passy[klucz]
+      return p ? [{ graczId: g.graczId, ...p }] : []
+    })
+    const najdluzsza = Math.max(...wyniki.map((w) => w.dlugosc))
+    const posiadacze = wyniki
+      .filter((w) => w.dlugosc === najdluzsza)
+      .sort((a, b) => b.do.localeCompare(a.do) || poImieniu(karty.get(a.graczId)!, karty.get(b.graczId)!))
+      .map(({ graczId }): PosiadaczPassy => {
+        const k = karty.get(graczId)!
+        return { graczId, imie: k.imie, okres: k.passy[klucz]!.okres }
+      })
+    return { klucz, tytul, dlugosc: posiadacze.length ? String(najdluzsza) : '—', posiadacze: skroc(posiadacze) }
+  })
+
   const skrajnosci = SKRAJNOSCI.map((klucz): WierszSkrajnosci => {
     const opis = OPISY.find((o) => o.klucz === klucz)!
     const wartosci = porownywane(statystyki.gracze, opis)
@@ -151,5 +195,5 @@ export function zestawienieOgolne(
     return { klucz, etykieta, najwiecej: strona(max, wiecejLepiej), najmniej: strona(min, !wiecejLepiej) }
   })
 
-  return { rekordy, skrajnosci }
+  return { rekordy, passy, skrajnosci }
 }

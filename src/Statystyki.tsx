@@ -5,7 +5,7 @@ import { domyslnaGrupa } from './model/nowaGra.ts'
 import { domyslnyLokal, listaLokali, okresGier } from './model/statystyki/lokale.ts'
 import { zestawienieOgolne } from './model/statystyki/ogolne.ts'
 import { policzStatystyki } from './model/statystyki/silnik.ts'
-import { tabelaGraczy } from './model/statystyki/tabela.ts'
+import { bezSekcji, tabelaGraczy } from './model/statystyki/tabela.ts'
 import { filtrujGry, przygotujGry } from './model/statystyki/zbiorGier.ts'
 import type { GraDoStatystyk } from './model/statystyki/zbiorGier.ts'
 import type { DaneRemika } from './model/typy.ts'
@@ -183,7 +183,7 @@ function Lokal({ gry, lokalizacjaId, dane }: { gry: GraDoStatystyk[]; lokalizacj
           )}
         </dl>
       </Karta>
-      <TabelaGraczy tabela={tabela} />
+      <TabelaGraczy tabela={bezSekcji(tabela, 'passy')} />
     </>
   )
 }

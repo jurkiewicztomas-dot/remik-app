@@ -2,7 +2,7 @@
 // i wyróżnienia przygotowuje model/statystyki/tabela.ts.
 import { useState } from 'react'
 import { BRAK } from './model/statystyki/karty.ts'
-import type { KartaGracza, Rekordowy } from './model/statystyki/karty.ts'
+import type { KartaGracza, PassaNaKarcie, Rekordowy } from './model/statystyki/karty.ts'
 import type { Sekcja } from './model/statystyki/opisy.ts'
 import type { Komorka, Tabela } from './model/statystyki/tabela.ts'
 import ChipStatusu from './wyglad/ChipStatusu.tsx'
@@ -13,6 +13,7 @@ type Szczegoly =
   | { rodzaj: 'gracz'; gracz: KartaGracza }
   | { rodzaj: 'rekord'; tytul: string; imie: string; rekord: Rekordowy }
   | { rodzaj: 'pozycja'; tytul: string; imie: string; gry: NonNullable<Komorka['gry']> }
+  | { rodzaj: 'passa'; tytul: string; imie: string; passa: PassaNaKarcie }
 
 const nazwa = (g: KartaGracza) => `${g.pozycja === null ? BRAK : `${g.pozycja}.`} ${g.imie}`
 
@@ -85,6 +86,15 @@ export default function TabelaGraczy({ tabela }: { tabela: Tabela }) {
                               >
                                 {k.tekst}
                               </button>
+                            ) : k.passa ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSzczegoly({ rodzaj: 'passa', tytul: w.opis.etykieta, imie: g.imie, passa: k.passa! })
+                                }
+                              >
+                                {k.tekst}
+                              </button>
                             ) : (
                               k.tekst
                             )}
@@ -113,6 +123,16 @@ export default function TabelaGraczy({ tabela }: { tabela: Tabela }) {
             <Wiersz nazwa="Data" wartosc={szczegoly.rekord.data!} />
             <Wiersz nazwa="Miejsce" wartosc={szczegoly.rekord.miejsce!} />
             {szczegoly.rekord.rundGry !== null && <Wiersz nazwa="Rundy w grze" wartosc={szczegoly.rekord.rundGry} />}
+          </dl>
+        </Okno>
+      )}
+      {szczegoly?.rodzaj === 'passa' && (
+        <Okno tytul={szczegoly.tytul} onZamknij={() => setSzczegoly(null)}>
+          <dl className="w-szczegoly">
+            <Wiersz nazwa="Gracz" wartosc={szczegoly.imie} />
+            <Wiersz nazwa="Z rzędu" wartosc={szczegoly.passa.dlugosc} />
+            <Wiersz nazwa="Od" wartosc={szczegoly.passa.od} />
+            <Wiersz nazwa="Do" wartosc={szczegoly.passa.do} />
           </dl>
         </Okno>
       )}

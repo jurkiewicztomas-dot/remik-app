@@ -46,6 +46,19 @@ export interface PozycjaWGrach extends Udzial {
   gry: GraNaPozycji[]
 }
 
+/** Passy rund (wg sposobu zakończenia) i passy gier (wg pozycji) – ciekawostki 1–7 */
+export const PASSY = ['wygrane', 'wyjscie', 'bez_wyjscia', ...POZYCJE] as const
+export type RodzajPassy = (typeof PASSY)[number]
+
+export interface Passa {
+  /** Liczba rund albo gier z rzędu */
+  dlugosc: number
+  /** Data gry, w której passa się zaczęła */
+  od: string
+  /** Data gry, w której passa się skończyła (albo trwa) */
+  do: string
+}
+
 export interface StatystykiGracza {
   graczId: string
   /** Rozegrane gry: gry zbioru, w których gracz jest w składzie */
@@ -80,6 +93,11 @@ export interface StatystykiGracza {
    */
   pozycje: Record<RodzajPozycji, PozycjaWGrach>
   /**
+   * Najdłuższe passy (docs/statystyki.md, rozdz. 5): kolejne rundy albo gry GRACZA, także przez granice gier.
+   * Gra bez niego passy nie przerywa. Remis długości → najnowsza. null, gdy nie było ani razu.
+   */
+  passy: Record<RodzajPassy, Passa | null>
+  /**
    * Joker przed rozdaniem: ile razy gracz losował (był przed rozdającym w rundzie ze znanym `joker`)
    * i ile razy wylosował Jokera; udział = wylosował / losował
    */
@@ -109,6 +127,7 @@ interface Licznik {
   losowal: number
   wylosowal: number
   pozycje: Record<RodzajPozycji, { gra: GraDoStatystyk; pozycja: number }[]>
+  passy: Record<RodzajPassy, { biezaca: Passa | null; najdluzsza: Passa | null }>
 }
 
 const nowyLicznik = (): Licznik => ({
@@ -124,7 +143,19 @@ const nowyLicznik = (): Licznik => ({
   losowal: 0,
   wylosowal: 0,
   pozycje: { pierwsza: [], druga: [], trzecia: [], ostatnia: [] },
+  passy: Object.fromEntries(PASSY.map((p) => [p, { biezaca: null, najdluzsza: null }])) as Licznik['passy'],
 })
+
+/** Kolejna runda albo gra gracza: wydłuża passę albo ją przerywa. Wywoływane chronologicznie. */
+function liczPasse(stan: Licznik['passy'][RodzajPassy], trwa: boolean, data: string) {
+  if (!trwa) {
+    stan.biezaca = null
+    return
+  }
+  stan.biezaca = { dlugosc: (stan.biezaca?.dlugosc ?? 0) + 1, od: stan.biezaca?.od ?? data, do: data }
+  // >= : przy tej samej długości zostaje nowsza passa
+  if (!stan.najdluzsza || stan.biezaca.dlugosc >= stan.najdluzsza.dlugosc) stan.najdluzsza = stan.biezaca
+}
 
 const udzial = (liczba: number, z: number): Udzial => ({ liczba, udzial: z > 0 ? liczba / z : null })
 const srednia = (suma: number, liczba: number): number | null => (liczba > 0 ? suma / liczba : null)
@@ -165,7 +196,8 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
   }
 
   let rund = 0
-  for (const gra of gry) {
+  // Chronologicznie, bo od kolejności zależą passy
+  for (const gra of [...gry].sort(porownajChronologicznie)) {
     rund += gra.rundy.length
     for (const graczId of gra.gracze) licznik(graczId).gier++
 
@@ -175,6 +207,9 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
         l.rund++
         l.suma += w.punkty
         l.statusy[w.status]++
+        liczPasse(l.passy.wygrane, czyWygrana(w.status), gra.data)
+        liczPasse(l.passy.wyjscie, w.status === 'wyjscie', gra.data)
+        liczPasse(l.passy.bez_wyjscia, w.status === 'bez_wyjscia', gra.data)
         if (w.status === 'wyjscie') l.punktyWyjscie += w.punkty
         if (w.status === 'bez_wyjscia') l.punktyBezWyjscia += w.punkty
         // >= i „nowszy”: przy remisie wygrywa najnowszy wynik (rundy w grze idą rosnąco)
@@ -207,7 +242,10 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
         trzecia: pozycja === 3,
         ostatnia: pozycja === ostatnia,
       }
-      for (const p of POZYCJE) if (zajete[p]) l.pozycje[p].push({ gra, pozycja })
+      for (const p of POZYCJE) {
+        if (zajete[p]) l.pozycje[p].push({ gra, pozycja })
+        liczPasse(l.passy[p], zajete[p], gra.data)
+      }
       const suma = gra.sumy.get(graczId)!
       const wynikGry: RekordGry = {
         punkty: suma,
@@ -262,6 +300,7 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
           },
         ]),
       ) as Record<RodzajPozycji, PozycjaWGrach>,
+      passy: Object.fromEntries(PASSY.map((p) => [p, l.passy[p].najdluzsza])) as Record<RodzajPassy, Passa | null>,
       joker: { losowal: l.losowal, wylosowal: l.wylosowal, udzial: l.losowal > 0 ? l.wylosowal / l.losowal : null },
     }
   })

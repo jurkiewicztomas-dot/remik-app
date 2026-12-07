@@ -1,11 +1,11 @@
 // Opisy statystyk (docs/wyniki.md, rozdz. 2–4): silnik liczy, a opis mówi, czym jest dana liczba –
 // jak się nazywa, w której sekcji stoi i czy lepiej mieć jej mniej, czy więcej. Z opisu korzysta tabela,
 // później zakładka OGÓLNE i kreator statystyk (etap 6).
-import type { StatystykiGracza } from './silnik.ts'
+import type { RodzajPassy, StatystykiGracza } from './silnik.ts'
 
 export type Kierunek = 'mniej_lepiej' | 'wiecej_lepiej' | 'neutralny'
-export type Sekcja = 'podsumowanie' | 'zakonczenia' | 'srednie' | 'rekordy' | 'pozycje' | 'joker'
-export type FormatStatystyki = 'liczba' | 'procent_z_liczba' | 'procent' | 'srednia' | 'rekord'
+export type Sekcja = 'podsumowanie' | 'zakonczenia' | 'srednie' | 'rekordy' | 'pozycje' | 'passy' | 'joker'
+export type FormatStatystyki = 'liczba' | 'procent_z_liczba' | 'procent' | 'srednia' | 'rekord' | 'passa'
 
 export type KluczStatystyki =
   | 'pozycja'
@@ -27,6 +27,13 @@ export type KluczStatystyki =
   | 'pozycja_2'
   | 'pozycja_3'
   | 'pozycja_ostatnia'
+  | 'passa_wygrane'
+  | 'passa_wyjscie'
+  | 'passa_bez_wyjscia'
+  | 'passa_1'
+  | 'passa_2'
+  | 'passa_3'
+  | 'passa_ostatnia'
   | 'joker_losowal'
   | 'joker_wylosowal'
   | 'joker_procent'
@@ -50,6 +57,7 @@ export const SEKCJE: { sekcja: Sekcja; tytul: string }[] = [
   { sekcja: 'srednie', tytul: 'Średnie' },
   { sekcja: 'rekordy', tytul: 'Rekordy' },
   { sekcja: 'pozycje', tytul: 'Pozycje w grach' },
+  { sekcja: 'passy', tytul: 'Passy (z rzędu)' },
   { sekcja: 'joker', tytul: 'Joker' },
 ]
 
@@ -66,6 +74,9 @@ function opis(
 
 /** Joker bez ani jednego losowania to brak danych, nie zero */
 const zJokera = (g: StatystykiGracza, n: number) => (g.joker.losowal > 0 ? n : null)
+
+/** Bez rund to brak danych; z rundami brak takiej passy to zero */
+const zPassy = (rodzaj: RodzajPassy) => (g: StatystykiGracza) => (g.rund > 0 ? (g.passy[rodzaj]?.dlugosc ?? 0) : null)
 
 /** Wiersze tabeli GRACZ w kolejności wyświetlania */
 export const OPISY: OpisStatystyki[] = [
@@ -92,6 +103,14 @@ export const OPISY: OpisStatystyki[] = [
   opis('pozycja_2', '2. pozycja', 'pozycje', 'procent_z_liczba', 'neutralny', (g) => g.pozycje.druga.udzial),
   opis('pozycja_3', '3. pozycja', 'pozycje', 'procent_z_liczba', 'neutralny', (g) => g.pozycje.trzecia.udzial),
   opis('pozycja_ostatnia', 'Ostatnia pozycja', 'pozycje', 'procent_z_liczba', 'mniej_lepiej', (g) => g.pozycje.ostatnia.udzial),
+
+  opis('passa_wygrane', 'Wygrane rundy', 'passy', 'passa', 'wiecej_lepiej', zPassy('wygrane')),
+  opis('passa_wyjscie', 'Rundy z wyjściem', 'passy', 'passa', 'neutralny', zPassy('wyjscie')),
+  opis('passa_bez_wyjscia', 'Rundy bez wyjścia', 'passy', 'passa', 'mniej_lepiej', zPassy('bez_wyjscia')),
+  opis('passa_1', 'Gry na 1. pozycji', 'passy', 'passa', 'wiecej_lepiej', zPassy('pierwsza')),
+  opis('passa_2', 'Gry na 2. pozycji', 'passy', 'passa', 'neutralny', zPassy('druga')),
+  opis('passa_3', 'Gry na 3. pozycji', 'passy', 'passa', 'neutralny', zPassy('trzecia')),
+  opis('passa_ostatnia', 'Gry na ostatniej pozycji', 'passy', 'passa', 'mniej_lepiej', zPassy('ostatnia')),
 
   opis('joker_losowal', 'Losował', 'joker', 'liczba', 'neutralny', (g) => zJokera(g, g.joker.losowal)),
   opis('joker_wylosowal', 'Wylosował', 'joker', 'liczba', 'wiecej_lepiej', (g) => zJokera(g, g.joker.wylosowal)),

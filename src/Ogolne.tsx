@@ -30,6 +30,27 @@ export default function Ogolne({ zestawienie }: { zestawienie: Zestawienie }) {
         </Karta>
       ))}
 
+      <h2 className="w-podtytul">Najdłuższe passy</h2>
+      <Karta className="w-rekord w-passy">
+        {zestawienie.passy.map((p) => (
+          <section key={p.klucz}>
+            <div className="w-rekord-naglowek">
+              <h3>{p.tytul}</h3>
+              <span className="w-rekord-punkty">{p.dlugosc}</span>
+            </div>
+            <ul>
+              {p.posiadacze.lista.map((g) => (
+                <li key={g.graczId}>
+                  <strong>{g.imie}</strong>
+                  <small>{g.okres}</small>
+                </li>
+              ))}
+            </ul>
+            {p.posiadacze.reszta > 0 && <p>+{p.posiadacze.reszta}</p>}
+          </section>
+        ))}
+      </Karta>
+
       <h2 className="w-podtytul">Najwięcej i najmniej</h2>
       <Karta className="w-skrajnosci">
         {zestawienie.skrajnosci.map((w) => (

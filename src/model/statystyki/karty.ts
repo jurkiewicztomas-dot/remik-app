@@ -2,11 +2,13 @@
 // Z tych samych tekstów korzysta tabela porównawcza (tabela.ts), więc liczby w obu miejscach są identyczne.
 // Silnik liczy (jak formuły w Excelu), ten plik formatuje (jak format komórek), ekran tylko wyświetla.
 import type { DaneRemika, StatusRundy } from '../typy.ts'
-import { porownajWRankingu, POZYCJE, STATUSY } from './silnik.ts'
+import { PASSY, porownajWRankingu, POZYCJE, STATUSY } from './silnik.ts'
 import type {
   NajwyzszyWynik,
+  Passa,
   PozycjaWGrach,
   RekordGry,
+  RodzajPassy,
   RodzajPozycji,
   Statystyki,
   StatystykiGracza,
@@ -74,6 +76,15 @@ export interface PozycjaNaKarcie {
   gry: { graId: string; data: string; miejsce: string; pozycja: number }[]
 }
 
+export interface PassaNaKarcie {
+  dlugosc: string
+  /** „01.03.2024”; `od` i `do` równe, gdy passa zmieściła się w jednym dniu */
+  od: string
+  do: string
+  /** „01.03.2024 – 05.04.2024” albo jedna data */
+  okres: string
+}
+
 export interface KartaGracza {
   graczId: string
   imie: string
@@ -92,6 +103,8 @@ export interface KartaGracza {
   sredniaWyjscie: string
   sredniaBezWyjscia: string
   pozycje: Record<RodzajPozycji, PozycjaNaKarcie>
+  /** null, gdy gracz nie miał ani jednej takiej rundy / gry */
+  passy: Record<RodzajPassy, PassaNaKarcie | null>
   /** `razy` = „losował / wylosował”; wszystko „—”, gdy brak rund z informacją o Jokerze */
   joker: { razy: string; losowal: string; wylosowal: string; procent: string }
 }
@@ -116,6 +129,12 @@ export function kartyGraczy(
       pozycja: g.pozycja,
     })),
   })
+
+  const passa = (p: Passa | null): PassaNaKarcie | null => {
+    if (!p) return null
+    const [od, koniec] = [dataPL(p.od), dataPL(p.do)]
+    return { dlugosc: String(p.dlugosc), od, do: koniec, okres: od === koniec ? od : `${od} – ${koniec}` }
+  }
 
   const rekordowy = (w: NajwyzszyWynik | RekordGry | null): Rekordowy => {
     if (!w) return { punkty: BRAK, data: null, miejsce: null, rundGry: null }
@@ -157,6 +176,10 @@ export function kartyGraczy(
       pozycje: Object.fromEntries(POZYCJE.map((p) => [p, naPozycji(g.pozycje[p])])) as Record<
         RodzajPozycji,
         PozycjaNaKarcie
+      >,
+      passy: Object.fromEntries(PASSY.map((p) => [p, passa(g.passy[p])])) as Record<
+        RodzajPassy,
+        PassaNaKarcie | null
       >,
       joker:
         losowal === 0

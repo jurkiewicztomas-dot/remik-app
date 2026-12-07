@@ -2,10 +2,10 @@
 // Nic nie liczy od nowa: teksty bierze z kart (karty.ts), wyróżnienia z opisów (opisy.ts).
 import type { DaneRemika } from '../typy.ts'
 import { BRAK, kartyGraczy, liczbaPL } from './karty.ts'
-import type { KartaGracza, PozycjaNaKarcie, Rekordowy } from './karty.ts'
+import type { KartaGracza, PassaNaKarcie, PozycjaNaKarcie, Rekordowy } from './karty.ts'
 import { OPISY, SEKCJE, wyroznienia } from './opisy.ts'
 import type { KluczStatystyki, OpisStatystyki, Sekcja, Wyroznienie } from './opisy.ts'
-import type { Statystyki } from './silnik.ts'
+import type { RodzajPassy, Statystyki } from './silnik.ts'
 
 export interface Komorka {
   graczId: string
@@ -16,6 +16,8 @@ export interface Komorka {
   rekord?: Rekordowy
   /** Lista gier do pokazania po dotknięciu (komórka z pozycją, gdy takie gry były) */
   gry?: PozycjaNaKarcie['gry']
+  /** Daty passy do pokazania po dotknięciu */
+  passa?: PassaNaKarcie
   wyroznienie?: Wyroznienie
 }
 
@@ -47,6 +49,13 @@ const pozycja = (p: PozycjaNaKarcie): Tresc => ({
   ...(p.gry.length > 0 && { gry: p.gry }),
 })
 
+/** Bez rund „—”; z rundami, ale bez takiej passy – „0” */
+const passa = (k: KartaGracza, rodzaj: RodzajPassy): Tresc => {
+  const p = k.passy[rodzaj]
+  if (p) return { tekst: p.dlugosc, passa: p }
+  return { tekst: k.rund > 0 ? '0' : BRAK }
+}
+
 const KOMORKI: Record<KluczStatystyki, (k: KartaGracza) => Tresc> = {
   pozycja: (k) => ({ tekst: k.pozycja === null ? BRAK : String(k.pozycja) }),
   srednia: (k) => ({ tekst: k.sredniaNaRunde }),
@@ -67,10 +76,23 @@ const KOMORKI: Record<KluczStatystyki, (k: KartaGracza) => Tresc> = {
   pozycja_2: (k) => pozycja(k.pozycje.druga),
   pozycja_3: (k) => pozycja(k.pozycje.trzecia),
   pozycja_ostatnia: (k) => pozycja(k.pozycje.ostatnia),
+  passa_wygrane: (k) => passa(k, 'wygrane'),
+  passa_wyjscie: (k) => passa(k, 'wyjscie'),
+  passa_bez_wyjscia: (k) => passa(k, 'bez_wyjscia'),
+  passa_1: (k) => passa(k, 'pierwsza'),
+  passa_2: (k) => passa(k, 'druga'),
+  passa_3: (k) => passa(k, 'trzecia'),
+  passa_ostatnia: (k) => passa(k, 'ostatnia'),
   joker_losowal: (k) => ({ tekst: k.joker.losowal }),
   joker_wylosowal: (k) => ({ tekst: k.joker.wylosowal }),
   joker_procent: (k) => ({ tekst: k.joker.procent }),
 }
+
+/** Tabela bez jednej sekcji – zakładka MIEJSCE nie pokazuje pass (docs/wyniki.md, rozdz. 7) */
+export const bezSekcji = (tabela: Tabela, sekcja: Sekcja): Tabela => ({
+  ...tabela,
+  sekcje: tabela.sekcje.filter((s) => s.sekcja !== sekcja),
+})
 
 export function tabelaGraczy(statystyki: Statystyki, slowniki: Pick<DaneRemika, 'gracze' | 'lokalizacje'>): Tabela {
   const gracze = kartyGraczy(statystyki, slowniki)

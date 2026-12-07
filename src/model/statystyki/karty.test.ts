@@ -56,6 +56,8 @@ describe('kartyGraczy', () => {
     ])
   })
 
+  const JEDNA = { dlugosc: '1', od: '01.03.2024', do: '01.03.2024', okres: '01.03.2024' }
+
   it('komplet tekstów karty', () => {
     // Gracz A: −100 super win, 40 wyjście, 90 bez wyjścia
     expect(karty(gry)[2]).toEqual({
@@ -85,6 +87,16 @@ describe('kartyGraczy', () => {
         druga: { liczba: 0, procent: '0,0%', gry: [] },
         trzecia: { liczba: 1, procent: '100,0%', gry: [{ graId: 'ga_1', data: '01.03.2024', miejsce: 'Miejsce X', pozycja: 3 }] },
         ostatnia: { liczba: 1, procent: '100,0%', gry: [{ graId: 'ga_1', data: '01.03.2024', miejsce: 'Miejsce X', pozycja: 3 }] },
+      },
+      // Po jednej rundzie każdego rodzaju i jedna gra na 3. (ostatniej) pozycji
+      passy: {
+        wygrane: JEDNA,
+        wyjscie: JEDNA,
+        bez_wyjscia: JEDNA,
+        pierwsza: null,
+        druga: null,
+        trzecia: JEDNA,
+        ostatnia: JEDNA,
       },
       joker: { razy: '1 / 0', losowal: '1', wylosowal: '0', procent: '0,0%' },
     })

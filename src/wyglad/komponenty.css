@@ -1051,6 +1051,7 @@
   font-size: 15px;
 }
 
+.w-passy section + section,
 .w-skrajnosci section + section {
   margin-top: 12px;
   padding-top: 12px;

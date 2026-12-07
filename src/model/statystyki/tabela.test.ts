@@ -4,7 +4,7 @@ import { zbudujDane } from './daneTestowe.ts'
 import type { OpisGry } from './daneTestowe.ts'
 import type { KluczStatystyki } from './opisy.ts'
 import { policzStatystyki } from './silnik.ts'
-import { tabelaGraczy } from './tabela.ts'
+import { bezSekcji, tabelaGraczy } from './tabela.ts'
 import { przygotujGry } from './zbiorGier.ts'
 
 const tabela = (gry: OpisGry[]) => {
@@ -41,6 +41,7 @@ describe('tabelaGraczy', () => {
       ['Średnie', 2],
       ['Rekordy', 3],
       ['Pozycje w grach', 4],
+      ['Passy (z rzędu)', 7],
       ['Joker', 3],
     ])
   })
@@ -76,6 +77,19 @@ describe('tabelaGraczy', () => {
 
   it('wyróżnienia tylko wśród porównywalnych: A i D równi, więc brak, mimo skrajnych szarych kolumn', () => {
     expect(wiersz('srednia').komorki.map((k) => k.wyroznienie)).toEqual(Array(5).fill(undefined))
+  })
+
+  it('passa: długość z datami; z rundami bez takiej passy „0”, bez rund „—”', () => {
+    // Kolumny A, D, C, B, E: tylko C wygrywał (2 rundy)
+    expect(wiersz('passa_wygrane').komorki.map((k) => k.tekst)).toEqual(['0', '0', '2', '0', '—'])
+    expect(wiersz('passa_wygrane').komorki[2].passa).toMatchObject({ od: '01.06.2024', do: '01.06.2024', okres: '01.06.2024' })
+    expect(wiersz('passa_wygrane').komorki[0].passa).toBeUndefined()
+  })
+
+  it('MIEJSCE: tabela bez sekcji pass', () => {
+    expect(bezSekcji(t, 'passy').sekcje.map((s) => s.sekcja)).toEqual([
+      'podsumowanie', 'zakonczenia', 'srednie', 'rekordy', 'pozycje', 'joker',
+    ])
   })
 
   it('Joker w grach z historii: same „—”', () => {

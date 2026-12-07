@@ -162,25 +162,21 @@ i `src/TabelaGraczy.tsx`):
 
 ---
 
-## 5. Ciekawostki (krok 4g) – propozycje DO POTWIERDZENIA
+## 5. Ciekawostki (krok 4g)
 
-**Uzgodnione są tylko passy rund (1–3): liczone chronologicznie, przez granice gier.** Wszystko inne
-w tym rozdziale to propozycje do potwierdzenia.
+21 ciekawostek ze starych arkuszy (arkusz STATYSTYKI, lokalnie poza repo). Gdzie która trafia
+(OGÓLNE / GRACZ / MIEJSCE): [`wyniki.md`](wyniki.md), rozdz. 7. Definicje 1–18 porównane ze skryptem
+`aktualizujStatystyki` starego arkusza (07.12.2026); 19–21 były w nim formułami.
 
-21 ciekawostek ze starych arkuszy (arkusz STATYSTYKI, lokalnie poza repo). Ciekawostki 19–21 dotąd nie
-były w aplikacji. Gdzie która trafia (OGÓLNE / GRACZ / MIEJSCE): [`wyniki.md`](wyniki.md), rozdz. 7.
-Skrót: 1–7 → OGÓLNE i GRACZ; 8–10 i 19–21 → rekordy w OGÓLNE; 11–18 → sekcja POZYCJE W GRACH (krok 4e).
-
-**Źródła definicji:** teksty 1–18 są w starym arkuszu tylko jako gotowe wyniki (bez formuł), 19–21 jako
-formuły. Kodu `aktualizujStatystyki` (Apps Script) nie ma lokalnie – jeśli właściciel go doda, przed krokiem
-4g trzeba porównać z nim poniższe propozycje. Propozycje czekają na potwierdzenie na początku kroku 4g.
+Kroki: **4g-1** passy (1–7) ✅; **4g-2** rekordy jednej gry (8–10 i 19–21) – do zrobienia.
+11–18 zrobione w 4e.
 
 | # | Ciekawostka | Co pokazujemy |
 |---|---|---|
 | 1 | Najwięcej wygranych rund z rzędu (super win / win) | długość passy, gracz, data gry |
 | 2 | Najwięcej rund z rzędu zakończonych „wyjściem” | jw. |
 | 3 | Najwięcej rund z rzędu zakończonych „bez wyjścia” | jw. |
-| 4–7 | Najdłuższa passa gier na pozycji 1 / 2 / 3 / 4 | liczba gier, gracz, od–do (daty) |
+| 4–7 | Najdłuższa passa gier na pozycji 1 / 2 / 3 / ostatniej | liczba gier, gracz, od–do (daty) |
 | 8 | Największy % rund „bez wyjścia” w jednej grze | %, data gry, liczba rund gry, gracz, zajęta pozycja |
 | 9 | Największy % rund z „wyjściem” w jednej grze | jw. |
 | 10 | Największy % rund wygranych (super win / win) w jednej grze | jw. |
@@ -189,28 +185,35 @@ formuły. Kodu `aktualizujStatystyki` (Apps Script) nie ma lokalnie – jeśli w
 | 20 | Najmniejsza różnica punktowa między dowolnymi dwoma graczami w jednej grze | różnica, para graczy z sumami, data gry |
 | 21 | Najmniejsza różnica między 1. a ostatnią pozycją w jednej grze | różnica, obaj gracze z sumami, data gry |
 
-### Uzgodnione
+### Wspólne
 
-- **Passy rund (1–3)** liczymy jak w starych arkuszach: **chronologicznie, także przez granice gier**
-  (ostatnia runda jednej gry i pierwsza runda następnej to rundy „z rzędu”).
+- **Remis między graczami:** pokazujemy wszystkich ex aequo (do 3, potem „+N”), każdego raz, z najnowszym
+  takim wynikiem. Od najnowszego, w tym samym dniu alfabetycznie. (Stary skrypt brał pierwszego z listy.)
+- Bez progu porównań – to rekordy.
 
-### Propozycje (do potwierdzenia)
+### Passy (1–7) – zrobione w 4g-1
 
-- **Passy rund (1–3):**
-  - liczą się kolejne rundy **gracza** (jego wiersze); gra, w której gracz nie grał, passy nie przerywa;
-  - „data gry” = gra, w której passa się skończyła (ostatnia runda passy);
-  - remis długości → pokazujemy **najnowszą** passę.
-- **Passy pozycji (4–7):**
-  - kolejne gry **gracza** (gra bez niego passy nie przerywa);
-  - remis w grze liczy się jako ta pozycja (ranking 1, 1, 3 → obaj mają 1. pozycję, nikt nie ma 2.);
-  - od–do = data pierwszej i ostatniej gry passy; remis długości → najnowsza passa.
-- **% w jednej grze (8–10):** bez minimalnej liczby rund (tak jak w starym arkuszu); remis → najnowsza gra.
-- **Różnice (19–21):**
+- Liczymy **chronologicznie, także przez granice gier**.
+- Kolejne rundy albo gry **gracza**. Gra, w której nie grał, passy **nie przerywa** (w starym skrypcie
+  przerywała).
+- Passy pozycji: **1., 2., 3. i ostatnia** (zamiast 4.), pozycje jak w sekcji POZYCJE W GRACH – także
+  podwójne zaliczenie w grach 2–3-osobowych. Gra, w której gracz nie ma rund, nie ma pozycji i passy
+  nie zmienia.
+- „Od – do” = daty gier, w których passa się zaczęła i skończyła.
+- Kilka pass tej samej długości u jednego gracza → najnowsza.
+- W tabeli GRACZ sekcja PASSY (Z RZĘDU): gracz z rundami, który takiej passy nie miał, ma „0”, bez rund „—”.
+  Kierunek: wygrane i 1. pozycja – więcej lepiej; bez wyjścia i ostatnia – mniej lepiej; reszta neutralna.
+- W zakładce MIEJSCE pass nie ma.
+
+### Rekordy jednej gry (8–10, 19–21) – do zrobienia w 4g-2
+
+- **% w jednej grze (8–10):** liczą się tylko gry z **co najmniej 5 rundami** (stary skrypt nie miał minimum).
+- **Różnice (19–21)** – propozycje do potwierdzenia na początku 4g-2:
   - skład może mieć 2–8 graczy, więc w 21 porównujemy 1. i **ostatnią** pozycję (w starym arkuszu: 4.);
-  - remis → najnowsza gra (stara formuła brała pierwszą, czyli najstarszą);
   - w 20 przy kilku parach z tą samą różnicą w jednej grze – para z lepszymi pozycjami.
-- **Różnice względem starych arkuszy:** passy pozycji (4–7) i 11–18 mogą się różnić, bo pozycje liczymy
-  z rund (poprawione sumy i połączone gry z importu) – to poprawka danych, nie błąd.
+
+**Różnice względem starych arkuszy:** passy pozycji i 11–18 mogą się różnić, bo pozycje liczymy z rund
+(poprawione sumy i połączone gry z importu) – to poprawka danych, nie błąd.
 
 ---
 
@@ -275,3 +278,7 @@ Uzgodnione założenia:
 | 20 | 2026-12-07 | Pozycje a gracz bez rund | Gra liczy się w mianowniku, bez pozycji; bez żadnej rundy w zbiorze „—”. |
 | 21 | 2026-12-07 | Domyślny lokal | Lokal najnowszej gry, która ma lokal. |
 | 22 | 2026-12-07 | Remis w rekordach OGÓLNE | Każdy gracz raz, ze swoim najnowszym takim wynikiem. |
+| 23 | 2026-12-07 | Remis w ciekawostkach | Wszyscy ex aequo, jak w rekordach OGÓLNE. |
+| 24 | 2026-12-07 | Passy a nieobecność | Gra bez gracza nie przerywa passy. |
+| 25 | 2026-12-07 | Passy pozycji | 1., 2., 3. i ostatnia (zamiast 4.). |
+| 26 | 2026-12-07 | % w jednej grze | Tylko gry z co najmniej 5 rundami. |

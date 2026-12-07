@@ -269,6 +269,9 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   - z dawnego 4f usunięte „% rund zakończonych” i „najgorsza gra”; „wyniki w podziale na rok” → etap 6;
   - próg Jokera: co najmniej 1 losowanie i ≥20% losowań najczęściej losującego;
   - rekord „Najmniej pkt w grze” przeniesiony z 4f do 4d.
+- 4g-1: passy rund i gier (OGÓLNE: „Najdłuższe passy”, GRACZ: sekcja „Passy”, w MIEJSCE ich nie ma) –
+  chronologicznie przez granice gier, gra bez gracza nie przerywa, pozycje 1., 2., 3. i ostatnia,
+  remis = wszyscy ex aequo. Rekordy 8–10 (4g-2) tylko z gier mających co najmniej 5 rund.
 - Testy statystyk WYŁĄCZNIE na danych fikcyjnych (Gracz A–F, Grupa 1–2, Miejsce X–Y) z ręcznie policzonymi
   wynikami. Sprawdzenie na prawdziwych danych tylko skryptem poza repo; jego wyniki nie trafiają do repo.
 
@@ -329,12 +332,12 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
 4. Statystyki
    Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅
    (0.10.0) – 4b i 4c sprawdzone na iPhonie; 4d tabela GRACZ ✅
-   (0.12.0), 4e MIEJSCE i pozycje w grach ✅ (0.13.0), 4f OGÓLNE ✅ (0.14.0), 4g ciekawostki,
+   (0.12.0), 4e MIEJSCE i pozycje w grach ✅ (0.13.0), 4f OGÓLNE ✅ (0.14.0, sprawdzony na iPhonie), 4g ciekawostki (4g-1 passy ✅, 4g-2 rekordy jednej gry),
    4h nowe statystyki (`docs/wyniki.md`, rozdz. 8).
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), potem 4d–4h.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
-   w `docs/etap-4w.md`. Następny krok: **4g** (ciekawostki).
-   Propozycje definicji ciekawostek (4g) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
+   w `docs/etap-4w.md`. Następny krok: **4g-2** (rekordy jednej gry: 8–10 i 19–21; definicje różnic
+   19–21 do potwierdzenia – `docs/statystyki.md`, rozdz. 5).
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)

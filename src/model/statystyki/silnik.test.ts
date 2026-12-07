@@ -79,6 +79,16 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
         trzecia: { liczba: 1, udzial: 1 / 3, gry: [{ graId: 'ga_3', data: '2024-03-01', lokalizacjaId: 'lk_x', pozycja: 3 }] },
         ostatnia: { liczba: 1, udzial: 1 / 3, gry: [{ graId: 'ga_3', data: '2024-03-01', lokalizacjaId: 'lk_x', pozycja: 3 }] },
       },
+      // Passy A: wyjście w rundzie 2 ga_1 i rundzie 1 ga_2 (razem 2); wygrane pojedyncze → najnowsza (ga_2)
+      passy: {
+        wygrane: { dlugosc: 1, od: '2024-02-05', do: '2024-02-05' },
+        wyjscie: { dlugosc: 2, od: '2024-01-10', do: '2024-02-05' },
+        bez_wyjscia: { dlugosc: 1, od: '2024-03-01', do: '2024-03-01' },
+        pierwsza: { dlugosc: 1, od: '2024-02-05', do: '2024-02-05' },
+        druga: { dlugosc: 1, od: '2024-01-10', do: '2024-01-10' },
+        trzecia: { dlugosc: 1, od: '2024-03-01', do: '2024-03-01' },
+        ostatnia: { dlugosc: 1, od: '2024-03-01', do: '2024-03-01' },
+      },
       joker: { losowal: 1, wylosowal: 0, udzial: 0 },
     })
   })
@@ -162,6 +172,7 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
         trzecia: { liczba: 0, udzial: null, gry: [] },
         ostatnia: { liczba: 0, udzial: null, gry: [] },
       },
+      passy: { wygrane: null, wyjscie: null, bez_wyjscia: null, pierwsza: null, druga: null, trzecia: null, ostatnia: null },
       joker: { losowal: 0, wylosowal: 0, udzial: null },
     })
   })
