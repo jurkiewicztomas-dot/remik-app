@@ -1,6 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import './wyglad/tokeny.css'
+import './wyglad/czcionki.css'
 import './index.css'
+import './wyglad/komponenty.css'
 import App from './App.tsx'
 import { uruchomSynchronizacje } from './sync/synchronizacja.ts'
 

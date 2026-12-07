@@ -15,6 +15,7 @@ import {
 } from './model/nowaGra.ts'
 import type { WejscieNowejGry, WyborMiejsca } from './model/nowaGra.ts'
 import type { DaneRemika } from './model/typy.ts'
+import Ekran from './wyglad/Ekran.tsx'
 
 const WYBOR_BRAK = ''
 const WYBOR_NOWE = '__nowe__'
@@ -89,7 +90,7 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
   }
 
   return (
-    <main className="ekran">
+    <Ekran>
       <header className="naglowek">
         <h1>Nowa gra</h1>
         <button type="button" className="przycisk" onClick={onWroc} disabled={zapisuje}>
@@ -226,6 +227,6 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
           <p className="podpowiedz">Minimum graczy: {MIN_GRACZY}.</p>
         </form>
       )}
-    </main>
+    </Ekran>
   )
 }

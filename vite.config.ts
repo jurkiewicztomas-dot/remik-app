@@ -59,7 +59,7 @@ export default defineConfig({
       },
       workbox: {
         // Zapisz w pamięci podręcznej wszystkie pliki aplikacji → działa offline.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
         cleanupOutdatedCaches: true,
       },
     }),

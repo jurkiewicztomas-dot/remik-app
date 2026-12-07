@@ -1,13 +1,9 @@
+/* Style widoków sprzed etapu 4W – znikają stopniowo w W2–W4. Kolory: src/wyglad/tokeny.css. */
 :root {
-  --sukno: #0f5132;
-  --sukno-jasne: #146c43;
-  --tekst: #f8f9fa;
-  --przygaszony: rgba(248, 249, 250, 0.6);
-  --zloty: #ffd866;
-
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: var(--tekst);
-  background-color: var(--sukno);
+  color-scheme: light; /* jeden motyw – ciemny tryb systemu ignorujemy */
+  font-family: var(--czcionka-tresc);
+  color: var(--bialy);
+  background-color: var(--tlo-brzeg);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
@@ -23,21 +19,6 @@ body,
   min-height: 100%;
 }
 
-/* Safe area: odstęp od notcha, paska stanu i paska „home” na iPhonie.
-   env(...) działa dzięki viewport-fit=cover w index.html. */
-.ekran {
-  min-height: 100dvh;
-  max-width: 560px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  padding:
-    calc(env(safe-area-inset-top) + 16px)
-    calc(env(safe-area-inset-right) + 16px)
-    calc(env(safe-area-inset-bottom) + 12px)
-    calc(env(safe-area-inset-left) + 16px);
-}
-
 .naglowek {
   display: flex;
   align-items: center;
@@ -47,6 +28,8 @@ body,
 
 h1 {
   margin: 0;
+  font-family: var(--czcionka-wyswietlacz);
+  font-weight: 800;
   font-size: 2.25rem;
   letter-spacing: 0.02em;
 }
@@ -55,8 +38,8 @@ h1 {
   display: inline-block;
   padding: 10px 18px;
   border-radius: 10px;
-  background: var(--tekst);
-  color: var(--sukno);
+  background: var(--bialy);
+  color: var(--zielen-tekst);
   font-weight: 600;
   cursor: pointer;
   user-select: none;
@@ -78,8 +61,8 @@ button.przycisk {
 /* Przycisk drugorzędny: obrys zamiast wypełnienia */
 .przycisk.drugi {
   background: transparent;
-  color: var(--tekst);
-  box-shadow: inset 0 0 0 2px var(--tekst);
+  color: var(--bialy);
+  box-shadow: inset 0 0 0 2px var(--bialy);
 }
 
 .przycisk.ikona {
@@ -98,7 +81,7 @@ button.przycisk {
   margin: 12px 0 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--sukno-jasne);
+  background: var(--panel);
   font-size: 0.9rem;
 }
 
@@ -119,14 +102,14 @@ button.przycisk {
 
 .licznik {
   margin-left: auto;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
   font-size: 0.9rem;
 }
 
 .pusto {
   margin-top: 32px;
   text-align: center;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .gry {
@@ -141,7 +124,7 @@ button.przycisk {
 .gra {
   padding: 10px 12px;
   border-radius: 12px;
-  background: var(--sukno-jasne);
+  background: var(--panel);
 }
 
 .gra-opis {
@@ -152,7 +135,7 @@ button.przycisk {
 }
 
 .gra-opis span {
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .wyniki {
@@ -169,7 +152,7 @@ button.przycisk {
 
 .wyniki .miejsce {
   width: 1.5em;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .wyniki .imie {
@@ -190,7 +173,7 @@ button.przycisk {
   padding-top: 20px;
   text-align: center;
   font-size: 0.75rem;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 /* --- Ustawienia --- */
@@ -210,7 +193,7 @@ h2 {
 .pole {
   margin-top: 6px;
   font-size: 0.9rem;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 /* 16px – mniejsza czcionka powoduje automatyczne powiększanie strony na iPhonie */
@@ -240,7 +223,7 @@ h2 {
 .podpowiedz {
   margin: 0;
   font-size: 0.8rem;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .wynik {
@@ -253,16 +236,16 @@ h2 {
 }
 
 .wynik.ok {
-  background: var(--sukno-jasne);
+  background: var(--panel);
 }
 
 .wynik.uwaga {
-  background: rgba(255, 216, 102, 0.18);
+  background: var(--zloty-tlo);
   color: var(--zloty);
 }
 
 .wynik.blad {
-  background: rgba(220, 53, 69, 0.3);
+  background: var(--alarm-tlo);
 }
 
 .informacje {
@@ -274,7 +257,7 @@ h2 {
 }
 
 .informacje dt {
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .informacje dd {
@@ -291,7 +274,7 @@ h2 {
   margin-top: 12px;
   padding: 8px 12px;
   border-radius: 10px;
-  background: var(--sukno-jasne);
+  background: var(--panel);
   font-size: 0.8rem;
   line-height: 1.4;
 }
@@ -307,12 +290,12 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: rgba(255, 216, 102, 0.18);
+  background: var(--zloty-tlo);
   color: var(--zloty);
 }
 
 .pasek.blad {
-  background: rgba(220, 53, 69, 0.3);
+  background: var(--alarm-tlo);
 }
 
 .pasek-blad {
@@ -343,7 +326,7 @@ h2 {
 .bledy-kolejki li {
   padding: 6px 10px;
   border-radius: 8px;
-  background: rgba(220, 53, 69, 0.3);
+  background: var(--alarm-tlo);
 }
 
 /* --- Strefa ryzyka --- */
@@ -352,12 +335,12 @@ h2 {
   margin-top: 28px;
   padding: 12px;
   border-radius: 12px;
-  box-shadow: inset 0 0 0 2px rgba(220, 53, 69, 0.6);
+  box-shadow: inset 0 0 0 2px var(--alarm-obwodka);
 }
 
 .przycisk.niebezpieczny {
-  background: #dc3545;
-  color: #fff;
+  background: var(--alarm);
+  color: var(--bialy);
 }
 
 /* --- Nowa gra --- */
@@ -389,12 +372,12 @@ h2 {
   gap: 8px;
   padding: 6px 8px;
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--panel-ciemny);
 }
 
 .skladgry .miejsce {
   width: 1.6em;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .skladgry .imie {
@@ -409,7 +392,7 @@ h2 {
   font-weight: 700;
   border-radius: 999px;
   padding: 2px 6px;
-  color: #3a2d00;
+  color: var(--na-zlotym);
   background: var(--zloty);
 }
 
@@ -422,7 +405,7 @@ h2 {
   font-weight: 700;
   border-radius: 999px;
   padding: 2px 8px;
-  color: #3a2d00;
+  color: var(--na-zlotym);
   background: var(--zloty);
 }
 
@@ -453,7 +436,7 @@ h2 {
 .wpis-rundy > li {
   padding: 8px 10px;
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--panel-ciemny);
 }
 
 .wpis-rundy > li.zwyciezca-rundy {
@@ -474,7 +457,7 @@ h2 {
 .suma-gracza {
   margin-left: auto;
   font-size: 0.85rem;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .wpis-pola {
@@ -502,16 +485,16 @@ h2 {
 .tabela-rund td {
   padding: 6px 8px;
   text-align: right;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid var(--linia);
 }
 
 .tabela-rund thead th {
-  color: var(--przygaszony);
+  color: var(--bialy-60);
   font-weight: 600;
 }
 
 .tabela-rund tbody th {
-  color: var(--przygaszony);
+  color: var(--bialy-60);
   font-weight: 400;
   text-align: left;
 }
@@ -523,7 +506,7 @@ h2 {
 
 .tabela-rund tfoot th {
   text-align: left;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
   font-weight: 400;
 }
 
@@ -541,7 +524,7 @@ h2 {
 }
 
 .joker-znak.wylosowany {
-  color: #3a2d00;
+  color: var(--na-zlotym);
   background: var(--zloty);
 }
 
@@ -587,13 +570,13 @@ h2 {
   left: 0;
   white-space: nowrap;
   text-align: left;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
   font-weight: 400;
-  background: var(--sukno);
+  background: var(--tlo-brzeg);
 }
 
 .podsumowanie td.zero {
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 /* iOS: pole daty ma własną minimalną szerokość i wystaje poza ekran – wyrównujemy je do pól „Grupa” i „Miejsce” */
@@ -606,8 +589,8 @@ h2 {
   max-width: 100%;
   min-height: 46px;
   text-align: left;
-  background-color: #fff;
-  color: #000;
+  background-color: var(--bialy);
+  color: var(--zielen-tekst);
 }
 
 .formularz input[type='date']::-webkit-date-and-time-value {
@@ -626,7 +609,7 @@ h2 {
 
 .tabela-rund tr.edytowana th,
 .tabela-rund tr.edytowana td {
-  background: rgba(255, 216, 102, 0.18);
+  background: var(--zloty-tlo);
 }
 
 .tabela-rund td.komorka-poprawki {
@@ -657,7 +640,7 @@ h2 {
   margin-top: 16px;
   padding: 4px;
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--panel-ciemny);
 }
 
 .przelacznik button {
@@ -666,18 +649,18 @@ h2 {
   border: none;
   border-radius: 9px;
   background: transparent;
-  color: var(--tekst);
+  color: var(--bialy);
   font: inherit;
   font-weight: 600;
 }
 
 .przelacznik button[aria-pressed='true'] {
-  background: var(--tekst);
-  color: var(--sukno);
+  background: var(--bialy);
+  color: var(--zielen-tekst);
 }
 
 .przelacznik button:disabled {
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .przelacznik small {
@@ -697,7 +680,7 @@ h2 {
 
 .karta {
   border-radius: 12px;
-  background: var(--sukno-jasne);
+  background: var(--panel);
   font-variant-numeric: tabular-nums;
 }
 
@@ -717,7 +700,7 @@ h2 {
 
 .karta summary::before {
   content: '▸';
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .karta[open] summary::before {
@@ -725,7 +708,7 @@ h2 {
 }
 
 .karta summary .miejsce {
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .karta summary .imie {
@@ -740,14 +723,14 @@ h2 {
 .karta summary .gier {
   grid-column: 3;
   font-size: 0.8rem;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .karta dl,
 .karta table {
   margin: 0 12px;
   padding: 8px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--linia);
   font-size: 0.9rem;
 }
 
@@ -766,7 +749,7 @@ h2 {
 
 .karta dt small {
   display: block;
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .karta table {
@@ -786,7 +769,7 @@ h2 {
 }
 
 .karta thead th {
-  color: var(--przygaszony);
+  color: var(--bialy-60);
 }
 
 .karta td {

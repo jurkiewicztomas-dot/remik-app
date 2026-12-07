@@ -1,7 +1,7 @@
 {
   "name": "remik-app",
   "private": true,
-  "version": "0.10.0",
+  "version": "0.10.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
     "import": "node scripts/import-historii.ts"
   },
   "dependencies": {
+    "@fontsource/roboto-condensed": "^5.3.1",
     "idb": "^8.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

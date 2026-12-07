@@ -12,8 +12,8 @@ wygląd, rozmieszczenie i nawigację.
 | Krok | Co | Stan |
 |---|---|---|
 | Inwentaryzacja i plan | spis elementów, pytania, plan | ✅ zaakceptowane 07.12.2026 |
-| W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | następny |
-| W2 | ekran główny | |
+| W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | ✅ 0.10.1 – czeka na „OK” po teście na iPhonie |
+| W2 | ekran główny | następny |
 | W3 | widok HISTORIA | |
 | W4 | restyling pozostałych widoków | |
 | W5 | PWA: ikona i kolory | |
@@ -174,3 +174,17 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
   pierwszego uruchomienia, push bez pytania na czas 4W – opisane wyżej.
 - 07.12.2026: `docs/design/` (specyfikacja i wzór) dodane do publicznego repo za zgodą właściciela.
   Wzór ma tylko metadane C2PA generatora obrazu, bez danych osobowych.
+- 07.12.2026 (W1):
+  - Krój wyświetlacza: **Roboto Condensed 800** (bliższy wzorowi niż Barlow Condensed 700).
+  - Krycie wzoru kart **60%** zamiast 15–20% ze specyfikacji: przy kolorze `#073312` i 18% wzór
+    był niemal niewidoczny, a na makiecie jest wyraźny. Token `--tlo-wzor-krycie`.
+  - Kafelek tła jest maską CSS, więc jego kolor też pochodzi z tokenu.
+  - Marginesy boczne widoków z danymi zostają **16 px**: przy `clamp(16px, 8vw, 40px)` tabele na
+    iPhonie SE się łamały. Ekran główny dostanie marginesy ze specyfikacji w W2; pozostałe widoki
+    rozstrzygamy w W4.
+  - Poza komponentami dodany wariant przycisku `ikona` i `PrzyciskPliku` (pod IMPORT).
+  - Stare widoki używają tylko `Ekran` i nowych kolorów; tytuły mają już czcionkę wyświetlacza.
+    Tokeny „tymczasowe” w `tokeny.css` (m.in. złoty) znikają w W4.
+  - Do poprawienia w W4: znaczek „w toku” na ekranie gry ma jasny napis na złotym tle (błąd sprzed 4W);
+    przyklejona kolumna „Podsumowania” widoczna jako ciemniejszy pasek; lokalny `Karta`
+    w `Statystyki.tsx`.

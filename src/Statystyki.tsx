@@ -8,6 +8,7 @@ import { policzStatystyki } from './model/statystyki/silnik.ts'
 import { filtrujGry, przygotujGry } from './model/statystyki/zbiorGier.ts'
 import type { GraDoStatystyk } from './model/statystyki/zbiorGier.ts'
 import type { DaneRemika } from './model/typy.ts'
+import Ekran from './wyglad/Ekran.tsx'
 
 function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) {
   const [zakres, setZakres] = useState<'globalne' | 'grupowe'>('globalne')
@@ -23,7 +24,7 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
   const grupowe = useMemo(() => filtrujGry(wszystkie, { grupaId }), [wszystkie, grupaId])
 
   return (
-    <main className="ekran">
+    <Ekran>
       <header className="naglowek">
         <h1>Statystyki</h1>
         <button type="button" className="przycisk drugi" onClick={onWroc}>
@@ -80,7 +81,7 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
           />
         </>
       )}
-    </main>
+    </Ekran>
   )
 }
 

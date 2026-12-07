@@ -23,6 +23,7 @@ import {
 } from './sync/synchronizacja.ts'
 import { useStanSynchronizacji } from './sync/useStanSynchronizacji.ts'
 import type { Ustawienia as UstawieniaApi, WynikPing } from './sync/api.ts'
+import Ekran from './wyglad/Ekran.tsx'
 
 type StanPolaczenia =
   | { rodzaj: 'brak' }
@@ -118,7 +119,7 @@ export default function Ustawienia({ onWroc }: Props) {
   const trwa = polaczenie.rodzaj === 'trwa'
 
   return (
-    <main className="ekran">
+    <Ekran>
       <header className="naglowek">
         <h1>Ustawienia</h1>
         <button type="button" className="przycisk" onClick={onWroc}>
@@ -302,6 +303,6 @@ export default function Ustawienia({ onWroc }: Props) {
       <footer className="wersja">
         wersja {__APP_VERSION__} · {__APP_COMMIT__}
       </footer>
-    </main>
+    </Ekran>
   )
 }

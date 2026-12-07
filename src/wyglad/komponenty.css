@@ -1,0 +1,264 @@
+/* Style komponentów wspólnych z src/wyglad/. Klasy z przedrostkiem „w-”, żeby nie mieszały się
+   ze starymi stylami widoków (index.css). Kolory wyłącznie z tokeny.css. */
+
+/* --- Tło (rozdz. 2 specyfikacji) --- */
+
+.w-tlo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 50%, var(--tlo-srodek), var(--tlo-brzeg));
+}
+
+/* Wzór kart: jednolity kolor wycięty maską z kafelka SVG */
+.w-tlo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--tlo-wzor);
+  opacity: var(--tlo-wzor-krycie);
+  -webkit-mask: url('./wzor-tla.svg') center top / 80px 80px repeat;
+  mask: url('./wzor-tla.svg') center top / 80px 80px repeat;
+}
+
+/* --- Ekran: jedna kolumna + strefy bezpieczne (rozdz. 4) --- */
+
+/* env(...) = odstęp od notcha, paska stanu i paska „home”; działa dzięki viewport-fit=cover w index.html */
+.ekran {
+  /* Widoki z tabelami: 16 px – przy szerszym marginesie ze specyfikacji tabele się łamią.
+     Ekran główny dostanie clamp(16px, 8vw, 40px) w kroku W2. */
+  --margines-boczny: 16px;
+  --margines-gorny: calc(env(safe-area-inset-top) + 16px);
+  --margines-lewy: calc(env(safe-area-inset-left) + var(--margines-boczny));
+  --margines-prawy: calc(env(safe-area-inset-right) + var(--margines-boczny));
+
+  min-height: 100dvh;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: var(--margines-gorny) var(--margines-prawy) calc(env(safe-area-inset-bottom) + 12px) var(--margines-lewy);
+}
+
+/* --- Nagłówek podstrony (rozdz. 6) --- */
+
+.w-naglowek {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr);
+  align-items: center;
+  gap: 8px;
+  /* Ujemne marginesy: pasek sięga od krawędzi do krawędzi, także pod pasek stanu iPhone'a */
+  margin: calc(-1 * var(--margines-gorny)) calc(-1 * var(--margines-prawy)) 12px calc(-1 * var(--margines-lewy));
+  padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) 8px
+    calc(env(safe-area-inset-left) + 8px);
+  background: var(--tlo-naglowka);
+}
+
+.w-naglowek > :first-child {
+  justify-self: start;
+}
+
+.w-naglowek h1 {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--bialy);
+}
+
+.w-naglowek-akcja {
+  justify-self: end;
+}
+
+/* --- Przyciski (rozdz. 8) --- */
+
+.w-przycisk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  border: 2px solid transparent;
+  font-family: var(--czcionka-wyswietlacz);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.12s,
+    filter 0.12s;
+}
+
+.w-przycisk--glowny,
+.w-przycisk--niebezpieczny {
+  min-height: 56px;
+  padding: 8px 20px;
+  border-radius: var(--promien-karty);
+  background: var(--bialy);
+  box-shadow: var(--cien);
+  font-size: 1.4rem;
+}
+
+.w-przycisk--glowny {
+  color: var(--zielen-tekst);
+}
+
+.w-przycisk--niebezpieczny {
+  color: var(--czerwien);
+}
+
+.w-przycisk--drugorzedny {
+  min-height: 48px;
+  padding: 8px 18px;
+  border-color: var(--bialy);
+  border-radius: var(--promien-karty);
+  background: transparent;
+  color: var(--bialy);
+  font-size: 1.1rem;
+}
+
+/* Mała pigułka: wygląda na niską, ale strefa dotyku ma 44 px (niewidzialne ::after) */
+.w-przycisk--maly {
+  position: relative;
+  min-height: 32px;
+  padding: 4px 14px;
+  border-color: var(--bialy);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bialy);
+  font-size: 13px;
+}
+
+.w-przycisk--maly::after {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+
+.w-przycisk--ikona {
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bialy);
+}
+
+.w-przycisk:active:not(:disabled):not(.w-przycisk--wylaczony) {
+  transform: scale(0.97);
+  filter: brightness(0.9);
+}
+
+.w-przycisk:disabled,
+.w-przycisk--wylaczony {
+  opacity: 0.4;
+  box-shadow: none;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w-przycisk {
+    transition: none;
+  }
+}
+
+/* --- Karta (rozdz. 7) --- */
+
+.w-karta {
+  padding: 16px;
+  border-radius: var(--promien-karty);
+  background: var(--bialy);
+  color: var(--zielen-tekst);
+  box-shadow: var(--cien);
+}
+
+/* --- Chip --- */
+
+.w-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.w-chip--granat {
+  color: var(--granat);
+}
+
+.w-chip--zielen {
+  color: var(--zielen-tekst);
+}
+
+.w-chip--czerwien {
+  color: var(--czerwien);
+}
+
+.w-chip--wypelniony {
+  color: var(--bialy);
+  border-color: transparent;
+}
+
+.w-chip--wypelniony.w-chip--granat {
+  background: var(--granat);
+}
+
+.w-chip--wypelniony.w-chip--zielen {
+  background: var(--zielen-tekst);
+}
+
+.w-chip--wypelniony.w-chip--czerwien {
+  background: var(--czerwien);
+}
+
+.w-chip--kolko {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+}
+
+/* --- Przełącznik segmentowy (rozdz. 6) --- */
+
+.w-segmenty {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bialy);
+}
+
+.w-segmenty button {
+  flex: 1;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--zielen-tekst);
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.w-segmenty button[aria-pressed='true'] {
+  background: var(--zielen-tekst);
+  color: var(--bialy);
+}
+
+.w-segmenty button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

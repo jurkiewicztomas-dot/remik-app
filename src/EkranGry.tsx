@@ -20,6 +20,7 @@ import {
   zbudujPoprawkeRundy,
 } from './model/zmianyGry.ts'
 import type { DaneRemika } from './model/typy.ts'
+import Ekran from './wyglad/Ekran.tsx'
 
 /** "2024-03-01" → "01.03.2024" */
 const dataPL = (data: string) => data.split('-').reverse().join('.')
@@ -75,10 +76,10 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
 
   if ('blad' in widok) {
     return (
-      <main className="ekran">
+      <Ekran>
         {naglowek}
         <p className="pusto">{widok.blad}</p>
-      </main>
+      </Ekran>
     )
   }
 
@@ -172,7 +173,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
   }
 
   return (
-    <main className="ekran">
+    <Ekran>
       {naglowek}
 
       <div className="gra-opis">
@@ -477,6 +478,6 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
           </section>
         </>
       )}
-    </main>
+    </Ekran>
   )
 }

@@ -1,0 +1,26 @@
+<!-- Kafelek tła: ukośna siatka rombów z ♠ ♥ ♦ ♣. Powtarzany w obu kierunkach.
+     Używany jako MASKA (liczy się tylko kształt) – kolor i krycie dają tokeny tlo-wzor* z tokeny.css.
+     Symbole to ścieżki, nie znaki tekstowe: iPhone mógłby zamienić ♥ na emoji. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <path id="kier" d="M0 14C-4 10-15 3-15-5c0-6 4-9 8-9 4 0 6 3 7 6 1-3 3-6 7-6 4 0 8 3 8 9 0 8-11 15-15 19Z"/>
+    <path id="pik" d="M0-15C4-10 14-4 14 3c0 5-3 7-7 7-3 0-5-1-6-3 0 4 2 7 4 8H-5c2-1 4-4 4-8-1 2-3 3-6 3-4 0-7-2-7-7 0-7 10-13 14-18Z"/>
+    <path id="karo" d="M0-15 11 0 0 15-11 0Z"/>
+    <g id="trefl">
+      <circle cy="-8" r="6.5"/>
+      <circle cx="-7.5" cy="3" r="6.5"/>
+      <circle cx="7.5" cy="3" r="6.5"/>
+      <path d="M-2-6h4v7l3 14h-10l3-14Z"/>
+    </g>
+  </defs>
+  <path stroke="#000" stroke-width="3" fill="none"
+        d="M-10-10 170 170M70-10 170 90M-10 70 90 170M50-10-10 50M130-10-10 130M170 30 30 170M170 110 110 170"/>
+  <use xlink:href="#pik" x="60" y="20"/>
+  <use xlink:href="#kier" x="140" y="20"/>
+  <use xlink:href="#karo" x="20" y="60"/>
+  <use xlink:href="#trefl" x="100" y="60"/>
+  <use xlink:href="#kier" x="60" y="100"/>
+  <use xlink:href="#pik" x="140" y="100"/>
+  <use xlink:href="#trefl" x="20" y="140"/>
+  <use xlink:href="#karo" x="100" y="140"/>
+</svg>

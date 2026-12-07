@@ -9,6 +9,7 @@ import EkranGry from './EkranGry.tsx'
 import NowaGra from './NowaGra.tsx'
 import Statystyki from './Statystyki.tsx'
 import Ustawienia from './Ustawienia.tsx'
+import Ekran from './wyglad/Ekran.tsx'
 
 const dataBuilda = new Date(__BUILD_DATE__).toLocaleString('pl-PL', {
   dateStyle: 'short',
@@ -90,7 +91,7 @@ function App() {
   }
 
   return (
-    <main className="ekran">
+    <Ekran>
       <header className="naglowek">
         <h1>Remik</h1>
         <div className="przyciski">
@@ -191,7 +192,7 @@ function App() {
       <footer className="wersja">
         wersja {__APP_VERSION__} · {__APP_COMMIT__} · {dataBuilda}
       </footer>
-    </main>
+    </Ekran>
   )
 }
 
