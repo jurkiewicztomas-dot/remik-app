@@ -6,6 +6,7 @@ import { zapiszRekordy } from './db/baza.ts'
 import {
   MAX_GRACZY,
   MIN_GRACZY,
+  czyPoprawnaData,
   domyslnaGrupa,
   dzisiaj,
   graczeGrupy,
@@ -15,7 +16,11 @@ import {
 } from './model/nowaGra.ts'
 import type { WejscieNowejGry, WyborMiejsca } from './model/nowaGra.ts'
 import type { DaneRemika } from './model/typy.ts'
+import Chip from './wyglad/Chip.tsx'
 import Ekran from './wyglad/Ekran.tsx'
+import Karta from './wyglad/Karta.tsx'
+import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
+import { Przycisk } from './wyglad/Przycisk.tsx'
 
 const WYBOR_BRAK = ''
 const WYBOR_NOWE = '__nowe__'
@@ -91,21 +96,16 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
 
   return (
     <Ekran>
-      <header className="naglowek">
-        <h1>Nowa gra</h1>
-        <button type="button" className="przycisk" onClick={onWroc} disabled={zapisuje}>
-          Wróć
-        </button>
-      </header>
+      <NaglowekPodstrony tytul="Nowa gra" onWroc={onWroc} wsteczWylaczony={zapisuje} />
 
       {grupy.length === 0 ? (
-        <p className="pusto">Nie ma jeszcze żadnej grupy. Wczytaj dane (HISTORIA → IMPORT) albo pobierz je z arkusza.</p>
+        <p className="w-pusto">Nie ma jeszcze żadnej grupy. Wczytaj dane (HISTORIA → IMPORT) albo pobierz je z arkusza.</p>
       ) : (
-        <form className="formularz" onSubmit={utworz}>
-          <label className="pole" htmlFor="ng-grupa">
+        <form className="w-formularz" onSubmit={utworz}>
+          <label className="w-etykieta" htmlFor="ng-grupa">
             Grupa
           </label>
-          <select id="ng-grupa" value={grupaId ?? ''} onChange={(e) => zmienGrupe(e.target.value)}>
+          <select id="ng-grupa" className="w-pole" value={grupaId ?? ''} onChange={(e) => zmienGrupe(e.target.value)}>
             {grupy.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.nazwa}
@@ -113,15 +113,27 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
             ))}
           </select>
 
-          <label className="pole" htmlFor="ng-data">
+          <label className="w-etykieta" htmlFor="ng-data">
             Data
           </label>
-          <input id="ng-data" type="date" value={data} onChange={(e) => setData(e.target.value)} />
+          <input
+            id="ng-data"
+            className="w-pole"
+            type="date"
+            value={data}
+            onChange={(e) => setData(e.target.value)}
+            aria-invalid={!czyPoprawnaData(data)}
+          />
 
-          <label className="pole" htmlFor="ng-miejsce">
+          <label className="w-etykieta" htmlFor="ng-miejsce">
             Miejsce (nieobowiązkowo)
           </label>
-          <select id="ng-miejsce" value={wyborMiejsca} onChange={(e) => setWyborMiejsca(e.target.value)}>
+          <select
+            id="ng-miejsce"
+            className="w-pole"
+            value={wyborMiejsca}
+            onChange={(e) => setWyborMiejsca(e.target.value)}
+          >
             <option value={WYBOR_BRAK}>— bez miejsca —</option>
             {miejsca.uzywane.length > 0 && (
               <optgroup label="Tu już graliście">
@@ -145,6 +157,7 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
           </select>
           {wyborMiejsca === WYBOR_NOWE && (
             <input
+              className="w-pole"
               type="text"
               placeholder="Nazwa nowego miejsca"
               value={nowaNazwa}
@@ -154,49 +167,57 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
             />
           )}
 
-          <h2 className="podtytul">
+          <h2 className="w-podtytul">
             Gracze ({gracze.length}/{MAX_GRACZY})
           </h2>
-          <p className="podpowiedz">
+          <p className="w-podpowiedz">
             Kolejność przy stole, w kierunku rozdawania. Pierwszy rozdaje w rundzie 1 (znaczek R).
           </p>
-          <ol className="skladgry">
-            {gracze.map((id, i) => (
-              <li key={id}>
-                <span className="miejsce">{i + 1}.</span>
-                <span className="imie">{imiona.get(id) ?? '?'}</span>
-                {i === 0 && <span className="rozdajacy" title="Rozdaje w rundzie 1">R</span>}
-                <button
-                  type="button"
-                  className="przycisk maly"
-                  onClick={() => przesun(i, -1)}
-                  disabled={i === 0}
-                  aria-label={`Przesuń wyżej: ${imiona.get(id) ?? ''}`}
-                >
-                  ▲
-                </button>
-                <button
-                  type="button"
-                  className="przycisk maly"
-                  onClick={() => przesun(i, 1)}
-                  disabled={i === gracze.length - 1}
-                  aria-label={`Przesuń niżej: ${imiona.get(id) ?? ''}`}
-                >
-                  ▼
-                </button>
-                <button
-                  type="button"
-                  className="przycisk maly"
-                  onClick={() => setGracze((l) => l.filter((x) => x !== id))}
-                  aria-label={`Usuń z gry: ${imiona.get(id) ?? ''}`}
-                >
-                  ✕
-                </button>
-              </li>
-            ))}
-          </ol>
+          {gracze.length > 0 && (
+            <Karta className="w-sklad">
+              <ol>
+                {gracze.map((id, i) => (
+                  <li key={id}>
+                    <span>{i + 1}.</span>
+                    <span className="w-sklad-imie">
+                      {imiona.get(id) ?? '?'}
+                      {i === 0 && (
+                        <Chip kolor="zielen" kolko title="Rozdaje w rundzie 1">
+                          R
+                        </Chip>
+                      )}
+                    </span>
+                    <Przycisk
+                      wariant="ikona"
+                      onClick={() => przesun(i, -1)}
+                      disabled={i === 0}
+                      aria-label={`Przesuń wyżej: ${imiona.get(id) ?? ''}`}
+                    >
+                      ▲
+                    </Przycisk>
+                    <Przycisk
+                      wariant="ikona"
+                      onClick={() => przesun(i, 1)}
+                      disabled={i === gracze.length - 1}
+                      aria-label={`Przesuń niżej: ${imiona.get(id) ?? ''}`}
+                    >
+                      ▼
+                    </Przycisk>
+                    <Przycisk
+                      wariant="ikona"
+                      onClick={() => setGracze((l) => l.filter((x) => x !== id))}
+                      aria-label={`Usuń z gry: ${imiona.get(id) ?? ''}`}
+                    >
+                      ✕
+                    </Przycisk>
+                  </li>
+                ))}
+              </ol>
+            </Karta>
+          )}
           {gracze.length < MAX_GRACZY && dostepni.length > 0 && (
             <select
+              className="w-pole"
               aria-label="Dodaj gracza"
               value=""
               onChange={(e) => e.target.value && setGracze((l) => [...l, e.target.value])}
@@ -210,21 +231,19 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
             </select>
           )}
 
-          {bledy.length > 0 && (
-            <ul className="podpowiedz bledy-formularza">
+          {(bledy.length > 0 || blad) && (
+            <Karta className="w-bledy">
               {bledy.map((b) => (
-                <li key={b}>{b}</li>
+                <p key={b}>{b}</p>
               ))}
-            </ul>
+              {blad && <p role="alert">{blad}</p>}
+            </Karta>
           )}
-          {blad && <p className="wynik blad">{blad}</p>}
 
-          <div className="przyciski">
-            <button type="submit" className="przycisk" disabled={bledy.length > 0 || zapisuje}>
-              {zapisuje ? 'Zapisuję…' : 'Utwórz grę'}
-            </button>
-          </div>
-          <p className="podpowiedz">Minimum graczy: {MIN_GRACZY}.</p>
+          <Przycisk type="submit" disabled={bledy.length > 0 || zapisuje}>
+            {zapisuje ? 'Zapisuję…' : 'Utwórz grę'}
+          </Przycisk>
+          <p className="w-podpowiedz">Minimum graczy: {MIN_GRACZY}.</p>
         </form>
       )}
     </Ekran>

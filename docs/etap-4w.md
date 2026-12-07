@@ -14,8 +14,8 @@ wygląd, rozmieszczenie i nawigację.
 | Inwentaryzacja i plan | spis elementów, pytania, plan | ✅ zaakceptowane 07.12.2026 |
 | W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | ✅ 0.10.1 – przetestowany na iPhonie i zaakceptowany |
 | W2 | ekran główny | ✅ 0.10.2, poprawki 0.10.3 – przetestowany na iPhonie i zaakceptowany |
-| W3 | widok HISTORIA | wdrożony w 0.10.4 – czeka na „OK” |
-| W4 | restyling pozostałych widoków | |
+| W3 | widok HISTORIA | ✅ 0.10.4 – przetestowany na iPhonie i zaakceptowany |
+| W4 | restyling pozostałych widoków | Nowa gra wdrożona w 0.10.5 – czeka na „OK”; dalej: ekran gry, WYNIKI, ustawienia |
 | W5 | PWA: ikona i kolory | |
 
 Kolejność prac: 4.0, 4a, 4b, 4c, W1, W2, W3–W5, potem 4d–4f.
@@ -222,6 +222,14 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
   - Znaczek „w toku” i „R” to komponent `Chip` – znika błąd jasnego napisu na złotym tle.
   - Style listy gier usunięte z `index.css`; nowe klasy `w-` w `komponenty.css` (w tym `w-pole`
     pod formularze w W4).
+- 07.12.2026: W3 przetestowany na iPhonie i zaakceptowany przez właściciela.
+- 07.12.2026 (W4, Nowa gra, 0.10.5):
+  - Etykiety i pola wprost na zielonym tle (białe pola na białej karcie by znikły); na białej karcie
+    tylko skład przy stole i błędy.
+  - Błędy formularza zostają jedną listą nad przyciskiem; błędna data ma dodatkowo czerwoną obwódkę.
+  - Napis przycisku bez zmian („Utwórz grę”), choć specyfikacja podaje przykład ROZPOCZNIJ GRĘ.
+  - Nowe klasy formularzy (`w-formularz`, `w-etykieta`, `w-podpowiedz`, `w-bledy`) są wspólne dla
+    kolejnych widoków W4.
 
 ## 9. Świadome odstępstwa od specyfikacji wyglądu
 
@@ -232,5 +240,6 @@ Obowiązuje stan z kodu; powody w dzienniku decyzji (rozdz. 8).
 | Krycie wzoru kart na tle | 15–20% | 60% (`--tlo-wzor-krycie`) |
 | Marginesy boczne | `clamp(16px, 8vw, 40px)` | w widokach z danymi 16 px; ze specyfikacji tylko ekran główny |
 | Logo | krój (Anton / Archivo Black) zamieniony na ścieżki | ścieżki obrysowane wprost ze wzoru |
+| Błąd formularza | komunikat pod polem | w „Nowej grze” jedna lista błędów nad przyciskiem |
 | Import pliku | przycisk-pigułka | dodatkowy komponent `PrzyciskPliku` |
 | Zębatka | ok. 28 px | ikona 32 px (strefa dotyku 48 px) |

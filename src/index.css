@@ -300,43 +300,8 @@ h2 {
 
 /* --- Nowa gra --- */
 
-.formularz select {
-  width: 100%;
-  font-size: 16px; /* 16px – inaczej iPhone powiększa stronę */
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: none;
-}
-
 .podtytul {
   margin-top: 16px;
-}
-
-.skladgry {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.skladgry li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  border-radius: 10px;
-  background: var(--panel-ciemny);
-}
-
-.skladgry .miejsce {
-  width: 1.6em;
-  color: var(--bialy-60);
-}
-
-.skladgry .imie {
-  flex: 1;
 }
 
 .rozdajacy {
@@ -515,25 +480,6 @@ h2 {
 
 .podsumowanie td.zero {
   color: var(--bialy-60);
-}
-
-/* iOS: pole daty ma własną minimalną szerokość i wystaje poza ekran – wyrównujemy je do pól „Grupa” i „Miejsce” */
-.formularz input[type='date'] {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  min-height: 46px;
-  text-align: left;
-  background-color: var(--bialy);
-  color: var(--zielen-tekst);
-}
-
-.formularz input[type='date']::-webkit-date-and-time-value {
-  text-align: left;
-  min-height: 1.2em;
 }
 
 /* --- Zmiany gry (krok 3.6) --- */

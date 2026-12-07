@@ -499,3 +499,105 @@
   width: fit-content;
   margin: 12px 0 0 auto;
 }
+
+/* --- Formularze (rozdz. 9) --- */
+
+/* flex-direction: column rozciąga pola i przyciski na całą szerokość */
+.w-formularz {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.w-formularz > .w-przycisk {
+  margin-top: 8px;
+}
+
+.w-etykieta {
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--bialy-60);
+}
+
+.w-pole[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 2px var(--czerwien);
+}
+
+/* iOS: pole daty ma własną minimalną szerokość i wystaje poza ekran – wyrównujemy je do pozostałych */
+.w-pole[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  text-align: left;
+}
+
+.w-pole[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.2em;
+}
+
+.w-podtytul {
+  margin: 16px 0 0;
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.w-podpowiedz {
+  margin: 0;
+  font-size: 12px;
+  color: var(--bialy-60);
+}
+
+/* Błędy formularza: czerwony tekst na białej karcie (na zielonym tle byłby nieczytelny) */
+.w-bledy {
+  margin-top: 8px;
+  color: var(--czerwien);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.w-bledy p {
+  margin: 0;
+}
+
+/* --- Nowa gra: skład przy stole --- */
+
+.w-karta.w-sklad {
+  padding: 6px 4px 6px 12px;
+}
+
+.w-sklad ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Wiersz: miejsce | imię (+ R) | ▲ | ▼ | ✕ */
+.w-sklad li {
+  display: grid;
+  grid-template-columns: 1.6em 1fr repeat(3, 44px);
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+}
+
+.w-sklad li + li {
+  border-top: 1px solid var(--szary-wiersz);
+}
+
+.w-sklad-imie {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Ikony na białej karcie: biały znak by znikł */
+.w-karta .w-przycisk--ikona {
+  color: var(--zielen-tekst);
+}
