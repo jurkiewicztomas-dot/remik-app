@@ -11,6 +11,10 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Pracuj małymi krokami.
 - Przy każdej zmianie wyjaśniaj CO robisz, JAK i DLACZEGO.
 - Przy niejasnościach pytaj, zamiast zgadywać.
+- Po każdym kroku: build bez błędów, testy przechodzą; po publikacji podaj listę, **co sprawdzić na
+  iPhonie**. Następny krok dopiero po „OK” właściciela.
+- Zmiany wyglądu sprawdzaj na zrzutach z przeglądarki wbudowanej: 390×844 i 375×667 (iPhone SE).
+  Zrzutów nie commituj; strefy bezpieczne da się sprawdzić tylko na iPhonie.
 
 ## Architektura
 
@@ -100,6 +104,10 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   Wyjątek od obu zasad powyżej: Ustawienia.
 - Świadome odstępstwa od specyfikacji: [`docs/etap-4w.md`](docs/etap-4w.md), rozdz. 9.
 - Widoki przełącza `widok` w `App.tsx` – przed zmianą nawigacji pytaj.
+- **WRÓĆ DO GRY** zastępuje NOWĄ GRĘ, gdy jest gra w toku: otwiera tę z najnowszym `gra.zmieniono`
+  (ostatnio założoną lub wznowioną), pomijając gry, których ekranu nie da się otworzyć. Pozostałe gry
+  w toku są w HISTORII. Wstecz z gry wraca tam, skąd ją otwarto (ekran główny albo HISTORIA).
+- Stany synchronizacji w stopce ekranu głównego i ich pierwszeństwo: `docs/etap-4w.md`, rozdz. 3.
 
 ## Komendy
 
