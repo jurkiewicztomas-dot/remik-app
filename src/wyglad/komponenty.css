@@ -901,6 +901,36 @@
   text-transform: none;
 }
 
+/* Nagłówek wybranego lokalu (MIEJSCE): gry, rundy, okres w jednym rzędzie; na wąskim ekranie się zawija */
+.w-karta.w-lokal {
+  padding: 8px 12px;
+}
+
+.w-lokal dl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.w-lokal dl div {
+  flex: 1 0 auto;
+}
+
+.w-lokal dt {
+  font-size: 12px;
+}
+
+.w-lokal dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* --- Tabela porównawcza (dokłada się do .w-tabela i .w-tabela--przewijana) --- */
 
 /* Po przewinięciu strony tabela zajmuje cały ekran pod nagłówkiem; reszta przewija się w karcie */
@@ -1087,4 +1117,16 @@ dl.w-szczegoly div:nth-child(even),
   padding-top: 8px;
   color: var(--granat);
   font-weight: 700;
+}
+
+/* Lista gier na danej pozycji: data w jednej linii, nazwa lokalu może się łamać */
+.w-szczegoly .w-gry-pozycji th:first-child {
+  white-space: nowrap;
+}
+
+.w-szczegoly .w-gry-pozycji th:nth-child(2),
+.w-szczegoly .w-gry-pozycji td:nth-child(2) {
+  width: auto;
+  text-align: left;
+  overflow-wrap: anywhere;
 }

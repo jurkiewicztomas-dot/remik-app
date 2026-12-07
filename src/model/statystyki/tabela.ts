@@ -2,7 +2,7 @@
 // Nic nie liczy od nowa: teksty bierze z kart (karty.ts), wyróżnienia z opisów (opisy.ts).
 import type { DaneRemika } from '../typy.ts'
 import { BRAK, kartyGraczy, liczbaPL } from './karty.ts'
-import type { KartaGracza, Rekordowy } from './karty.ts'
+import type { KartaGracza, PozycjaNaKarcie, Rekordowy } from './karty.ts'
 import { OPISY, SEKCJE, wyroznienia } from './opisy.ts'
 import type { KluczStatystyki, OpisStatystyki, Sekcja, Wyroznienie } from './opisy.ts'
 import type { Statystyki } from './silnik.ts'
@@ -14,6 +14,8 @@ export interface Komorka {
   liczba?: number
   /** Rekord ze szczegółami do pokazania po dotknięciu */
   rekord?: Rekordowy
+  /** Lista gier do pokazania po dotknięciu (komórka z pozycją, gdy takie gry były) */
+  gry?: PozycjaNaKarcie['gry']
   wyroznienie?: Wyroznienie
 }
 
@@ -40,6 +42,11 @@ const procentZLiczba = (procent: string, liczba: number): Tresc =>
   procent === BRAK ? { tekst: BRAK } : { tekst: procent, liczba }
 const rekord = (r: Rekordowy): Tresc => (r.data === null ? { tekst: r.punkty } : { tekst: r.punkty, rekord: r })
 
+const pozycja = (p: PozycjaNaKarcie): Tresc => ({
+  ...procentZLiczba(p.procent, p.liczba),
+  ...(p.gry.length > 0 && { gry: p.gry }),
+})
+
 const KOMORKI: Record<KluczStatystyki, (k: KartaGracza) => Tresc> = {
   pozycja: (k) => ({ tekst: k.pozycja === null ? BRAK : String(k.pozycja) }),
   srednia: (k) => ({ tekst: k.sredniaNaRunde }),
@@ -56,6 +63,10 @@ const KOMORKI: Record<KluczStatystyki, (k: KartaGracza) => Tresc> = {
   max_runda: (k) => rekord(k.maxRunda),
   max_gra: (k) => rekord(k.maxGra),
   min_gra: (k) => rekord(k.minGra),
+  pozycja_1: (k) => pozycja(k.pozycje.pierwsza),
+  pozycja_2: (k) => pozycja(k.pozycje.druga),
+  pozycja_3: (k) => pozycja(k.pozycje.trzecia),
+  pozycja_ostatnia: (k) => pozycja(k.pozycje.ostatnia),
   joker_losowal: (k) => ({ tekst: k.joker.losowal }),
   joker_wylosowal: (k) => ({ tekst: k.joker.wylosowal }),
   joker_procent: (k) => ({ tekst: k.joker.procent }),

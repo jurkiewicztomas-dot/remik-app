@@ -79,6 +79,13 @@ describe('kartyGraczy', () => {
       wygrana: { liczba: 1, procent: '33,4%' },
       sredniaWyjscie: '40,0',
       sredniaBezWyjscia: '90,0',
+      // Sumy: C 10, B 20, A 30 → A jest 3. z 3, czyli też ostatni
+      pozycje: {
+        pierwsza: { liczba: 0, procent: '0,0%', gry: [] },
+        druga: { liczba: 0, procent: '0,0%', gry: [] },
+        trzecia: { liczba: 1, procent: '100,0%', gry: [{ graId: 'ga_1', data: '01.03.2024', miejsce: 'Miejsce X', pozycja: 3 }] },
+        ostatnia: { liczba: 1, procent: '100,0%', gry: [{ graId: 'ga_1', data: '01.03.2024', miejsce: 'Miejsce X', pozycja: 3 }] },
+      },
       joker: { razy: '1 / 0', losowal: '1', wylosowal: '0', procent: '0,0%' },
     })
   })

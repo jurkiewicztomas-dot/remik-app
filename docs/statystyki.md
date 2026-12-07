@@ -30,6 +30,7 @@ Kod (bez Reacta – w etapie 6 zbudujemy na nim kreator statystyk):
 |---|---|
 | `src/model/statystyki/zbiorGier.ts` | `przygotujGry` (gry do statystyk), `filtrujGry` (filtr), `porownajChronologicznie` |
 | `src/model/statystyki/silnik.ts` | `policzStatystyki(gry)` → `{ gier, rund, gracze[] }` |
+| `src/model/statystyki/lokale.ts` | zakładka MIEJSCE: `listaLokali`, `domyslnyLokal`, `okresGier` |
 | `src/model/statystyki/opisy.ts` | `OPISY` (etykieta, sekcja, format, kierunek), `wyroznienia` |
 | `src/model/statystyki/karty.ts` | `kartyGraczy` – teksty o graczu na ekran |
 | `src/model/statystyki/tabela.ts` | `tabelaGraczy` – wiersze i komórki tabeli porównawczej |
@@ -73,6 +74,10 @@ Dla zbioru gier: **liczba gier** i **liczba rund** (suma rund wszystkich gier) o
 | Najwyższa suma w jednej grze | najwyższa suma gracza w jednej grze, z datą, miejscem i liczbą rund; remis → najnowsza |
 | Najniższa suma w jednej grze | najniższa suma gracza w jednej grze, na tych samych zasadach; krótka gra łatwiej daje niski wynik |
 | Joker | ile razy gracz losował kartę przed rozdaniem i ile razy wylosował Jokera (+ %) |
+| 1. pozycja (**więcej lepiej**) | liczba gier zakończonych na 1. pozycji i % gier gracza |
+| 2. pozycja (neutralny) | jw. dla 2. pozycji |
+| 3. pozycja (neutralny) | jw. dla 3. pozycji |
+| Ostatnia pozycja (**mniej lepiej**) | liczba gier z najwyższą sumą w grze (także ex aequo) i % gier gracza |
 
 Szczegóły:
 
@@ -86,6 +91,21 @@ Szczegóły:
   Liczymy tylko rundy, w których informacja o Jokerze jest zapisana (gry z aplikacji od 0.8.0);
   historia z Excela ma `joker: null` i się nie liczy. Udział = wylosował / losował.
 - Wartości w silniku są „surowe” (udział 0–1, średnie bez zaokrągleń); procenty i zaokrąglenia robi ekran.
+
+### Pozycje w grach (krok 4e)
+
+- Pozycję w grze liczy ta sama funkcja co Podsumowanie ekranu gry (`miejsca` w
+  `src/model/obliczenia.ts`): suma punktów w grze rosnąco, remis „1, 1, 3, 4”.
+- Remis liczy się jako ta pozycja: Gracz A i Gracz B z najniższą sumą mają po 1. pozycji, nikt nie ma 2.
+- **Podwójne zaliczenie (zamierzone):** w grze 2-osobowej przegrany ma tę grę w „2. pozycja”
+  i w „Ostatnia pozycja”, w 3-osobowej – w „3. pozycja” i w „Ostatnia pozycja”. Gdy wszyscy mają tę
+  samą sumę, każdy jest i 1., i ostatni. Dlatego procenty w tej sekcji nie sumują się do 100%.
+- Procent = gry na pozycji / **rozegrane gry** gracza (gry, w których jest w składzie).
+- **Gracz bez rund:** gra liczy się w „Gry” i w mianowniku, ale nie daje mu pozycji (tak samo jak nie
+  daje rekordów gry). Gracz bez ani jednej rundy w zbiorze ma „—”. Gra bez żadnej rundy nie daje
+  pozycji nikomu. W poprawnych danych takie przypadki nie występują (aplikacja nie kończy gry bez rund,
+  a runda wymaga wyniku każdego gracza).
+- Próg porównań i wyróżnienia jak w pozostałych wierszach.
 
 ### Próg porównań (krok 4d)
 
@@ -119,7 +139,7 @@ mają identyczny układ.
 
 Zrobione: **4b Globalne** ✅ (0.9.0) i **4c Grupowe → Gracze** ✅ (0.10.0) – rozwijana karta na gracza,
 sprawdzone na iPhonie. **4d** ✅ (0.12.0) zastąpił listę kart tabelą porównawczą; karta gracza otwiera się
-po dotknięciu imienia.
+po dotknięciu imienia. **4e** ✅ (0.13.0) dodał zakładkę MIEJSCE i sekcję POZYCJE W GRACH.
 
 | Krok | Zakres |
 |---|---|
@@ -249,3 +269,6 @@ Uzgodnione założenia:
 | 16 | 2026-12-07 | Lista dawnego 4f | Usunięte „% rund zakończonych” i „najgorsza gra”; „wyniki w podziale na rok” → etap 6. |
 | 17 | 2026-12-07 | Joker a próg rund | Gracz poniżej progu rund nie jest wyróżniany także w wierszach Jokera. |
 | 18 | 2026-12-07 | Rekordy w GRACZ | Dochodzi „Najmniej pkt w grze”, zasady jak „Najwięcej pkt w grze”. |
+| 19 | 2026-12-07 | Pozycje w grach | 1., 2., 3., ostatnia; % od rozegranych gier; podwójne zaliczenie w grach 2–3-osobowych zamierzone. |
+| 20 | 2026-12-07 | Pozycje a gracz bez rund | Gra liczy się w mianowniku, bez pozycji; bez żadnej rundy w zbiorze „—”. |
+| 21 | 2026-12-07 | Domyślny lokal | Lokal najnowszej gry, która ma lokal. |

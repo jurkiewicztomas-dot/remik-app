@@ -5,6 +5,7 @@ import type { KluczStatystyki } from './opisy.ts'
 import type { StatystykiGracza } from './silnik.ts'
 
 const pusty = { liczba: 0, udzial: 0 }
+const pozycja = { ...pusty, gry: [] }
 
 function gracz(id: string, zmiany: Partial<StatystykiGracza> = {}): StatystykiGracza {
   return {
@@ -22,6 +23,7 @@ function gracz(id: string, zmiany: Partial<StatystykiGracza> = {}): StatystykiGr
     maxRunda: null,
     maxGra: null,
     minGra: null,
+    pozycje: { pierwsza: pozycja, druga: pozycja, trzecia: pozycja, ostatnia: pozycja },
     joker: { losowal: 0, wylosowal: 0, udzial: null },
     ...zmiany,
   }
@@ -53,6 +55,10 @@ describe('OPISY', () => {
       ['rekordy', 'max_runda', 'mniej_lepiej'],
       ['rekordy', 'max_gra', 'mniej_lepiej'],
       ['rekordy', 'min_gra', 'mniej_lepiej'],
+      ['pozycje', 'pozycja_1', 'wiecej_lepiej'],
+      ['pozycje', 'pozycja_2', 'neutralny'],
+      ['pozycje', 'pozycja_3', 'neutralny'],
+      ['pozycje', 'pozycja_ostatnia', 'mniej_lepiej'],
       ['joker', 'joker_losowal', 'neutralny'],
       ['joker', 'joker_wylosowal', 'wiecej_lepiej'],
       ['joker', 'joker_procent', 'wiecej_lepiej'],

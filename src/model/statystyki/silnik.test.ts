@@ -72,6 +72,13 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       maxGra: { punkty: 300, graId: 'ga_3', data: '2024-03-01', lokalizacjaId: 'lk_x', rundGry: 1 },
       // Sumy A w grach: −20, −10, 300
       minGra: { punkty: -20, graId: 'ga_1', data: '2024-01-10', lokalizacjaId: 'lk_x', rundGry: 2 },
+      // Pozycje A: ga_1 2. z 4; ga_2 1. (remis); ga_3 3. z 3 (F bez rund ma sumę 0), czyli też ostatni
+      pozycje: {
+        pierwsza: { liczba: 1, udzial: 1 / 3, gry: [{ graId: 'ga_2', data: '2024-02-05', lokalizacjaId: 'lk_y', pozycja: 1 }] },
+        druga: { liczba: 1, udzial: 1 / 3, gry: [{ graId: 'ga_1', data: '2024-01-10', lokalizacjaId: 'lk_x', pozycja: 2 }] },
+        trzecia: { liczba: 1, udzial: 1 / 3, gry: [{ graId: 'ga_3', data: '2024-03-01', lokalizacjaId: 'lk_x', pozycja: 3 }] },
+        ostatnia: { liczba: 1, udzial: 1 / 3, gry: [{ graId: 'ga_3', data: '2024-03-01', lokalizacjaId: 'lk_x', pozycja: 3 }] },
+      },
       joker: { losowal: 1, wylosowal: 0, udzial: 0 },
     })
   })
@@ -149,6 +156,12 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       maxRunda: null,
       maxGra: null,
       minGra: null,
+      pozycje: {
+        pierwsza: { liczba: 0, udzial: null, gry: [] },
+        druga: { liczba: 0, udzial: null, gry: [] },
+        trzecia: { liczba: 0, udzial: null, gry: [] },
+        ostatnia: { liczba: 0, udzial: null, gry: [] },
+      },
       joker: { losowal: 0, wylosowal: 0, udzial: null },
     })
   })

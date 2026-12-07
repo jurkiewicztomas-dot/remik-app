@@ -70,6 +70,7 @@ Z pola kierunek wynikają kolory i strzałki. Ten sam opis wykorzysta kreator st
   Nagłówek karty: pozycja, imię, średnia na rundę, liczba gier.
 - Dotknięcie komórki rekordu pokazuje szczegóły: wartość, datę, miejsce, a w rekordzie gry także
   liczbę rund.
+- Dotknięcie komórki z pozycją w grach pokazuje listę tych gier: data, miejsce, pozycja (od najnowszej).
 
 | Sekcja | Wiersz | Format | Kierunek |
 |---|---|---|---|
@@ -88,13 +89,13 @@ Z pola kierunek wynikają kolory i strzałki. Ten sam opis wykorzysta kreator st
 | REKORDY | Najwięcej pkt w rundzie | rekord | mniej lepiej |
 | | Najwięcej pkt w grze | rekord | mniej lepiej |
 | | Najmniej pkt w grze | rekord | mniej lepiej |
-| JOKER | Losował | liczba | neutralny |
-| | Wylosował | liczba | więcej lepiej |
-| | % wylosowań | % | więcej lepiej |
 | POZYCJE W GRACH (od 4e) | 1. pozycja | % gier gracza i liczba | więcej lepiej |
 | | 2. pozycja | % i liczba | neutralny |
 | | 3. pozycja | % i liczba | neutralny |
 | | Ostatnia pozycja | % i liczba | mniej lepiej |
+| JOKER | Losował | liczba | neutralny |
+| | Wylosował | liczba | więcej lepiej |
+| | % wylosowań | % | więcej lepiej |
 
 W komórkach rekordów przy remisie obowiązuje nadal najnowszy wynik (jak dziś).
 „Najmniej pkt w grze” liczy tylko gry, w których gracz ma co najmniej jedną rundę.
@@ -128,7 +129,7 @@ do 3 imion, potem „+N”. Kolejność wierszy:
 Kolory wynikają z kierunku. Przy „więcej lepiej” ▲ jest granatowe, a ▼ czerwone. Przy „mniej lepiej”
 odwrotnie. Neutralne bez kolorów. Brak danych (np. Joker w grach z historii): „—”.
 
-## 6. MIEJSCE (krok 4e)
+## 6. MIEJSCE (krok 4e) ✅ zrobione w 0.13.0
 
 - Chipy lokali: tylko lokale z zakończonymi grami w bieżącym zbiorze (Grupowe: gry grupy, Globalne:
   wszystkie gry). Kolejność według liczby gier malejąco. Domyślnie lokal ostatniej gry w zbiorze.
@@ -145,6 +146,19 @@ odwrotnie. Neutralne bez kolorów. Brak danych (np. Joker w grach z historii): �
   - w grze 2- i 3-osobowej ta sama gra liczy się zarówno w „2./3. pozycja”, jak i w „Ostatnia
     pozycja”,
   - procent liczymy od liczby gier gracza w zbiorze.
+
+Decyzje przy wykonaniu (07.12.2026):
+
+- Sekcja POZYCJE W GRACH stoi po REKORDACH, przed JOKEREM.
+- Gracz w składzie bez rund: gra liczy się w jego „Gry” (i w mianowniku procentów), ale nie daje
+  pozycji. Gracz bez ani jednej rundy ma w tej sekcji „—”. Szczegóły: [`statystyki.md`](statystyki.md),
+  rozdz. 3.
+- Domyślny lokal: lokal najnowszej gry, która ma lokal (nowsza gra bez lokalu się nie liczy).
+- Chip pokazuje samą nazwę lokalu; liczba gier jest w karcie nagłówka.
+- Okres w nagłówku to jedna data, gdy wszystkie gry są z jednego dnia.
+- Wybór lokalu wraca na domyślny po zmianie zakresu, grupy lub zakładki.
+- Kod: `src/model/statystyki/lokale.ts` (lista lokali, domyślny, okres); zawężenie gier robi istniejące
+  `filtrujGry`.
 
 ## 7. Przydział ciekawostek (4g) i nowych statystyk (4h)
 
@@ -172,7 +186,7 @@ Przeniesione z dawnego 4f:
 
 - **4d.** Szkielet WYNIKI w nowym stylu, tabela GRACZ, w silniku ranking według średniej, próg i opis
   statystyk.
-- **4e.** MIEJSCE i sekcja POZYCJE W GRACH (także w GRACZ).
+- **4e.** MIEJSCE i sekcja POZYCJE W GRACH (także w GRACZ). ✅ 0.13.0
 - **4f.** OGÓLNE: w silniku skrajności i rekordy, testy, widok.
 - **4g.** Ciekawostki 1–21 (dawne 4e), według przydziału z rozdz. 7.
 - **4h.** Nowe statystyki (dawne 4f), według przydziału z rozdz. 7.

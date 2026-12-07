@@ -1,4 +1,4 @@
-// Zakładka GRACZ: tabela porównawcza (docs/wyniki.md, rozdz. 4). Tylko wyświetlanie – wiersze, teksty
+// Tabela porównawcza zakładek GRACZ i MIEJSCE (docs/wyniki.md, rozdz. 4). Tylko wyświetlanie – wiersze, teksty
 // i wyróżnienia przygotowuje model/statystyki/tabela.ts.
 import { useState } from 'react'
 import { BRAK } from './model/statystyki/karty.ts'
@@ -12,6 +12,7 @@ import Okno from './wyglad/Okno.tsx'
 type Szczegoly =
   | { rodzaj: 'gracz'; gracz: KartaGracza }
   | { rodzaj: 'rekord'; tytul: string; imie: string; rekord: Rekordowy }
+  | { rodzaj: 'pozycja'; tytul: string; imie: string; gry: NonNullable<Komorka['gry']> }
 
 const nazwa = (g: KartaGracza) => `${g.pozycja === null ? BRAK : `${g.pozycja}.`} ${g.imie}`
 
@@ -75,6 +76,15 @@ export default function TabelaGraczy({ tabela }: { tabela: Tabela }) {
                               >
                                 {k.tekst}
                               </button>
+                            ) : k.gry ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSzczegoly({ rodzaj: 'pozycja', tytul: w.opis.etykieta, imie: g.imie, gry: k.gry! })
+                                }
+                              >
+                                {k.tekst}
+                              </button>
                             ) : (
                               k.tekst
                             )}
@@ -104,6 +114,33 @@ export default function TabelaGraczy({ tabela }: { tabela: Tabela }) {
             <Wiersz nazwa="Miejsce" wartosc={szczegoly.rekord.miejsce!} />
             {szczegoly.rekord.rundGry !== null && <Wiersz nazwa="Rundy w grze" wartosc={szczegoly.rekord.rundGry} />}
           </dl>
+        </Okno>
+      )}
+      {szczegoly?.rodzaj === 'pozycja' && (
+        <Okno tytul={szczegoly.tytul} onZamknij={() => setSzczegoly(null)}>
+          <div className="w-szczegoly">
+            <p>
+              <strong>{szczegoly.imie}</strong> · gier: <strong>{szczegoly.gry.length}</strong>
+            </p>
+            <table className="w-gry-pozycji">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Miejsce</th>
+                  <th>Pozycja</th>
+                </tr>
+              </thead>
+              <tbody>
+                {szczegoly.gry.map((gra) => (
+                  <tr key={gra.graId}>
+                    <th>{gra.data}</th>
+                    <td>{gra.miejsce}</td>
+                    <td>{gra.pozycja}.</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </Okno>
       )}
     </>

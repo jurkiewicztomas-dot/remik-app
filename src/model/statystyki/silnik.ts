@@ -5,6 +5,7 @@ import { miejsca } from '../obliczenia.ts'
 import { czyWygrana } from '../reguly.ts'
 import type { StatusRundy } from '../typy.ts'
 import { losujacyRundy } from '../wpisRundy.ts'
+import { porownajChronologicznie } from './zbiorGier.ts'
 import type { GraDoStatystyk } from './zbiorGier.ts'
 
 export const STATUSY: StatusRundy[] = ['super_win', 'win', 'wyjscie', 'bez_wyjscia']
@@ -26,6 +27,23 @@ export interface NajwyzszyWynik {
 export interface RekordGry extends NajwyzszyWynik {
   /** Liczba rund tej gry */
   rundGry: number
+}
+
+export const POZYCJE = ['pierwsza', 'druga', 'trzecia', 'ostatnia'] as const
+export type RodzajPozycji = (typeof POZYCJE)[number]
+
+/** Gra, w której gracz zajął daną pozycję */
+export interface GraNaPozycji {
+  graId: string
+  data: string
+  lokalizacjaId: string | null
+  /** Lokata w tej grze (w „ostatniej” różna zależnie od liczby graczy) */
+  pozycja: number
+}
+
+/** Gry na danej pozycji (od najnowszej) i ich udział w grach gracza; udział null, gdy gracz nie ma rund */
+export interface PozycjaWGrach extends Udzial {
+  gry: GraNaPozycji[]
 }
 
 export interface StatystykiGracza {
@@ -57,6 +75,11 @@ export interface StatystykiGracza {
   /** Najniższa suma w jednej grze, na tych samych zasadach co `maxGra` */
   minGra: RekordGry | null
   /**
+   * Pozycje w grach: 1., 2., 3. i ostatnia (docs/statystyki.md, rozdz. 3). Ta sama gra może być
+   * jednocześnie 2. albo 3. i ostatnią. Udział liczony od `gier`.
+   */
+  pozycje: Record<RodzajPozycji, PozycjaWGrach>
+  /**
    * Joker przed rozdaniem: ile razy gracz losował (był przed rozdającym w rundzie ze znanym `joker`)
    * i ile razy wylosował Jokera; udział = wylosował / losował
    */
@@ -85,6 +108,7 @@ interface Licznik {
   minGra: RekordGry | null
   losowal: number
   wylosowal: number
+  pozycje: Record<RodzajPozycji, { gra: GraDoStatystyk; pozycja: number }[]>
 }
 
 const nowyLicznik = (): Licznik => ({
@@ -99,6 +123,7 @@ const nowyLicznik = (): Licznik => ({
   minGra: null,
   losowal: 0,
   wylosowal: 0,
+  pozycje: { pierwsza: [], druga: [], trzecia: [], ostatnia: [] },
 })
 
 const udzial = (liczba: number, z: number): Udzial => ({ liczba, udzial: z > 0 ? liczba / z : null })
@@ -169,9 +194,20 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
       }
     }
 
+    // Pozycje w grze liczy ta sama funkcja co Podsumowanie ekranu gry (`miejsca`, wynik w `gra.miejsca`)
+    const ostatnia = Math.max(...gra.miejsca.values())
     for (const graczId of gra.gracze) {
+      // Gracz bez rund w tej grze (i gra bez rund): gra liczy się w `gier`, ale bez pozycji i rekordów
       if (!gra.rundy.some((r) => r.wyniki.has(graczId))) continue
       const l = licznik(graczId)
+      const pozycja = gra.miejsca.get(graczId)!
+      const zajete: Record<RodzajPozycji, boolean> = {
+        pierwsza: pozycja === 1,
+        druga: pozycja === 2,
+        trzecia: pozycja === 3,
+        ostatnia: pozycja === ostatnia,
+      }
+      for (const p of POZYCJE) if (zajete[p]) l.pozycje[p].push({ gra, pozycja })
       const suma = gra.sumy.get(graczId)!
       const wynikGry: RekordGry = {
         punkty: suma,
@@ -214,6 +250,18 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
       maxRunda: l.maxRunda,
       maxGra: l.maxGra,
       minGra: l.minGra,
+      pozycje: Object.fromEntries(
+        POZYCJE.map((p): [RodzajPozycji, PozycjaWGrach] => [
+          p,
+          {
+            liczba: l.pozycje[p].length,
+            udzial: l.rund > 0 ? l.pozycje[p].length / l.gier : null,
+            gry: [...l.pozycje[p]]
+              .sort((a, b) => porownajChronologicznie(b.gra, a.gra))
+              .map(({ gra, pozycja }) => ({ graId: gra.id, data: gra.data, lokalizacjaId: gra.lokalizacjaId, pozycja })),
+          },
+        ]),
+      ) as Record<RodzajPozycji, PozycjaWGrach>,
       joker: { losowal: l.losowal, wylosowal: l.wylosowal, udzial: l.losowal > 0 ? l.wylosowal / l.losowal : null },
     }
   })

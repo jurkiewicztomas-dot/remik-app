@@ -2,8 +2,15 @@
 // Z tych samych tekstów korzysta tabela porównawcza (tabela.ts), więc liczby w obu miejscach są identyczne.
 // Silnik liczy (jak formuły w Excelu), ten plik formatuje (jak format komórek), ekran tylko wyświetla.
 import type { DaneRemika, StatusRundy } from '../typy.ts'
-import { porownajWRankingu, STATUSY } from './silnik.ts'
-import type { NajwyzszyWynik, RekordGry, Statystyki, StatystykiGracza } from './silnik.ts'
+import { porownajWRankingu, POZYCJE, STATUSY } from './silnik.ts'
+import type {
+  NajwyzszyWynik,
+  PozycjaWGrach,
+  RekordGry,
+  RodzajPozycji,
+  Statystyki,
+  StatystykiGracza,
+} from './silnik.ts'
 
 /** Pokazywane zamiast wartości, której nie ma z czego policzyć */
 export const BRAK = '—'
@@ -59,6 +66,14 @@ export interface Rekordowy {
   rundGry: number | null
 }
 
+export interface PozycjaNaKarcie {
+  liczba: number
+  /** Udział w grach gracza; „—”, gdy gracz nie ma rund */
+  procent: string
+  /** Gry na tej pozycji, od najnowszej */
+  gry: { graId: string; data: string; miejsce: string; pozycja: number }[]
+}
+
 export interface KartaGracza {
   graczId: string
   imie: string
@@ -76,6 +91,7 @@ export interface KartaGracza {
   wygrana: { liczba: number; procent: string }
   sredniaWyjscie: string
   sredniaBezWyjscia: string
+  pozycje: Record<RodzajPozycji, PozycjaNaKarcie>
   /** `razy` = „losował / wylosował”; wszystko „—”, gdy brak rund z informacją o Jokerze */
   joker: { razy: string; losowal: string; wylosowal: string; procent: string }
 }
@@ -88,12 +104,25 @@ export function kartyGraczy(
   const imiona = new Map(slowniki.gracze.map((g) => [g.id, g.imie]))
   const nazwyMiejsc = new Map(slowniki.lokalizacje.map((l) => [l.id, l.nazwa]))
 
+  const dataPL = (data: string) => data.split('-').reverse().join('.')
+  const miejsceGry = (lokalizacjaId: string | null) => (lokalizacjaId && nazwyMiejsc.get(lokalizacjaId)) || BRAK
+  const naPozycji = (p: PozycjaWGrach): PozycjaNaKarcie => ({
+    liczba: p.liczba,
+    procent: procentPL(p.udzial === null ? null : Math.round(p.udzial * 1000)),
+    gry: p.gry.map((g) => ({
+      graId: g.graId,
+      data: dataPL(g.data),
+      miejsce: miejsceGry(g.lokalizacjaId),
+      pozycja: g.pozycja,
+    })),
+  })
+
   const rekordowy = (w: NajwyzszyWynik | RekordGry | null): Rekordowy => {
     if (!w) return { punkty: BRAK, data: null, miejsce: null, rundGry: null }
     return {
       punkty: liczbaPL(w.punkty),
-      data: w.data.split('-').reverse().join('.'),
-      miejsce: (w.lokalizacjaId && nazwyMiejsc.get(w.lokalizacjaId)) || BRAK,
+      data: dataPL(w.data),
+      miejsce: miejsceGry(w.lokalizacjaId),
       rundGry: 'rundGry' in w ? w.rundGry : null,
     }
   }
@@ -125,6 +154,10 @@ export function kartyGraczy(
       wygrana: { liczba: g.wygrana.liczba, procent: procentPL(wygrana) },
       sredniaWyjscie: sredniaPL(g.srednia.wyjscie),
       sredniaBezWyjscia: sredniaPL(g.srednia.bezWyjscia),
+      pozycje: Object.fromEntries(POZYCJE.map((p) => [p, naPozycji(g.pozycje[p])])) as Record<
+        RodzajPozycji,
+        PozycjaNaKarcie
+      >,
       joker:
         losowal === 0
           ? { razy: BRAK, losowal: BRAK, wylosowal: BRAK, procent: BRAK }

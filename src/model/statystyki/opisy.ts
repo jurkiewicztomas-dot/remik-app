@@ -4,7 +4,7 @@
 import type { StatystykiGracza } from './silnik.ts'
 
 export type Kierunek = 'mniej_lepiej' | 'wiecej_lepiej' | 'neutralny'
-export type Sekcja = 'podsumowanie' | 'zakonczenia' | 'srednie' | 'rekordy' | 'joker'
+export type Sekcja = 'podsumowanie' | 'zakonczenia' | 'srednie' | 'rekordy' | 'pozycje' | 'joker'
 export type FormatStatystyki = 'liczba' | 'procent_z_liczba' | 'procent' | 'srednia' | 'rekord'
 
 export type KluczStatystyki =
@@ -23,6 +23,10 @@ export type KluczStatystyki =
   | 'max_runda'
   | 'max_gra'
   | 'min_gra'
+  | 'pozycja_1'
+  | 'pozycja_2'
+  | 'pozycja_3'
+  | 'pozycja_ostatnia'
   | 'joker_losowal'
   | 'joker_wylosowal'
   | 'joker_procent'
@@ -45,6 +49,7 @@ export const SEKCJE: { sekcja: Sekcja; tytul: string }[] = [
   { sekcja: 'zakonczenia', tytul: 'Zakończenia rund' },
   { sekcja: 'srednie', tytul: 'Średnie' },
   { sekcja: 'rekordy', tytul: 'Rekordy' },
+  { sekcja: 'pozycje', tytul: 'Pozycje w grach' },
   { sekcja: 'joker', tytul: 'Joker' },
 ]
 
@@ -82,6 +87,11 @@ export const OPISY: OpisStatystyki[] = [
   opis('max_runda', 'Najwięcej pkt w rundzie', 'rekordy', 'rekord', 'mniej_lepiej', (g) => g.maxRunda?.punkty ?? null),
   opis('max_gra', 'Najwięcej pkt w grze', 'rekordy', 'rekord', 'mniej_lepiej', (g) => g.maxGra?.punkty ?? null),
   opis('min_gra', 'Najmniej pkt w grze', 'rekordy', 'rekord', 'mniej_lepiej', (g) => g.minGra?.punkty ?? null),
+
+  opis('pozycja_1', '1. pozycja', 'pozycje', 'procent_z_liczba', 'wiecej_lepiej', (g) => g.pozycje.pierwsza.udzial),
+  opis('pozycja_2', '2. pozycja', 'pozycje', 'procent_z_liczba', 'neutralny', (g) => g.pozycje.druga.udzial),
+  opis('pozycja_3', '3. pozycja', 'pozycje', 'procent_z_liczba', 'neutralny', (g) => g.pozycje.trzecia.udzial),
+  opis('pozycja_ostatnia', 'Ostatnia pozycja', 'pozycje', 'procent_z_liczba', 'mniej_lepiej', (g) => g.pozycje.ostatnia.udzial),
 
   opis('joker_losowal', 'Losował', 'joker', 'liczba', 'neutralny', (g) => zJokera(g, g.joker.losowal)),
   opis('joker_wylosowal', 'Wylosował', 'joker', 'liczba', 'wiecej_lepiej', (g) => zJokera(g, g.joker.wylosowal)),
