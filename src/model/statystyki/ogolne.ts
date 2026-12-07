@@ -1,10 +1,12 @@
 // Zakładka OGÓLNE (docs/wyniki.md, rozdz. 5): rekordy oraz „najwięcej / najmniej”. Nic nie liczy od nowa –
 // wartości bierze z silnika, teksty z kart (karty.ts), a to, kto się porównuje, z opisów (opisy.ts).
 import type { DaneRemika } from '../typy.ts'
-import { kartyGraczy } from './karty.ts'
+import { BRAK, dataPL, kartyGraczy, liczbaPL, procentPL } from './karty.ts'
 import type { KartaGracza } from './karty.ts'
 import { OPISY, porownywane } from './opisy.ts'
 import type { KluczStatystyki, Wyroznienie } from './opisy.ts'
+import { MIN_RUND_W_GRZE, ROZNICE, UDZIALY_W_GRZE } from './rekordyGier.ts'
+import type { RekordRoznicy, RodzajRoznicy, RodzajUdzialu } from './rekordyGier.ts'
 import type { RodzajPassy, Statystyki, StatystykiGracza } from './silnik.ts'
 
 /** Tyle imion pokazujemy przy remisie; reszta to „+N” */
@@ -77,8 +79,25 @@ export interface RekordPassy {
   posiadacze: Skrocona<PosiadaczPassy>
 }
 
+export interface WpisRekordu {
+  id: string
+  /** Gracz albo gracze z sumami */
+  kto: string
+  /** Data, miejsce, liczba rund… */
+  opis: string
+}
+
+export interface RekordJednejGry {
+  klucz: RodzajUdzialu | RodzajRoznicy
+  tytul: string
+  /** Procent albo różnica punktów; „—”, gdy nie ma z czego policzyć */
+  wartosc: string
+  wpisy: Skrocona<WpisRekordu>
+}
+
 export interface Ogolne {
   rekordy: RekordOgolny[]
+  rekordyGry: RekordJednejGry[]
   passy: RekordPassy[]
   skrajnosci: WierszSkrajnosci[]
 }
@@ -98,6 +117,18 @@ const TYTULY_PASS: [RodzajPassy, string][] = [
   ['trzecia', 'Gry na 3. pozycji'],
   ['ostatnia', 'Gry na ostatniej pozycji'],
 ]
+
+const TYTULY_UDZIALOW: Record<RodzajUdzialu, string> = {
+  wygrane: 'Największy % wygranych rund w grze',
+  wyjscie: 'Największy % rund z wyjściem w grze',
+  bez_wyjscia: 'Największy % rund bez wyjścia w grze',
+}
+
+const TYTULY_ROZNIC: Record<RodzajRoznicy, string> = {
+  najwieksza: 'Największa różnica punktów w grze',
+  najmniejsza_para: 'Najmniejsza różnica między dwoma graczami',
+  najmniejsza_calej_gry: 'Najmniejsza różnica między pierwszym a ostatnim',
+}
 
 /** Wiersze „najwięcej / najmniej” w kolejności wyświetlania */
 const SKRAJNOSCI: KluczStatystyki[] = [
@@ -151,6 +182,41 @@ export function zestawienieOgolne(
     }
   })
 
+  const miejsca = new Map(slowniki.lokalizacje.map((l) => [l.id, l.nazwa]))
+  const imie = (graczId: string) => karty.get(graczId)!.imie
+  const gdzie = (w: { data: string; lokalizacjaId: string | null; rundGry: number }) =>
+    `${dataPL(w.data)} · ${(w.lokalizacjaId && miejsca.get(w.lokalizacjaId)) || BRAK} · rund: ${w.rundGry}`
+
+  const udzialy = UDZIALY_W_GRZE.map((klucz): RekordJednejGry => {
+    const posiadacze = [...statystyki.rekordyGier.udzialy[klucz]].sort(
+      (a, b) => b.data.localeCompare(a.data) || imie(a.graczId).localeCompare(imie(b.graczId), 'pl'),
+    )
+    return {
+      klucz,
+      tytul: `${TYTULY_UDZIALOW[klucz]} (od ${MIN_RUND_W_GRZE} rund)`,
+      wartosc: procentPL(posiadacze.length ? Math.round(posiadacze[0].udzial * 1000) : null),
+      wpisy: skroc(
+        posiadacze.map((p) => ({ id: p.graczId, kto: imie(p.graczId), opis: `${gdzie(p)} · pozycja: ${p.pozycja}.` })),
+      ),
+    }
+  })
+
+  // „Gracz A (−60) · Gracz C (185)” – od najniższej sumy, przy równych sumach alfabetycznie
+  const sumy = (r: RekordRoznicy) =>
+    [...r.gracze]
+      .sort((a, b) => a.suma - b.suma || imie(a.graczId).localeCompare(imie(b.graczId), 'pl'))
+      .map((g) => `${imie(g.graczId)} (${liczbaPL(g.suma)})`)
+      .join(' · ')
+  const roznice = ROZNICE.map((klucz): RekordJednejGry => {
+    const gry = statystyki.rekordyGier.roznice[klucz]
+    return {
+      klucz,
+      tytul: TYTULY_ROZNIC[klucz],
+      wartosc: gry.length ? liczbaPL(gry[0].roznica) : BRAK,
+      wpisy: skroc(gry.map((r) => ({ id: r.graId, kto: sumy(r), opis: gdzie(r) }))),
+    }
+  })
+
   // Passy, tak jak rekordy, bez progu porównań
   const passy = TYTULY_PASS.map(([klucz, tytul]): RekordPassy => {
     const wyniki = statystyki.gracze.flatMap((g) => {
@@ -195,5 +261,5 @@ export function zestawienieOgolne(
     return { klucz, etykieta, najwiecej: strona(max, wiecejLepiej), najmniej: strona(min, !wiecejLepiej) }
   })
 
-  return { rekordy, passy, skrajnosci }
+  return { rekordy, rekordyGry: [...udzialy, ...roznice], passy, skrajnosci }
 }

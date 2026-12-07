@@ -168,7 +168,7 @@ i `src/TabelaGraczy.tsx`):
 (OGÓLNE / GRACZ / MIEJSCE): [`wyniki.md`](wyniki.md), rozdz. 7. Definicje 1–18 porównane ze skryptem
 `aktualizujStatystyki` starego arkusza (07.12.2026); 19–21 były w nim formułami.
 
-Kroki: **4g-1** passy (1–7) ✅; **4g-2** rekordy jednej gry (8–10 i 19–21) – do zrobienia.
+Kroki: **4g-1** passy (1–7) ✅; **4g-2** rekordy jednej gry (8–10 i 19–21) ✅.
 11–18 zrobione w 4e.
 
 | # | Ciekawostka | Co pokazujemy |
@@ -206,12 +206,20 @@ Kroki: **4g-1** passy (1–7) ✅; **4g-2** rekordy jednej gry (8–10 i 19–21
 - Passy stoją na końcu: w OGÓLNE pod „Najwięcej i najmniej”, w GRACZ pod sekcją JOKER.
 - W zakładce MIEJSCE pass nie ma.
 
-### Rekordy jednej gry (8–10, 19–21) – do zrobienia w 4g-2
+### Rekordy jednej gry (8–10, 19–21) – zrobione w 4g-2
 
-- **% w jednej grze (8–10):** liczą się tylko gry z **co najmniej 5 rundami** (stary skrypt nie miał minimum).
-- **Różnice (19–21)** – propozycje do potwierdzenia na początku 4g-2:
-  - skład może mieć 2–8 graczy, więc w 21 porównujemy 1. i **ostatnią** pozycję (w starym arkuszu: 4.);
-  - w 20 przy kilku parach z tą samą różnicą w jednej grze – para z lepszymi pozycjami.
+Tylko w OGÓLNE, w części „Rekordy” (po trzech kartach z 4f). Kod: `src/model/statystyki/rekordyGier.ts`.
+
+- **% w jednej grze (8–10):** wygrane, wyjście, bez wyjścia; udział = takie rundy gracza / rundy gry.
+  Tylko gry z **co najmniej 5 rundami** (stary skrypt nie miał minimum). Pokazujemy %, gracza, datę,
+  miejsce, liczbę rund i pozycję w grze. Remis → każdy gracz raz, z najnowszą taką grą. Rekord 0% → „—”.
+- **19 – największa różnica:** najwyższa suma w grze minus najniższa.
+- **20 – najmniejsza różnica między dwoma graczami** w jednej grze. Przy kilku parach z tą samą różnicą
+  w grze – para z lepszymi pozycjami.
+- **21 – najmniejsza różnica między pierwszym a ostatnim** (w starym arkuszu: 1. i 4.; graczy bywa 2–8).
+- 19–21: bez minimum rund; liczą się gracze z co najmniej jedną rundą, gra musi mieć ich dwóch. Pokazujemy
+  graczy z sumami (od najniższej; ex aequo na krańcu – wszyscy), datę, miejsce, liczbę rund. Remis między
+  grami → do 3 gier od najnowszej, potem „+N” (ten sam gracz może się powtórzyć).
 
 **Różnice względem starych arkuszy:** passy pozycji i 11–18 mogą się różnić, bo pozycje liczymy z rund
 (poprawione sumy i połączone gry z importu) – to poprawka danych, nie błąd.

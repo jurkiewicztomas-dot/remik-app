@@ -5,6 +5,8 @@ import { miejsca } from '../obliczenia.ts'
 import { czyWygrana } from '../reguly.ts'
 import type { StatusRundy } from '../typy.ts'
 import { losujacyRundy } from '../wpisRundy.ts'
+import { rekordyGier } from './rekordyGier.ts'
+import type { RekordyGier } from './rekordyGier.ts'
 import { porownajChronologicznie } from './zbiorGier.ts'
 import type { GraDoStatystyk } from './zbiorGier.ts'
 
@@ -111,6 +113,8 @@ export interface Statystyki {
   rund: number
   /** Gracze wg `porownajWRankingu` (remis: wg ID – kolejność wyświetlania ustala ekran) */
   gracze: StatystykiGracza[]
+  /** Rekordy jednej gry (rekordyGier.ts) */
+  rekordyGier: RekordyGier
 }
 
 /** Licznik jednego gracza w trakcie przechodzenia przez gry */
@@ -306,5 +310,5 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
   })
   gracze.sort((a, b) => porownajWRankingu(a, b) || a.graczId.localeCompare(b.graczId))
 
-  return { gier: gry.length, rund, gracze }
+  return { gier: gry.length, rund, gracze, rekordyGier: rekordyGier(gry) }
 }

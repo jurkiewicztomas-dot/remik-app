@@ -214,7 +214,15 @@ describe('policzStatystyki – wycinki (Grupowe, Miejsca)', () => {
   })
 
   it('pusty zbiór gier', () => {
-    expect(policzStatystyki([])).toEqual({ gier: 0, rund: 0, gracze: [] })
+    expect(policzStatystyki([])).toEqual({
+      gier: 0,
+      rund: 0,
+      gracze: [],
+      rekordyGier: {
+        udzialy: { wygrane: [], wyjscie: [], bez_wyjscia: [] },
+        roznice: { najwieksza: [], najmniejsza_para: [], najmniejsza_calej_gry: [] },
+      },
+    })
   })
 })
 

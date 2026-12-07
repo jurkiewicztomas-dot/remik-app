@@ -24,6 +24,9 @@ const NAZWY: Record<StatusRundy, string> = {
   bez_wyjscia: 'Bez wyjścia',
 }
 
+/** „2024-03-01” → „01.03.2024” */
+export const dataPL = (data: string): string => data.split('-').reverse().join('.')
+
 /** Liczba całkowita z minusem „−” */
 export const liczbaPL = (n: number): string => (n < 0 ? `−${-n}` : String(n))
 
@@ -36,7 +39,7 @@ export function sredniaPL(n: number | null): string {
 }
 
 /** 333 (dziesiąte procenta) → „33,3%” */
-const procentPL = (dziesiate: number | null): string =>
+export const procentPL = (dziesiate: number | null): string =>
   dziesiate === null ? BRAK : `${Math.floor(dziesiate / 10)},${dziesiate % 10}%`
 
 /**
@@ -117,7 +120,6 @@ export function kartyGraczy(
   const imiona = new Map(slowniki.gracze.map((g) => [g.id, g.imie]))
   const nazwyMiejsc = new Map(slowniki.lokalizacje.map((l) => [l.id, l.nazwa]))
 
-  const dataPL = (data: string) => data.split('-').reverse().join('.')
   const miejsceGry = (lokalizacjaId: string | null) => (lokalizacjaId && nazwyMiejsc.get(lokalizacjaId)) || BRAK
   const naPozycji = (p: PozycjaWGrach): PozycjaNaKarcie => ({
     liczba: p.liczba,

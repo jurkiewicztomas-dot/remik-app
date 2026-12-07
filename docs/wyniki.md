@@ -198,8 +198,7 @@ Przeniesione z dawnego 4f:
   statystyk.
 - **4e.** MIEJSCE i sekcja POZYCJE W GRACH (także w GRACZ). ✅ 0.13.0
 - **4f.** OGÓLNE: skrajności i rekordy, testy, widok. ✅ 0.14.0
-- **4g.** Ciekawostki 1–21 (dawne 4e), według przydziału z rozdz. 7. Część 4g-1 (passy) ✅;
-  4g-2 (rekordy jednej gry) do zrobienia. Definicje: [`statystyki.md`](statystyki.md), rozdz. 5.
+- **4g.** Ciekawostki 1–21 (dawne 4e), według przydziału z rozdz. 7. ✅ 4g-1 (passy), 4g-2 (rekordy jednej gry). Definicje: [`statystyki.md`](statystyki.md), rozdz. 5.
 - **4h.** Nowe statystyki (dawne 4f), według przydziału z rozdz. 7.
 
 WYNIKI w nowym stylu są od wersji 0.10.7 (krok W4 etapu 4W, zamkniętego w 0.11.0). Krok 4d zmienia ich
