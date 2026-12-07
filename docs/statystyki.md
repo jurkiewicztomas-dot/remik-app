@@ -36,6 +36,7 @@ Kod (bez Reacta – w etapie 6 zbudujemy na nim kreator statystyk):
 | `src/model/statystyki/zbiorGier.ts` | `przygotujGry` (gry do statystyk), `filtrujGry` (filtr), `pozycjaWGrze`, `porownajChronologicznie` |
 | `src/model/statystyki/silnik.ts` | `policzStatystyki(gry)` → `{ gier, rund, gracze[], rekordyGier, comebacki[] }` |
 | `src/model/statystyki/rekordyGier.ts` | rekordy jednej gry: udziały (od 5 rund), różnice punktów, długość gry |
+| `src/model/statystyki/skrot.ts` | `skroc` – remis „do 3, potem +N” |
 | `src/model/statystyki/rozdawanie.ts` | `gdyRozdawal` – kto wygrywa i kto ma najwięcej punktów, gdy gracz rozdaje |
 | `src/model/statystyki/comeback.ts` | `comebacki` – ostatni w połowie, pierwszy na koniec |
 | `src/model/statystyki/lokale.ts` | filtr „Miejsce”: `listaLokali`, `okresGier` |
@@ -241,8 +242,8 @@ iPhonie. Teraz przebudowa układu (**4P**, 4P-1…4P-4 zrobione), potem **4h**.
 | **4P-2** | Pulpit; dawne GRACZ i OGÓLNE jako Porównanie i Rekordy i passy | 0.15.1 |
 | **4P-3** | Porównanie ze zwiniętymi sekcjami, sekcje w Rekordach i passach | 0.15.2 |
 | **4P-4** | Karta gracza, sprzątanie, dokumentacja | 0.16.0 |
-| **4h-1** | nowe statystyki w silniku (rozdz. 6) | bez zmian (0.16.0) |
-| **4h-2** | nowe statystyki w Porównaniu, Karcie gracza, rankingu i Rekordach i passach | |
+| **4h-1** | nowe statystyki w silniku (rozdz. 6) ✅, sprawdzone na iPhonie | bez zmian (0.16.0) |
+| **4h-2** | nowe statystyki w Porównaniu, Karcie gracza, rankingu i Rekordach i passach ✅ | 0.16.1 |
 | **4h-3** | ekran Pojedynki | |
 
 **Wyświetlanie** (`karty.ts` i `tabela.ts` – wynik silnika → teksty; ekrany `src/Statystyki.tsx`,
@@ -322,7 +323,8 @@ Tylko w OGÓLNE, w części „Rekordy” (po trzech kartach z 4f). Kod: `src/mo
 
 ## 6. Nowe statystyki (krok 4h)
 
-Podkroki: **4h-1** silnik i testy ✅ (bez zmian widocznych); **4h-2** widoki; **4h-3** ekran Pojedynki.
+Podkroki: **4h-1** silnik i testy ✅ (bez zmian widocznych, sprawdzone na iPhonie); **4h-2** widoki ✅ (0.16.1);
+**4h-3** ekran Pojedynki.
 Przydział statystyk do ekranów ([`wyniki.md`](wyniki.md), rozdz. 8):
 
 | Statystyka | Pulpit | Karta gracza | Porównanie | Rekordy i passy | Pojedynki |
@@ -387,6 +389,22 @@ okazji. Liczymy tylko rundy ze znanym rozdającym (gry z aplikacji; historia z E
 **Najdłuższa i najkrótsza gra.** Liczba rund gry; bez minimum (liczy się każda zakończona gra z co najmniej
 jedną rundą). Remis → wszystkie takie gry od najnowszej (na ekranie do 3, potem „+N”). Bez progu porównań.
 
+### Na ekranie (4h-2)
+
+| Gdzie | Wiersze |
+|---|---|
+| FORMA (nowa sekcja) | pozycje w 3 grach (kropki), wygrane rundy, super win, win (więcej lepiej), suma (neutralna), trend |
+| ŚREDNIE | + regularność (neutralna) |
+| POZYCJE W GRACH | + średnia pozycja (mniej lepiej), comebacki (więcej lepiej) |
+| PRZY STOLE (dawna JOKER) | Joker (trzy wiersze jak dotąd), rozdawał (rund), gdy rozdawał: wygrywa / najwięcej pkt |
+
+- Wiersze z kierunkiem mają wyróżnienia i „k z n” jak reszta; próg rund jak wszędzie.
+- Gracz nieobecny we wszystkich grach okna formy ma „—” i się nie porównuje.
+- **Trend** nie ma „k z n” (porównuje gracza z nim samym). Kolor wynika ze strzałki: ▲ granat, ▼ czerwień;
+  poniżej progu bez koloru. Pod strzałką dwie średnie: „ostatnie / wszystkie”. Porównujemy wartości dokładne,
+  więc przy „1,8 / 1,8” może stać strzałka.
+- **Gdy rozdawał:** do 3 imion (alfabetycznie), potem „+N”, pod nimi liczba rund („4×”).
+
 **Bilans każdy z każdym** (definicja w 4h-3): w ilu wspólnych grach który z dwóch graczy był wyżej.
 
 ### Przeniesione albo usunięte z dawnej listy
@@ -442,3 +460,5 @@ jedną rundą). Remis → wszystkie takie gry od najnowszej (na ekranie do 3, po
 | 37 | 2026-12-07 | Rozbicie wygranych | Super win i win osobno w formie z 3 gier. |
 | 38 | 2026-12-07 | Regularność | Neutralna: bez kolorów i bez „k z n”. |
 | 39 | 2026-12-07 | Comeback przy remisie | Gdy po połowie wszyscy mają tę samą sumę, comebacku nie ma. |
+| 40 | 2026-12-07 | Długość gry a ciekawostka | Najdłuższa i najkrótsza gra nie wchodzą do losowej ciekawostki. |
+| 41 | 2026-12-07 | Lista comebacków | Na ekranie 3 najnowsze, reszta po „Pokaż wszystkie”. |

@@ -1,5 +1,6 @@
 // Wartość z tabeli statystyk i okienko z jej szczegółami (rekord, gry na pozycji, passa).
 // Wspólne dla Porównania i Karty gracza, żeby oba ekrany pokazywały to samo.
+import KropkiFormy from './KropkiFormy.tsx'
 import type { PassaNaKarcie, Rekordowy } from './model/statystyki/karty.ts'
 import type { Komorka } from './model/statystyki/tabela.ts'
 import Okno from './wyglad/Okno.tsx'
@@ -11,8 +12,9 @@ export interface Szczegoly {
   komorka: Komorka
 }
 
-/** Tekst komórki (przycisk, gdy są szczegóły) i mała liczba pod procentem */
+/** Tekst komórki (przycisk, gdy są szczegóły) i mała liczba pod procentem; w formie – kropki */
 export function Wartosc({ komorka: k, onSzczegoly }: { komorka: Komorka; onSzczegoly: () => void }) {
+  if (k.forma) return <KropkiFormy pozycje={k.forma} />
   return (
     <>
       {k.rekord || k.gry || k.passa ? (
@@ -20,7 +22,8 @@ export function Wartosc({ komorka: k, onSzczegoly }: { komorka: Komorka; onSzcze
           {k.tekst}
         </button>
       ) : (
-        k.tekst
+        // Kilka imion przy remisie idzie w osobnych liniach
+        <span className="w-linie">{k.tekst}</span>
       )}
       {k.liczba !== undefined && <small>{k.liczba}</small>}
     </>

@@ -96,7 +96,8 @@ Karta, gracze w wierszach (2–8 wierszy, bez przewijania w bok):
   jedynym nośnikiem).
 - Gracz bez rund w tej grze: pusta kropka „–”.
 - Gdy zbiór ma mniej niż 3 gry, tyle kropek, ile gier.
-- Trend ▲▼ (N = 5, [`statystyki.md`](statystyki.md), rozdz. 6) dojdzie w 4h-2.
+- Od 4h-2 obok kropek trend ▲▼ / „=” (N = 5, [`statystyki.md`](statystyki.md), rozdz. 6); poniżej 8 gier „—”.
+  Wiersz poniżej progu bez kolorów.
 
 ### Kafelki (pod rankingiem)
 
@@ -130,27 +131,27 @@ Porównanie graczy, Rekordy i passy, Pojedynki (nieaktywny, z dopiskiem „wkró
 - Zrobione w 4P-4: bez gestu przesunięcia (tylko ‹ ›, na końcach rankingu wyłączone, bez zawijania);
   zmiana gracza nie przewija ekranu; ‹ w nagłówku zawsze wraca na pulpit (także po wejściu z Porównania);
   gracz bez gier w nowym zakresie → komunikat zamiast Karty.
-- Od 4h karta dostaje: formę, trend, średnią pozycję, regularność, sekcję Przy stole, bilans z rywalami,
-  comeback.
+- Od 4h-2 karta ma: formę, trend, średnią pozycję, regularność, sekcję Przy stole i liczbę comebacków.
+  Od 4h-3 dojdzie bilans z rywalami.
 
 ## 6. Porównanie (dawna tabela GRACZ)
 
 - Ta sama tabela: statystyki w wierszach, gracze w kolumnach, przyklejona kolumna nazw, przewijanie w bok,
   wyróżnienia, dotknięcie imienia → Karta gracza. Wiersze, formaty i kierunki:
   [`statystyki.md`](statystyki.md), rozdz. 3.
-- Sekcje zwinięte, otwarte tylko Podsumowanie. Sekcje: Podsumowanie, Zakończenia rund, Średnie, Rekordy,
-  Pozycje w grach, Joker, Passy (z rzędu; ukryte przy filtrze lokalu).
+- Sekcje zwinięte, otwarte tylko Podsumowanie. Sekcje: Podsumowanie, Forma, Zakończenia rund, Średnie,
+  Rekordy, Pozycje w grach, Przy stole, Passy (z rzędu; ukryte przy filtrze lokalu).
 - Zawartość zależy od zakresu i filtra miejsca.
-- Od 4h nowe sekcje: Forma, Przy stole (Joker + gdy rozdawał); regularność
-  w Średnich; comeback jako liczba.
+- Od 4h-2: sekcje Forma i Przy stole (Joker + gdy rozdawał), regularność w Średnich, średnia pozycja
+  i liczba comebacków w Pozycjach w grach.
 
 ## 7. Rekordy i passy (dawne OGÓLNE)
 
 Trzy sekcje z nagłówkami (bez zwijania; do decyzji po 4h):
 
 - **Rekordy:** 9 kart jak w 0.15.0 (najwięcej pkt w rundzie, najwięcej i najmniej pkt w grze, sześć kart
-  z 4g-2); remis: wszyscy ex aequo (do 3, potem „+N”); bez progu. Od 4h: najdłuższa i najkrótsza gra, lista
-  comebacków.
+  z 4g-2); remis: wszyscy ex aequo (do 3, potem „+N”); bez progu. Od 4h-2 także najdłuższa i najkrótsza gra
+  (poza losową ciekawostką) oraz lista comebacków: 3 najnowsze, reszta po „Pokaż wszystkie”.
 - **Liderzy:** dawne 8 par najwięcej ▲ / najmniej ▼ (zasady i kolejność jak w dawnym OGÓLNE: wygrane;
   super win; win; bez wyjścia; śr. przy bez wyjściu; wyjście; śr. przy wyjściu; Joker). Zasady:
   [`statystyki.md`](statystyki.md), rozdz. 3.
@@ -185,7 +186,7 @@ Trzy sekcje z nagłówkami (bez zwijania; do decyzji po 4h):
   innego ich nie używa); dokumentacja. Wersja 0.16.0. (`index.css` bez zmian – służy tylko Ustawieniom.)
 - **4h.** Nowe statystyki według rozdz. 8:
   - **4h-1.** ✅ Silnik i testy (definicje: [`statystyki.md`](statystyki.md), rozdz. 6). Bez zmian widocznych.
-  - **4h-2.** Porównanie, Karta gracza, trend w rankingu, Rekordy i passy.
+  - **4h-2.** ✅ Porównanie, Karta gracza, trend w rankingu, Rekordy i passy. Wersja 0.16.1.
   - **4h-3.** Pojedynki.
 
 **Kryterium 4P:**

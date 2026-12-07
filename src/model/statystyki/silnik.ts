@@ -7,8 +7,8 @@ import type { StatusRundy } from '../typy.ts'
 import { losujacyRundy } from '../wpisRundy.ts'
 import { comebacki } from './comeback.ts'
 import type { Comeback } from './comeback.ts'
-import { policzTrend } from './forma.ts'
-import type { Trend } from './forma.ts'
+import { policzForme, policzTrend } from './forma.ts'
+import type { FormaGracza, Trend } from './forma.ts'
 import { rekordyGier } from './rekordyGier.ts'
 import type { RekordyGier } from './rekordyGier.ts'
 import { gdyRozdawal, nieRozdawal } from './rozdawanie.ts'
@@ -112,6 +112,8 @@ export interface StatystykiGracza {
   joker: { losowal: number; wylosowal: number; udzial: number | null }
   /** Średnia lokata w grach, w których ma rundy; null bez takich gier */
   sredniaPozycja: number | null
+  /** Forma z ostatnich 3 gier zbioru (forma.ts) – okno wspólne dla wszystkich */
+  forma: FormaGracza
   /** Ostatnie 5 gier wobec wszystkich; null poniżej 8 gier (forma.ts) */
   trend: Trend | null
   /** Odchylenie standardowe punktów w rundzie (mniej = równiejsza gra); null poniżej 2 rund */
@@ -303,6 +305,7 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
     new Map([...liczniki].filter(([, l]) => l.rund >= progRund).map(([id, l]) => [id, l.suma / l.rund])),
   )
   const powroty = comebacki(gry)
+  const forma = policzForme(gry)
   const rozdania = gdyRozdawal(gry)
   const gracze = [...liczniki].map(([graczId, l]): StatystykiGracza => {
     const wygrane = STATUSY.filter(czyWygrana).reduce((s, st) => s + l.statusy[st], 0)
@@ -342,6 +345,7 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
       passy: Object.fromEntries(PASSY.map((p) => [p, l.passy[p].najdluzsza])) as Record<RodzajPassy, Passa | null>,
       joker: { losowal: l.losowal, wylosowal: l.wylosowal, udzial: l.losowal > 0 ? l.wylosowal / l.losowal : null },
       sredniaPozycja: srednia(l.lokaty.reduce((s, p) => s + p, 0), l.lokaty.length),
+      forma: forma.gracze.get(graczId)!,
       trend: policzTrend(l.lokaty),
       regularnosc: odchylenie(l.rund, l.suma, l.sumaKwadratow),
       comebacki: powroty.filter((c) => c.graczId === graczId).length,

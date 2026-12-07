@@ -37,11 +37,12 @@ describe('tabelaGraczy', () => {
   it('sekcje i liczba wierszy', () => {
     expect(t.sekcje.map((s) => [s.tytul, s.wiersze.length])).toEqual([
       ['Podsumowanie', 5],
+      ['Forma', 6],
       ['Zakończenia rund', 5],
-      ['Średnie', 2],
+      ['Średnie', 3],
       ['Rekordy', 3],
-      ['Pozycje w grach', 4],
-      ['Joker', 3],
+      ['Pozycje w grach', 6],
+      ['Przy stole', 6],
       ['Passy (z rzędu)', 7],
     ])
   })
@@ -88,7 +89,7 @@ describe('tabelaGraczy', () => {
 
   it('MIEJSCE: tabela bez sekcji pass', () => {
     expect(bezSekcji(t, 'passy').sekcje.map((s) => s.sekcja)).toEqual([
-      'podsumowanie', 'zakonczenia', 'srednie', 'rekordy', 'pozycje', 'joker',
+      'podsumowanie', 'forma', 'zakonczenia', 'srednie', 'rekordy', 'pozycje', 'stol',
     ])
   })
 
@@ -107,5 +108,41 @@ describe('„k z n” na Karcie gracza', () => {
 
   it('statystyka neutralna bez pozycji', () => {
     expect(kZN('suma')).toEqual([null, null, null, null, null])
+  })
+})
+
+describe('nowe wiersze (4h-2)', () => {
+  // 8 gier 2-osobowych: A przegrywa 3 pierwsze i wygrywa 5 ostatnich, B odwrotnie. Gra z aplikacji: A siedzi 1.
+  const gry = Array.from({ length: 8 }, (_, i): OpisGry => ({
+    ...gra(`ga_${i + 1}`, ['a', 'b'], [i < 3 ? [40, -50] : [-50, 40]]),
+    data: `2024-06-0${i + 1}`,
+    przyStole: true,
+  }))
+  const wynik = tabela(gry)
+  const komorki = (klucz: KluczStatystyki) =>
+    wynik.sekcje.flatMap((s) => s.wiersze).find((w) => w.opis.klucz === klucz)!.komorki
+
+  it('trend: strzałka, dwie średnie i kolor ze strzałki; bez „k z n”', () => {
+    // A: pozycje 2,2,2,1,1,1,1,1 → ostatnie 5 = 1,0; wszystkie 11/8 = 1,4 → lepiej. B odwrotnie: 2,0 / 1,6
+    expect(komorki('trend').map((k) => [k.tekst, k.liczba, k.wyroznienie, k.ranking])).toEqual([
+      ['▲', '1,0 / 1,4', 'najlepszy', undefined],
+      ['▼', '2,0 / 1,6', 'najgorszy', undefined],
+    ])
+  })
+
+  it('forma: kropki i rozbicie wygranych z 3 ostatnich gier, z „k z n”', () => {
+    expect(komorki('forma_pozycje')[0].forma?.map((p) => p?.pozycja)).toEqual([1, 1, 1])
+    expect(komorki('forma_win').map((k) => k.tekst)).toEqual(['3', '0'])
+    expect(komorki('forma_win')[0].ranking).toEqual({ pozycja: 1, z: 2 })
+  })
+
+  it('gdy rozdawał: imię i liczba rund; kto nie rozdawał, ma „—”', () => {
+    // Jedna runda na grę, więc zawsze rozdaje A; B wygrywa 3 rundy, A 5
+    expect(komorki('rozdawal').map((k) => k.tekst)).toEqual(['8', '—'])
+    expect(komorki('rozdawal_wygrywa').map((k) => [k.tekst, k.liczba])).toEqual([['Gracz A', '5×'], ['—', undefined]])
+  })
+
+  it('trend poniżej 8 gier to „—”', () => {
+    expect(wiersz('trend').komorki.map((k) => k.tekst)).toEqual(Array(5).fill('—'))
   })
 })

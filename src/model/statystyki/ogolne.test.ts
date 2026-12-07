@@ -117,3 +117,18 @@ describe('najwięcej / najmniej', () => {
     expect(imiona(w.najmniej)).toEqual([['Gracz A', '0,0%', '0 / 2']])
   })
 })
+
+describe('długość gry i comebacki (4h-2)', () => {
+  it('najdłuższa: remis od najnowszej; najkrótsza; opis bez liczby rund', () => {
+    expect(o.dlugosc.map((r) => [r.klucz, r.wartosc])).toEqual([['najdluzsza', '5'], ['najkrotsza', '1']])
+    expect(o.dlugosc[0].wpisy.lista.map((w) => w.opis)).toEqual(['01.07.2024 · Miejsce X', '01.06.2024 · Miejsce X'])
+    expect(o.dlugosc[1].wpisy.lista.map((w) => w.kto)).toEqual(['Gracz C (−100)'])
+  })
+
+  it('comeback: gracz, gra i sumy w połowie oraz na koniec', () => {
+    // ga_1, po 2. rundzie: A −200, B 40 (ostatni); na koniec B 30, A 180
+    expect(o.comebacki).toEqual([
+      { id: 'ga_1:gc_b', kto: 'Gracz B', opis: '01.06.2024 · Miejsce X · rund: 5 · po 2. rundzie: 40, na koniec: 30' },
+    ])
+  })
+})

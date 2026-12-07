@@ -17,7 +17,9 @@ const gracz = (s: Statystyki, id: string) => s.gracze.find((g) => g.graczId === 
 const liczby = (s: Statystyki, id: string) => POZYCJE.map((p) => gracz(s, id).pozycje[p].liczba)
 const wierszePozycji = (gry: OpisGry[]) => {
   const dane = zbudujDane(gry)
-  return tabelaGraczy(policzStatystyki(przygotujGry(dane)), dane).sekcje.find((x) => x.sekcja === 'pozycje')!.wiersze
+  const sekcja = tabelaGraczy(policzStatystyki(przygotujGry(dane)), dane).sekcje.find((x) => x.sekcja === 'pozycje')!
+  // Bez średniej pozycji i comebacków – tu sprawdzamy same cztery pozycje
+  return sekcja.wiersze.filter((w) => w.opis.klucz.startsWith('pozycja_'))
 }
 
 describe('pozycje w grach', () => {

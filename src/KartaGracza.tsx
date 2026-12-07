@@ -62,7 +62,10 @@ export default function KartaGracza({ tabela, graczId, onGracz }: Props) {
               const wyroznienie =
                 k.wyroznienie === 'najlepszy' ? 'w-lider' : k.wyroznienie ? 'w-ostatni' : undefined
               return (
-                <div key={w.opis.klucz}>
+                <div
+                  key={w.opis.klucz}
+                  className={w.opis.format === 'forma' || w.opis.format === 'gracze' ? 'w-wiersz-szeroki' : undefined}
+                >
                   <dt>{w.opis.etykieta}</dt>
                   <dd className={wyroznienie}>
                     <Wartosc

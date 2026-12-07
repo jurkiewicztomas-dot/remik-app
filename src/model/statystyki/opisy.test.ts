@@ -34,6 +34,7 @@ function gracz(id: string, zmiany: Partial<StatystykiGracza> = {}): StatystykiGr
     regularnosc: null,
     comebacki: 0,
     gdyRozdawal: { rund: 0, wygrywa: { liczba: 0, graczIds: [] }, najwiecejPunktow: { liczba: 0, graczIds: [] } },
+    forma: { graczId: id, pozycje: [], wygraneRundy: 0, superWin: 0, win: 0, suma: 0, gier: 0, sredniaPozycja: null },
     ...zmiany,
   }
 }
@@ -54,6 +55,12 @@ describe('OPISY', () => {
       ['podsumowanie', 'suma', 'neutralny'],
       ['podsumowanie', 'gry', 'neutralny'],
       ['podsumowanie', 'rundy', 'neutralny'],
+      ['forma', 'forma_pozycje', 'neutralny'],
+      ['forma', 'forma_wygrane', 'wiecej_lepiej'],
+      ['forma', 'forma_super_win', 'wiecej_lepiej'],
+      ['forma', 'forma_win', 'wiecej_lepiej'],
+      ['forma', 'forma_suma', 'neutralny'],
+      ['forma', 'trend', 'neutralny'],
       ['zakonczenia', 'wygrane', 'wiecej_lepiej'],
       ['zakonczenia', 'super_win', 'wiecej_lepiej'],
       ['zakonczenia', 'win', 'wiecej_lepiej'],
@@ -61,16 +68,22 @@ describe('OPISY', () => {
       ['zakonczenia', 'bez_wyjscia', 'mniej_lepiej'],
       ['srednie', 'srednia_wyjscie', 'mniej_lepiej'],
       ['srednie', 'srednia_bez_wyjscia', 'mniej_lepiej'],
+      ['srednie', 'regularnosc', 'neutralny'],
       ['rekordy', 'max_runda', 'mniej_lepiej'],
       ['rekordy', 'max_gra', 'mniej_lepiej'],
       ['rekordy', 'min_gra', 'mniej_lepiej'],
+      ['pozycje', 'srednia_pozycja', 'mniej_lepiej'],
       ['pozycje', 'pozycja_1', 'wiecej_lepiej'],
       ['pozycje', 'pozycja_2', 'neutralny'],
       ['pozycje', 'pozycja_3', 'neutralny'],
       ['pozycje', 'pozycja_ostatnia', 'mniej_lepiej'],
-      ['joker', 'joker_losowal', 'neutralny'],
-      ['joker', 'joker_wylosowal', 'wiecej_lepiej'],
-      ['joker', 'joker_procent', 'wiecej_lepiej'],
+      ['pozycje', 'comebacki', 'wiecej_lepiej'],
+      ['stol', 'joker_losowal', 'neutralny'],
+      ['stol', 'joker_wylosowal', 'wiecej_lepiej'],
+      ['stol', 'joker_procent', 'wiecej_lepiej'],
+      ['stol', 'rozdawal', 'neutralny'],
+      ['stol', 'rozdawal_wygrywa', 'neutralny'],
+      ['stol', 'rozdawal_najwiecej', 'neutralny'],
       ['passy', 'passa_wygrane', 'wiecej_lepiej'],
       ['passy', 'passa_wyjscie', 'neutralny'],
       ['passy', 'passa_bez_wyjscia', 'mniej_lepiej'],
@@ -85,7 +98,7 @@ describe('OPISY', () => {
     const sekcje = SEKCJE.map((s) => s.sekcja)
     for (const o of OPISY) {
       expect(sekcje).toContain(o.sekcja)
-      expect(o.prog).toBe(o.sekcja === 'joker' ? 'joker' : 'rundy')
+      expect(o.prog).toBe(o.klucz.startsWith('joker') ? 'joker' : 'rundy')
     }
   })
 })

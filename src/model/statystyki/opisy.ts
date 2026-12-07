@@ -2,11 +2,25 @@
 // jak się nazywa, w której sekcji stoi i czy lepiej mieć jej mniej, czy więcej. Z opisu korzysta tabela,
 // później zakładka OGÓLNE i kreator statystyk (etap 6).
 import { miejsca } from '../obliczenia.ts'
+import { OKNO_FORMY, OKNO_TRENDU } from './forma.ts'
+import type { FormaGracza } from './forma.ts'
 import type { RodzajPassy, StatystykiGracza } from './silnik.ts'
 
 export type Kierunek = 'mniej_lepiej' | 'wiecej_lepiej' | 'neutralny'
-export type Sekcja = 'podsumowanie' | 'zakonczenia' | 'srednie' | 'rekordy' | 'pozycje' | 'passy' | 'joker'
-export type FormatStatystyki = 'liczba' | 'procent_z_liczba' | 'procent' | 'srednia' | 'rekord' | 'passa'
+export type Sekcja = 'podsumowanie' | 'forma' | 'zakonczenia' | 'srednie' | 'rekordy' | 'pozycje' | 'stol' | 'passy'
+export type FormatStatystyki =
+  | 'liczba'
+  | 'procent_z_liczba'
+  | 'procent'
+  | 'srednia'
+  | 'rekord'
+  | 'passa'
+  /** Kropki z pozycjami w ostatnich grach */
+  | 'forma'
+  /** Strzałka ▲▼ */
+  | 'trend'
+  /** Imiona (kto najczęściej) */
+  | 'gracze'
 
 export type KluczStatystyki =
   | 'pozycja'
@@ -14,6 +28,12 @@ export type KluczStatystyki =
   | 'suma'
   | 'gry'
   | 'rundy'
+  | 'forma_pozycje'
+  | 'forma_wygrane'
+  | 'forma_super_win'
+  | 'forma_win'
+  | 'forma_suma'
+  | 'trend'
   | 'wygrane'
   | 'super_win'
   | 'win'
@@ -21,13 +41,16 @@ export type KluczStatystyki =
   | 'bez_wyjscia'
   | 'srednia_wyjscie'
   | 'srednia_bez_wyjscia'
+  | 'regularnosc'
   | 'max_runda'
   | 'max_gra'
   | 'min_gra'
+  | 'srednia_pozycja'
   | 'pozycja_1'
   | 'pozycja_2'
   | 'pozycja_3'
   | 'pozycja_ostatnia'
+  | 'comebacki'
   | 'passa_wygrane'
   | 'passa_wyjscie'
   | 'passa_bez_wyjscia'
@@ -38,6 +61,9 @@ export type KluczStatystyki =
   | 'joker_losowal'
   | 'joker_wylosowal'
   | 'joker_procent'
+  | 'rozdawal'
+  | 'rozdawal_wygrywa'
+  | 'rozdawal_najwiecej'
 
 export interface OpisStatystyki {
   klucz: KluczStatystyki
@@ -54,11 +80,12 @@ export interface OpisStatystyki {
 /** Sekcje w kolejności wyświetlania */
 export const SEKCJE: { sekcja: Sekcja; tytul: string }[] = [
   { sekcja: 'podsumowanie', tytul: 'Podsumowanie' },
+  { sekcja: 'forma', tytul: 'Forma' },
   { sekcja: 'zakonczenia', tytul: 'Zakończenia rund' },
   { sekcja: 'srednie', tytul: 'Średnie' },
   { sekcja: 'rekordy', tytul: 'Rekordy' },
   { sekcja: 'pozycje', tytul: 'Pozycje w grach' },
-  { sekcja: 'joker', tytul: 'Joker' },
+  { sekcja: 'stol', tytul: 'Przy stole' },
   { sekcja: 'passy', tytul: 'Passy (z rzędu)' },
 ]
 
@@ -70,7 +97,7 @@ function opis(
   kierunek: Kierunek,
   wartosc: OpisStatystyki['wartosc'],
 ): OpisStatystyki {
-  return { klucz, etykieta, sekcja, format, kierunek, prog: sekcja === 'joker' ? 'joker' : 'rundy', wartosc }
+  return { klucz, etykieta, sekcja, format, kierunek, prog: klucz.startsWith('joker') ? 'joker' : 'rundy', wartosc }
 }
 
 /** Joker bez ani jednego losowania to brak danych, nie zero */
@@ -78,6 +105,12 @@ const zJokera = (g: StatystykiGracza, n: number) => (g.joker.losowal > 0 ? n : n
 
 /** Bez rund to brak danych; z rundami brak takiej passy to zero */
 const zPassy = (rodzaj: RodzajPassy) => (g: StatystykiGracza) => (g.rund > 0 ? (g.passy[rodzaj]?.dlugosc ?? 0) : null)
+
+/** Nieobecny w całym oknie formy nie ma czego porównywać */
+const zFormy = (pole: (f: FormaGracza) => number) => (g: StatystykiGracza) => (g.forma.gier > 0 ? pole(g.forma) : null)
+
+/** Wiersz, który nie jest liczbą (kropki, strzałka, imiona) – bez porównań */
+const bezWartosci = () => null
 
 /** Wiersze tabeli GRACZ w kolejności wyświetlania */
 export const OPISY: OpisStatystyki[] = [
@@ -87,6 +120,14 @@ export const OPISY: OpisStatystyki[] = [
   opis('gry', 'Gry', 'podsumowanie', 'liczba', 'neutralny', (g) => g.gier),
   opis('rundy', 'Rundy', 'podsumowanie', 'liczba', 'neutralny', (g) => g.rund),
 
+  opis('forma_pozycje', `Pozycje (${OKNO_FORMY} gry)`, 'forma', 'forma', 'neutralny', bezWartosci),
+  opis('forma_wygrane', `Wygrane rundy (${OKNO_FORMY} gry)`, 'forma', 'liczba', 'wiecej_lepiej', zFormy((f) => f.wygraneRundy)),
+  opis('forma_super_win', `Super win (${OKNO_FORMY} gry)`, 'forma', 'liczba', 'wiecej_lepiej', zFormy((f) => f.superWin)),
+  opis('forma_win', `Win (${OKNO_FORMY} gry)`, 'forma', 'liczba', 'wiecej_lepiej', zFormy((f) => f.win)),
+  opis('forma_suma', `Suma (${OKNO_FORMY} gry)`, 'forma', 'liczba', 'neutralny', zFormy((f) => f.suma)),
+  // Strzałka porównuje gracza z nim samym, więc bez pozycji „k z n”
+  opis('trend', `Trend (${OKNO_TRENDU} gier / wszystkie)`, 'forma', 'trend', 'neutralny', bezWartosci),
+
   opis('wygrane', 'Wygrane (super win + win)', 'zakonczenia', 'procent_z_liczba', 'wiecej_lepiej', (g) => g.wygrana.udzial),
   opis('super_win', 'Super win', 'zakonczenia', 'procent_z_liczba', 'wiecej_lepiej', (g) => g.sposoby.super_win.udzial),
   opis('win', 'Win', 'zakonczenia', 'procent_z_liczba', 'wiecej_lepiej', (g) => g.sposoby.win.udzial),
@@ -95,19 +136,25 @@ export const OPISY: OpisStatystyki[] = [
 
   opis('srednia_wyjscie', 'Śr. przy wyjściu', 'srednie', 'srednia', 'mniej_lepiej', (g) => g.srednia.wyjscie),
   opis('srednia_bez_wyjscia', 'Śr. przy bez wyjściu', 'srednie', 'srednia', 'mniej_lepiej', (g) => g.srednia.bezWyjscia),
+  opis('regularnosc', 'Regularność (odchylenie)', 'srednie', 'srednia', 'neutralny', (g) => g.regularnosc),
 
   opis('max_runda', 'Najwięcej pkt w rundzie', 'rekordy', 'rekord', 'mniej_lepiej', (g) => g.maxRunda?.punkty ?? null),
   opis('max_gra', 'Najwięcej pkt w grze', 'rekordy', 'rekord', 'mniej_lepiej', (g) => g.maxGra?.punkty ?? null),
   opis('min_gra', 'Najmniej pkt w grze', 'rekordy', 'rekord', 'mniej_lepiej', (g) => g.minGra?.punkty ?? null),
 
+  opis('srednia_pozycja', 'Średnia pozycja', 'pozycje', 'srednia', 'mniej_lepiej', (g) => g.sredniaPozycja),
   opis('pozycja_1', '1. pozycja', 'pozycje', 'procent_z_liczba', 'wiecej_lepiej', (g) => g.pozycje.pierwsza.udzial),
   opis('pozycja_2', '2. pozycja', 'pozycje', 'procent_z_liczba', 'neutralny', (g) => g.pozycje.druga.udzial),
   opis('pozycja_3', '3. pozycja', 'pozycje', 'procent_z_liczba', 'neutralny', (g) => g.pozycje.trzecia.udzial),
   opis('pozycja_ostatnia', 'Ostatnia pozycja', 'pozycje', 'procent_z_liczba', 'mniej_lepiej', (g) => g.pozycje.ostatnia.udzial),
+  opis('comebacki', 'Comebacki', 'pozycje', 'liczba', 'wiecej_lepiej', (g) => (g.rund > 0 ? g.comebacki : null)),
 
-  opis('joker_losowal', 'Losował', 'joker', 'liczba', 'neutralny', (g) => zJokera(g, g.joker.losowal)),
-  opis('joker_wylosowal', 'Wylosował', 'joker', 'liczba', 'wiecej_lepiej', (g) => zJokera(g, g.joker.wylosowal)),
-  opis('joker_procent', '% wylosowań', 'joker', 'procent', 'wiecej_lepiej', (g) => g.joker.udzial),
+  opis('joker_losowal', 'Joker: losował', 'stol', 'liczba', 'neutralny', (g) => zJokera(g, g.joker.losowal)),
+  opis('joker_wylosowal', 'Joker: wylosował', 'stol', 'liczba', 'wiecej_lepiej', (g) => zJokera(g, g.joker.wylosowal)),
+  opis('joker_procent', 'Joker: % wylosowań', 'stol', 'procent', 'wiecej_lepiej', (g) => g.joker.udzial),
+  opis('rozdawal', 'Rozdawał (rund)', 'stol', 'liczba', 'neutralny', (g) => g.gdyRozdawal.rund || null),
+  opis('rozdawal_wygrywa', 'Gdy rozdawał, wygrywa', 'stol', 'gracze', 'neutralny', bezWartosci),
+  opis('rozdawal_najwiecej', 'Gdy rozdawał, najwięcej pkt', 'stol', 'gracze', 'neutralny', bezWartosci),
 
   opis('passa_wygrane', 'Wygrane rundy', 'passy', 'passa', 'wiecej_lepiej', zPassy('wygrane')),
   opis('passa_wyjscie', 'Rundy z wyjściem', 'passy', 'passa', 'neutralny', zPassy('wyjscie')),

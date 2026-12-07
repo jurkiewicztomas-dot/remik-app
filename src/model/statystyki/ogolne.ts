@@ -8,20 +8,11 @@ import type { KluczStatystyki, Wyroznienie } from './opisy.ts'
 import { MIN_RUND_W_GRZE, ROZNICE, UDZIALY_W_GRZE } from './rekordyGier.ts'
 import type { RekordRoznicy, RodzajRoznicy, RodzajUdzialu } from './rekordyGier.ts'
 import type { RodzajPassy, Statystyki, StatystykiGracza } from './silnik.ts'
+import { skroc } from './skrot.ts'
+import type { Skrocona } from './skrot.ts'
 
-/** Tyle imion pokazujemy przy remisie; reszta to „+N” */
-const LIMIT = 3
-
-/** Lista skrócona do `LIMIT` pozycji i liczba tych, które się nie zmieściły */
-export interface Skrocona<T> {
-  lista: T[]
-  reszta: number
-}
-
-export const skroc = <T>(wszystkie: T[]): Skrocona<T> => ({
-  lista: wszystkie.slice(0, LIMIT),
-  reszta: Math.max(0, wszystkie.length - LIMIT),
-})
+export { skroc }
+export type { Skrocona }
 
 export interface PosiadaczRekordu {
   graczId: string
@@ -88,7 +79,7 @@ export interface WpisRekordu {
 }
 
 export interface RekordJednejGry {
-  klucz: RodzajUdzialu | RodzajRoznicy
+  klucz: RodzajUdzialu | RodzajRoznicy | 'najdluzsza' | 'najkrotsza'
   tytul: string
   /** Procent albo różnica punktów; „—”, gdy nie ma z czego policzyć */
   wartosc: string
@@ -98,6 +89,10 @@ export interface RekordJednejGry {
 export interface Ogolne {
   rekordy: RekordOgolny[]
   rekordyGry: RekordJednejGry[]
+  /** Najdłuższa i najkrótsza gra; osobno, bo nie wchodzą do losowej ciekawostki */
+  dlugosc: RekordJednejGry[]
+  /** Wszystkie comebacki, od najnowszej gry */
+  comebacki: WpisRekordu[]
   passy: RekordPassy[]
   skrajnosci: WierszSkrajnosci[]
 }
@@ -184,8 +179,9 @@ export function zestawienieOgolne(
 
   const miejsca = new Map(slowniki.lokalizacje.map((l) => [l.id, l.nazwa]))
   const imie = (graczId: string) => karty.get(graczId)!.imie
+  const nazwaMiejsca = (id: string | null) => (id && miejsca.get(id)) || BRAK
   const gdzie = (w: { data: string; lokalizacjaId: string | null; rundGry: number }) =>
-    `${dataPL(w.data)} · ${(w.lokalizacjaId && miejsca.get(w.lokalizacjaId)) || BRAK} · rund: ${w.rundGry}`
+    `${dataPL(w.data)} · ${nazwaMiejsca(w.lokalizacjaId)} · rund: ${w.rundGry}`
 
   const udzialy = UDZIALY_W_GRZE.map((klucz): RekordJednejGry => {
     const posiadacze = [...statystyki.rekordyGier.udzialy[klucz]].sort(
@@ -202,7 +198,7 @@ export function zestawienieOgolne(
   })
 
   // „Gracz A (−60) · Gracz C (185)” – od najniższej sumy, przy równych sumach alfabetycznie
-  const sumy = (r: RekordRoznicy) =>
+  const sumy = (r: Pick<RekordRoznicy, 'gracze'>) =>
     [...r.gracze]
       .sort((a, b) => a.suma - b.suma || imie(a.graczId).localeCompare(imie(b.graczId), 'pl'))
       .map((g) => `${imie(g.graczId)} (${liczbaPL(g.suma)})`)
@@ -216,6 +212,30 @@ export function zestawienieOgolne(
       wpisy: skroc(gry.map((r) => ({ id: r.graId, kto: sumy(r), opis: gdzie(r) }))),
     }
   })
+
+  const dlugosc = (
+    [
+      ['najdluzsza', 'Najdłuższa gra (rundy)'],
+      ['najkrotsza', 'Najkrótsza gra (rundy)'],
+    ] as const
+  ).map(([klucz, tytul]): RekordJednejGry => {
+    const gry = statystyki.rekordyGier.dlugosc[klucz]
+    return {
+      klucz,
+      tytul,
+      wartosc: gry.length ? String(gry[0].rundGry) : BRAK,
+      // Liczba rund to już wartość karty, więc w opisie zostają data i miejsce
+      wpisy: skroc(
+        gry.map((r) => ({ id: r.graId, kto: sumy(r), opis: `${dataPL(r.data)} · ${nazwaMiejsca(r.lokalizacjaId)}` })),
+      ),
+    }
+  })
+
+  const powroty = statystyki.comebacki.map((c): WpisRekordu => ({
+    id: `${c.graId}:${c.graczId}`,
+    kto: imie(c.graczId),
+    opis: `${gdzie(c)} · po ${c.poRundzie}. rundzie: ${liczbaPL(c.sumaWPolowie)}, na koniec: ${liczbaPL(c.suma)}`,
+  }))
 
   // Passy, tak jak rekordy, bez progu porównań
   const passy = TYTULY_PASS.map(([klucz, tytul]): RekordPassy => {
@@ -261,5 +281,5 @@ export function zestawienieOgolne(
     return { klucz, etykieta, najwiecej: strona(max, wiecejLepiej), najmniej: strona(min, !wiecejLepiej) }
   })
 
-  return { rekordy, rekordyGry: [...udzialy, ...roznice], passy, skrajnosci }
+  return { rekordy, rekordyGry: [...udzialy, ...roznice], dlugosc, comebacki: powroty, passy, skrajnosci }
 }

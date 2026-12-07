@@ -991,6 +991,20 @@
   font-weight: 400;
 }
 
+/* Strzałka trendu obok kropek; stała szerokość, żeby kropki stały w równej kolumnie */
+.w-trend {
+  display: inline-block;
+  width: 1.1em;
+  margin-left: 4px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* Kilka imion w jednej komórce – każde w swojej linii */
+.w-linie {
+  white-space: pre-line;
+}
+
 /* --- Pulpit: kafelki i linki --- */
 
 .w-kafelki {
@@ -1193,6 +1207,11 @@
   min-height: 36px;
   padding: 4px 6px;
   border-radius: 6px;
+}
+
+/* Kropki formy i imiona potrzebują więcej miejsca niż liczba */
+.w-gracz-sekcja dl > div.w-wiersz-szeroki {
+  grid-template-columns: 1fr auto 3.5em;
 }
 
 .w-gracz-sekcja dl > div:nth-child(even) {

@@ -1,10 +1,10 @@
 // Pulpit ekranu „Wyniki” (docs/wyniki.md, rozdz. 4): ranking z formą, kafelki i linki do szczegółów.
 // Tylko wyświetlanie – liczby przygotowuje model/statystyki/ (tabela.ts, forma.ts, pulpit.ts).
+import KropkiFormy from './KropkiFormy.tsx'
 import type { Forma } from './model/statystyki/forma.ts'
 import type { KartaGracza } from './model/statystyki/karty.ts'
 import type { Skrocona } from './model/statystyki/ogolne.ts'
 import type { Ciekawostka, GraczKafelka, NajlepszaForma, NajwiecejWygranych, OstatniaGra } from './model/statystyki/pulpit.ts'
-import type { LokataWGrze } from './model/statystyki/zbiorGier.ts'
 import Karta from './wyglad/Karta.tsx'
 import { Przycisk } from './wyglad/Przycisk.tsx'
 
@@ -51,7 +51,8 @@ export default function Pulpit(props: Props) {
                 </td>
                 <td>{g.suma}</td>
                 <td>
-                  <Kropki pozycje={forma.gracze.get(g.graczId)?.pozycje ?? []} />
+                  <KropkiFormy pozycje={forma.gracze.get(g.graczId)?.pozycje ?? []} />
+                  <Trend gracz={g} />
                 </td>
               </tr>
             ))}
@@ -123,19 +124,20 @@ export default function Pulpit(props: Props) {
   )
 }
 
-/** Forma: kropka na grę okna, najnowsza z prawej. W kropce cyfra pozycji – kolor nie jest jedyną informacją. */
-function Kropki({ pozycje }: { pozycje: (LokataWGrze | null)[] }) {
-  const opis = pozycje.map((p) => p?.pozycja ?? 'bez rund').join(', ')
+const OPISY_TRENDU = { lepiej: 'w górę', gorzej: 'w dół', bez_zmian: 'bez zmian' }
+
+/** Strzałka trendu (ostatnie 5 gier wobec wszystkich); „—” poniżej 8 gier. Szary wiersz bez kolorów. */
+function Trend({ gracz }: { gracz: KartaGracza }) {
+  const { trend, porownywalny } = gracz
+  const kolor =
+    !porownywalny || !trend ? '' : trend.kierunek === 'lepiej' ? ' w-lider' : trend.kierunek === 'gorzej' ? ' w-ostatni' : ''
   return (
-    <span className="w-forma" role="img" aria-label={`Forma: ${opis}`}>
-      {pozycje.map((p, i) => (
-        <span
-          key={i}
-          className={!p ? 'w-forma-brak' : p.pozycja === 1 ? 'w-forma-pierwsza' : p.ostatnia ? 'w-forma-ostatnia' : undefined}
-        >
-          {p?.pozycja ?? '–'}
-        </span>
-      ))}
+    <span
+      className={`w-trend${kolor}`}
+      role="img"
+      aria-label={`Trend: ${trend ? OPISY_TRENDU[trend.kierunek] : 'za mało gier'}`}
+    >
+      {trend?.znak ?? '—'}
     </span>
   )
 }

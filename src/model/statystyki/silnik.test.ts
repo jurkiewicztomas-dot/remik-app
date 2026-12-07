@@ -91,6 +91,17 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       },
       joker: { losowal: 1, wylosowal: 0, udzial: 0 },
       sredniaPozycja: 2, // pozycje 2, 1, 3
+      // Zbiór ma 3 gry, więc okno formy to wszystkie
+      forma: {
+        graczId: 'gc_a',
+        pozycje: [{ pozycja: 2, ostatnia: false }, { pozycja: 1, ostatnia: false }, { pozycja: 3, ostatnia: true }],
+        wygraneRundy: 2,
+        superWin: 0,
+        win: 2,
+        suma: 270,
+        gier: 3,
+        sredniaPozycja: 2,
+      },
       trend: null, // tylko 3 gry
       // pod pierwiastkiem: 5 · 97 500 − 270² = 414 600; √414 600 / 5 = √16 584
       regularnosc: expect.closeTo(128.779, 3),
@@ -158,6 +169,16 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       graczId: 'gc_f',
       gier: 1,
       rund: 0,
+      forma: {
+        graczId: 'gc_f',
+        pozycje: [null, null, null],
+        wygraneRundy: 0,
+        superWin: 0,
+        win: 0,
+        suma: 0,
+        gier: 0,
+        sredniaPozycja: null,
+      },
       suma: 0,
       pozycja: null,
       porownywalny: false,

@@ -2,6 +2,8 @@
 // Z tych samych tekstów korzysta tabela porównawcza (tabela.ts), więc liczby w obu miejscach są identyczne.
 // Silnik liczy (jak formuły w Excelu), ten plik formatuje (jak format komórek), ekran tylko wyświetla.
 import type { DaneRemika, StatusRundy } from '../typy.ts'
+import type { Trend } from './forma.ts'
+import type { Najczesciej } from './rozdawanie.ts'
 import { PASSY, porownajWRankingu, POZYCJE, STATUSY } from './silnik.ts'
 import type {
   NajwyzszyWynik,
@@ -13,6 +15,8 @@ import type {
   Statystyki,
   StatystykiGracza,
 } from './silnik.ts'
+import { skroc } from './skrot.ts'
+import type { LokataWGrze } from './zbiorGier.ts'
 
 /** Pokazywane zamiast wartości, której nie ma z czego policzyć */
 export const BRAK = '—'
@@ -88,6 +92,29 @@ export interface PassaNaKarcie {
   okres: string
 }
 
+export interface TrendNaKarcie {
+  znak: '▲' | '▼' | '='
+  kierunek: Trend['kierunek']
+  /** „1,8 / 2,3”: średnia pozycja z ostatnich gier i ze wszystkich */
+  srednie: string
+}
+
+export interface FormaNaKarcie {
+  /** Po jednej na grę okna, od najstarszej */
+  pozycje: (LokataWGrze | null)[]
+  /** „—”, gdy gracz nie grał w żadnej grze okna */
+  wygrane: string
+  superWin: string
+  win: string
+  suma: string
+}
+
+/** Kto najczęściej: imiona w osobnych liniach i liczba rund */
+export interface NajczesciejNaKarcie {
+  imiona: string
+  liczba: number
+}
+
 export interface KartaGracza {
   graczId: string
   imie: string
@@ -110,7 +137,17 @@ export interface KartaGracza {
   passy: Record<RodzajPassy, PassaNaKarcie | null>
   /** Wszystko „—”, gdy brak rund z informacją o Jokerze */
   joker: { losowal: string; wylosowal: string; procent: string }
+  forma: FormaNaKarcie
+  /** null poniżej 8 gier */
+  trend: TrendNaKarcie | null
+  sredniaPozycja: string
+  regularnosc: string
+  comebacki: string
+  /** null, gdy gracz nie rozdawał w żadnej rundzie ze znanym rozdającym */
+  gdyRozdawal: { rund: number; wygrywa: NajczesciejNaKarcie | null; najwiecejPunktow: NajczesciejNaKarcie | null } | null
 }
+
+const ZNAKI_TRENDU = { lepiej: '▲', gorzej: '▼', bez_zmian: '=' } as const
 
 /** „1. Gracz A”; poniżej progu „— Gracz A” */
 export const nazwaZPozycja = (k: KartaGracza): string => `${k.pozycja === null ? BRAK : `${k.pozycja}.`} ${k.imie}`
@@ -151,7 +188,16 @@ export function kartyGraczy(
     }
   }
 
+  const najczesciej = (n: Najczesciej): NajczesciejNaKarcie | null => {
+    if (n.liczba === 0) return null
+    const { lista, reszta } = skroc(
+      n.graczIds.map((id) => imiona.get(id) ?? '?').sort((a, b) => a.localeCompare(b, 'pl')),
+    )
+    return { imiona: [...lista, ...(reszta ? [`+${reszta}`] : [])].join('\n'), liczba: n.liczba }
+  }
+
   const karta = (g: StatystykiGracza): KartaGracza => {
+    const wOknie = (n: number) => (g.forma.gier > 0 ? liczbaPL(n) : BRAK)
     const procenty = dziesiateProcenta(STATUSY.map((st) => g.sposoby[st].liczba))
     const procent = (st: StatusRundy) => procenty[STATUSY.indexOf(st)]
     // Wygrana = suma pokazanych procentów super win i win, żeby liczby na karcie się zgadzały
@@ -193,6 +239,29 @@ export function kartyGraczy(
               losowal: String(losowal),
               wylosowal: String(wylosowal),
               procent: procentPL(Math.round((wylosowal * 1000) / losowal)),
+            },
+      forma: {
+        pozycje: g.forma.pozycje,
+        wygrane: wOknie(g.forma.wygraneRundy),
+        superWin: wOknie(g.forma.superWin),
+        win: wOknie(g.forma.win),
+        suma: wOknie(g.forma.suma),
+      },
+      trend: g.trend && {
+        znak: ZNAKI_TRENDU[g.trend.kierunek],
+        kierunek: g.trend.kierunek,
+        srednie: `${sredniaPL(g.trend.ostatnie)} / ${sredniaPL(g.trend.ogolem)}`,
+      },
+      sredniaPozycja: sredniaPL(g.sredniaPozycja),
+      regularnosc: sredniaPL(g.regularnosc),
+      comebacki: g.rund > 0 ? String(g.comebacki) : BRAK,
+      gdyRozdawal:
+        g.gdyRozdawal.rund === 0
+          ? null
+          : {
+              rund: g.gdyRozdawal.rund,
+              wygrywa: najczesciej(g.gdyRozdawal.wygrywa),
+              najwiecejPunktow: najczesciej(g.gdyRozdawal.najwiecejPunktow),
             },
     }
   }

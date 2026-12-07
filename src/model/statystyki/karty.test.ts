@@ -99,6 +99,17 @@ describe('kartyGraczy', () => {
         ostatnia: JEDNA,
       },
       joker: { losowal: '1', wylosowal: '0', procent: '0,0%' },
+      forma: { pozycje: [{ pozycja: 3, ostatnia: true }], wygrane: '1', superWin: '1', win: '0', suma: '30' },
+      trend: null, // jedna gra
+      sredniaPozycja: '3,0',
+      regularnosc: '80,4', // √(3 · 19 700 − 30²) / 3 = √58 200 / 3
+      comebacki: '0', // po 1. rundzie ostatni był C, nie A
+      // A rozdawał w rundzie 1: wygrał A (−100), najwięcej miał C (100)
+      gdyRozdawal: {
+        rund: 1,
+        wygrywa: { imiona: 'Gracz A', liczba: 1 },
+        najwiecejPunktow: { imiona: 'Gracz C', liczba: 1 },
+      },
     })
   })
 
