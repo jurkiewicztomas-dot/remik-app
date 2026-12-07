@@ -13,8 +13,8 @@ wygląd, rozmieszczenie i nawigację.
 |---|---|---|
 | Inwentaryzacja i plan | spis elementów, pytania, plan | ✅ zaakceptowane 07.12.2026 |
 | W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | ✅ 0.10.1 – przetestowany na iPhonie i zaakceptowany |
-| W2 | ekran główny | wdrożony w 0.10.2, poprawki 0.10.3 – czeka na „OK” |
-| W3 | widok HISTORIA | następny (po „OK”) |
+| W2 | ekran główny | ✅ 0.10.2, poprawki 0.10.3 – przetestowany na iPhonie i zaakceptowany |
+| W3 | widok HISTORIA | wdrożony w 0.10.4 – czeka na „OK” |
 | W4 | restyling pozostałych widoków | |
 | W5 | PWA: ikona i kolory | |
 
@@ -211,6 +211,17 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
   - HISTORIA: przycisk „Aktualizuj”. Bez nowej logiki: wysyła kolejkę, potem pobiera; z arkusza
     wchodzą tylko rekordy, których telefon nie ma albo które są nowsze (`zmieniono`).
   - W W3 rozmieścić „Aktualizuj” obok IMPORT.
+- 07.12.2026: W2 (oraz kroki 4b i 4c statystyk) przetestowane na iPhonie i zaakceptowane przez właściciela.
+- 07.12.2026 (W3):
+  - IMPORT w nagłówku; „Aktualizuj” tuż pod nim, w jednym wierszu z filtrem grupy (dwie pigułki
+    w nagłówku nie mieszczą się na iPhonie SE obok wyśrodkowanego tytułu).
+  - Jedna biała karta na grę, klikalna cała (gdy gra ma ekran). Filtr zostaje listą rozwijaną,
+    bo liczba grup nie jest z góry znana.
+  - Według rozdz. 1 specyfikacji: 1. miejsce granatem, ostatnie czerwienią (nowość w tym widoku;
+    numer miejsca zostaje, więc kolor nie jest jedyną informacją).
+  - Znaczek „w toku” i „R” to komponent `Chip` – znika błąd jasnego napisu na złotym tle.
+  - Style listy gier usunięte z `index.css`; nowe klasy `w-` w `komponenty.css` (w tym `w-pole`
+    pod formularze w W4).
 
 ## 9. Świadome odstępstwa od specyfikacji wyglądu
 

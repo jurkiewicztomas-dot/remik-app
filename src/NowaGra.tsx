@@ -99,7 +99,7 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
       </header>
 
       {grupy.length === 0 ? (
-        <p className="pusto">Nie ma jeszcze żadnej grupy. Wczytaj dane (HISTORIA → „Importuj”) albo pobierz je z arkusza.</p>
+        <p className="pusto">Nie ma jeszcze żadnej grupy. Wczytaj dane (HISTORIA → IMPORT) albo pobierz je z arkusza.</p>
       ) : (
         <form className="formularz" onSubmit={utworz}>
           <label className="pole" htmlFor="ng-grupa">

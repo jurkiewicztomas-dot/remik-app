@@ -1,12 +1,16 @@
-// Ekran HISTORIA: lista rozegranych gier z filtrem grupy, aktualizacją z arkusza i importem (przeniesiona z ekranu głównego
-// bez przerabiania; nowy układ w kroku W3). Stan trzyma App.tsx, żeby nie ginął po wyjściu z ekranu.
+// Ekran HISTORIA: lista rozegranych gier z filtrem grupy, aktualizacją z arkusza i importem.
+// Stan trzyma App.tsx, żeby nie ginął po wyjściu z ekranu.
 import { useMemo } from 'react'
 import type { ChangeEvent } from 'react'
 import { listaGier } from './model/listaGier.ts'
+import type { PozycjaListyGier } from './model/listaGier.ts'
 import type { DaneRemika } from './model/typy.ts'
 import { useStanSynchronizacji } from './sync/useStanSynchronizacji.ts'
+import Chip from './wyglad/Chip.tsx'
 import Ekran from './wyglad/Ekran.tsx'
+import Karta from './wyglad/Karta.tsx'
 import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
+import { Przycisk, PrzyciskPliku } from './wyglad/Przycisk.tsx'
 
 /** "2024-03-01" → "01.03.2024" */
 const dataPL = (data: string) => data.split('-').reverse().join('.')
@@ -45,84 +49,128 @@ export default function Historia({
 
   return (
     <Ekran>
-      <NaglowekPodstrony tytul="Historia" onWroc={onWroc} />
+      <NaglowekPodstrony
+        tytul="Historia"
+        onWroc={onWroc}
+        akcja={
+          <PrzyciskPliku accept=".json,application/json" onChange={onImport} disabled={trwaImport}>
+            {trwaImport ? 'Wczytuję…' : 'Import'}
+          </PrzyciskPliku>
+        }
+      />
 
-      <div className="przyciski">
-        <button type="button" className="przycisk" onClick={onAktualizuj} disabled={pobieranie}>
-          {pobieranie ? 'Aktualizuję…' : 'Aktualizuj'}
-        </button>
-        <label className={`przycisk${trwaImport ? ' wylaczony' : ''}`}>
-          {trwaImport ? 'Wczytuję…' : 'Importuj'}
-          <input type="file" accept=".json,application/json" onChange={onImport} disabled={trwaImport} hidden />
-        </label>
-      </div>
-
-      {komunikat && <p className="komunikat">{komunikat}</p>}
-
-      {grupy.length > 0 && (
-        <label className="filtr">
-          Grupa:{' '}
-          <select value={grupaId ?? ''} onChange={(e) => onGrupa(e.target.value || null)}>
-            <option value="">wszystkie</option>
+      <div className="w-historia-narzedzia">
+        {grupy.length > 0 && (
+          <select
+            className="w-pole"
+            aria-label="Grupa"
+            value={grupaId ?? ''}
+            onChange={(e) => onGrupa(e.target.value || null)}
+          >
+            <option value="">Wszystkie grupy</option>
             {grupy.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.nazwa}
               </option>
             ))}
           </select>
-          <span className="licznik">gier: {gry.length}</span>
-        </label>
+        )}
+        <Przycisk wariant="maly" onClick={onAktualizuj} disabled={pobieranie}>
+          {pobieranie ? 'Aktualizuję…' : 'Aktualizuj'}
+        </Przycisk>
+      </div>
+
+      {komunikat && (
+        <Karta className="w-historia-komunikat" role="status">
+          {komunikat}
+        </Karta>
       )}
 
-      {dane && gry.length === 0 && (
-        <p className="pusto">Brak gier. Wczytaj historię przyciskiem „Importuj”.</p>
-      )}
+      {grupy.length > 0 && <p className="w-podpis">gier: {gry.length}</p>}
 
-      <ul className="gry">
+      {dane && gry.length === 0 && <p className="w-pusto">Brak gier. Wczytaj historię przyciskiem IMPORT.</p>}
+
+      <ul className="w-lista">
         {gry.map((g) => (
-          <li key={g.graId} className="gra">
-            <div className="gra-opis">
-              <strong>{dataPL(g.data)}</strong>
-              {g.lokalizacja && <span>{g.lokalizacja}</span>}
-              {grupaId === null && <span>{g.grupa}</span>}
-              <span>rund: {g.rund}</span>
-              {g.status === 'w_toku' && <span className="znaczek-w-toku">w toku</span>}
-            </div>
-            {g.status === 'w_toku' && g.rund === 0 && g.przyStole.length > 0 ? (
-              // Gra bez rund: nie ma jeszcze miejsc (same zera), więc pokazujemy kolejność przy stole
-              <ol className="stol" aria-label="Kolejność przy stole">
-                {g.przyStole.map((imie, i) => (
-                  <li key={imie}>
-                    {i + 1}. {imie}
-                    {i === 0 && <span className="rozdajacy">R</span>}
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <ol className="wyniki">
-                {g.wyniki.map((w) => (
-                  <li key={w.graczId} className={w.miejsce === 1 ? 'zwyciezca' : undefined}>
-                    <span className="miejsce">{w.miejsce}.</span>
-                    <span className="imie">{w.imie}</span>
-                    <span className="suma">{punkty(w.suma)}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-            {/* Ekran gry mają tylko gry z aplikacji (znana kolejność przy stole); zakończona – do podglądu,
-                wznowienia (do 24 h od założenia) i usunięcia */}
-            {g.przyStole.length > 0 && (
-              <button
-                type="button"
-                className={`przycisk maly przycisk-gry${g.status === 'w_toku' ? '' : ' drugi'}`}
-                onClick={() => onOtworzGre(g.graId)}
-              >
-                {g.status === 'w_toku' ? 'Otwórz grę' : 'Pokaż grę'}
-              </button>
-            )}
+          <li key={g.graId}>
+            <KartaGry gra={g} pokazGrupe={grupaId === null} onOtworz={onOtworzGre} />
           </li>
         ))}
       </ul>
     </Ekran>
+  )
+}
+
+function KartaGry({
+  gra: g,
+  pokazGrupe,
+  onOtworz,
+}: {
+  gra: PozycjaListyGier
+  pokazGrupe: boolean
+  onOtworz: (graId: string) => void
+}) {
+  // Ekran gry mają tylko gry z aplikacji (znana kolejność przy stole); zakończona – do podglądu,
+  // wznowienia (do 24 h od założenia) i usunięcia
+  const maEkran = g.przyStole.length > 0
+  const wToku = g.status === 'w_toku'
+  // Gra bez rund: nie ma jeszcze miejsc (same zera), więc pokazujemy kolejność przy stole
+  const samStol = wToku && g.rund === 0 && maEkran
+  const ostatnieMiejsce = Math.max(...g.wyniki.map((w) => w.miejsce))
+
+  return (
+    // Dotknąć można całej karty; przycisk w środku nie ma własnego onClick – jego kliknięcie
+    // „wypływa” do karty (dzięki temu działa też z klawiatury i nie otwiera gry dwa razy)
+    <Karta
+      className={maEkran ? 'w-gra w-gra--klikalna' : 'w-gra'}
+      onClick={maEkran ? () => onOtworz(g.graId) : undefined}
+    >
+      <div className="w-gra-opis">
+        <strong>{dataPL(g.data)}</strong>
+        {g.lokalizacja && <span>{g.lokalizacja}</span>}
+        {pokazGrupe && <span>{g.grupa}</span>}
+        <span>rund: {g.rund}</span>
+        {wToku && (
+          <Chip kolor="zielen" wypelniony>
+            w toku
+          </Chip>
+        )}
+      </div>
+
+      {samStol ? (
+        <ol className="w-gra-stol" aria-label="Kolejność przy stole">
+          {g.przyStole.map((imie, i) => (
+            <li key={imie}>
+              {i + 1}. {imie}
+              {i === 0 && (
+                <Chip kolor="zielen" kolko title="Rozdaje w rundzie 1">
+                  R
+                </Chip>
+              )}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <ol className="w-gra-wyniki">
+          {g.wyniki.map((w) => (
+            <li
+              key={w.graczId}
+              // Mniej punktów = lepiej: granat dla lidera, czerwień dla ostatniego miejsca
+              className={w.miejsce === 1 ? 'w-lider' : w.miejsce === ostatnieMiejsce ? 'w-ostatni' : undefined}
+            >
+              <span>{w.miejsce}.</span>
+              <span>{w.imie}</span>
+              <span>{punkty(w.suma)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {maEkran && (
+        <Przycisk wariant="maly" className={wToku ? 'w-przycisk--pelny' : undefined}>
+          {wToku ? 'Otwórz grę' : 'Pokaż grę'}
+        </Przycisk>
+      )}
+    </Karta>
   )
 }

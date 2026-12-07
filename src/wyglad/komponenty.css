@@ -358,3 +358,144 @@
   opacity: 0.4;
   cursor: default;
 }
+
+/* --- Przycisk i pole na białej karcie / formularzu (rozdz. 8 i 9) --- */
+
+/* Mała pigułka na białej karcie: biała obwódka by znikła, więc zielona */
+.w-karta .w-przycisk--maly {
+  border-color: var(--zielen-tekst);
+  color: var(--zielen-tekst);
+}
+
+.w-karta .w-przycisk--maly.w-przycisk--pelny {
+  background: var(--zielen-tekst);
+  color: var(--bialy);
+}
+
+/* 16px – mniejsza czcionka powoduje automatyczne powiększanie strony na iPhonie */
+.w-pole {
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--promien-pola);
+  background-color: var(--bialy);
+  color: var(--zielen-tekst);
+  font-family: var(--czcionka-tresc);
+  font-size: 16px;
+}
+
+/* --- Teksty wprost na zielonym tle --- */
+
+.w-podpis {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--bialy-60);
+  text-align: right;
+}
+
+.w-pusto {
+  margin: 32px 0 0;
+  text-align: center;
+  color: var(--bialy-60);
+}
+
+/* --- HISTORIA --- */
+
+.w-historia-narzedzia {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.w-historia-narzedzia .w-pole {
+  flex: 1;
+}
+
+.w-historia-narzedzia .w-przycisk {
+  margin-left: auto;
+}
+
+.w-historia-komunikat {
+  margin-top: 12px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.w-lista {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.w-gra {
+  font-size: 15px;
+}
+
+/* cursor: pointer jest też potrzebny, żeby iPhone traktował kartę jak coś klikalnego */
+.w-gra--klikalna {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.w-gra--klikalna:active {
+  background: var(--szary-wiersz);
+}
+
+.w-gra-opis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.w-gra-wyniki,
+.w-gra-stol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wiersz wyniku: miejsce | imię | suma */
+.w-gra-wyniki li {
+  display: grid;
+  grid-template-columns: 1.8em 1fr auto;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+.w-gra-wyniki li:nth-child(even) {
+  background: var(--szary-wiersz);
+}
+
+.w-gra-wyniki .w-lider {
+  color: var(--granat);
+  font-weight: 700;
+}
+
+.w-gra-wyniki .w-ostatni {
+  color: var(--czerwien);
+}
+
+.w-gra-stol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.w-gra-stol li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.w-gra > .w-przycisk {
+  display: flex;
+  width: fit-content;
+  margin: 12px 0 0 auto;
+}

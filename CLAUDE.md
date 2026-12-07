@@ -89,8 +89,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Nowe ekrany tylko z komponentów wspólnych, bez kolorów na sztywno.
 - `index.css` to style widoków sprzed 4W – nic tam nie dodajemy, kasujemy przy przerabianiu widoków.
 - Zasady „kolory tylko w `tokeny.css`” i „nowe ekrany z komponentów wspólnych” będą w pełni spełnione
-  dopiero po W3–W5: dziś `index.html` i `vite.config.ts` mają kolory na sztywno, a `Historia.tsx` i inne
-  widoki stare style.
+  dopiero po W3–W5: dziś `index.html` i `vite.config.ts` mają kolory na sztywno, a pozostałe widoki
+  (poza ekranem głównym i HISTORIĄ) stare style.
 - Świadome odstępstwa od specyfikacji: [`docs/etap-4w.md`](docs/etap-4w.md), rozdz. 9.
 - W 4W przełączanie widoków (`widok` w `App.tsx`) zostaje – przed zmianą nawigacji pytaj.
 
@@ -299,11 +299,11 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
 3. Gra na żywo i synchronizacja ✅ (3.1–3.7; telefon na właściwym arkuszu „Remik”, codzienna kopia
    włączona, test „nowego telefonu” przeszedł)
 4. Statystyki
-   Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ w kodzie (0.9.0), 4c Grupowe/Gracze ✅
-   w kodzie (0.10.0) – test 4b i 4c na iPhonie czeka; 4d Miejsca, 4e ciekawostki, 4f nowe statystyki.
+   Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅
+   (0.10.0) – 4b i 4c sprawdzone na iPhonie; 4d Miejsca, 4e ciekawostki, 4f nowe statystyki.
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), potem 4d–4f.
-   Etap 4W: W1 fundament ✅ (0.10.1); W2 ekran główny wdrożony (0.10.2, poprawki 0.10.3), **czeka na „OK”**;
-   następny W3 – szczegóły i postęp w `docs/etap-4w.md`.
+   Etap 4W: W1 fundament ✅ (0.10.1); W2 ekran główny ✅ (0.10.2, poprawki 0.10.3);
+   W3 HISTORIA wdrożona (0.10.4), **czeka na „OK”**; następny W4 – szczegóły i postęp w `docs/etap-4w.md`.
    Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
