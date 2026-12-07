@@ -64,7 +64,7 @@ Wierne odwzorowanie wzoru:
 - Tytuły: NOWA GRA, WYNIKI, HISTORIA, USTAWIENIA; ekran gry: data i miejsce.
 - Wstecz z gry otwartej z HISTORII wraca do HISTORII.
 - HISTORIA pokazuje też komunikat o wyniku importu i błąd otwarcia bazy.
-- Przełączniki zakładek (np. Globalne | Grupowe): biała „pigułka” podzielona na segmenty; wybrany segment wypełniony `--zielen-tekst` z białym tekstem.
+- Przełączniki zakładek (np. Grupowe | Globalne): biała „pigułka” podzielona na segmenty; wybrany segment wypełniony `--zielen-tekst` z białym tekstem.
 
 ## 7. Karty, tabele, listy
 - Kontenery danych: białe karty, `border-radius: 18px`, wewnętrzny margines 16 px, tekst `--zielen-tekst`.

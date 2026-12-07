@@ -52,7 +52,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
   `silnik.ts`: `policzStatystyki`, `karty.ts`: teksty kart graczy, `daneTestowe.ts`: fikcyjne gry do testów).
-- `src/Statystyki.tsx` – ekran statystyk (przełącznik Grupowe | Globalne, domyślnie Grupowe; rozwijana karta na gracza).
+- `src/Statystyki.tsx` – ekran „Wyniki” (przełącznik Grupowe | Globalne, domyślnie Grupowe; domyślna grupa =
+  grupa ostatniej gry; rozwijana karta na gracza).
 - `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`).
 - `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
   (logika: `src/model/wpisRundy.ts`, `src/model/zmianyGry.ts`).
@@ -87,6 +88,11 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   `Przycisk` / `PrzyciskPliku`, `Karta`, `Chip`, `PrzelacznikSegmentowy`.
 - Nowe ekrany tylko z komponentów wspólnych, bez kolorów na sztywno.
 - `index.css` to style widoków sprzed 4W – nic tam nie dodajemy, kasujemy przy przerabianiu widoków.
+- Zasady „kolory tylko w `tokeny.css`” i „nowe ekrany z komponentów wspólnych” będą w pełni spełnione
+  dopiero po W3–W5: dziś `index.html` i `vite.config.ts` mają kolory na sztywno, a `Historia.tsx` i inne
+  widoki stare style.
+- Świadome odstępstwa od specyfikacji: [`docs/etap-4w.md`](docs/etap-4w.md), rozdz. 9.
+- W 4W przełączanie widoków (`widok` w `App.tsx`) zostaje – przed zmianą nawigacji pytaj.
 
 ## Komendy
 
@@ -111,6 +117,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   i zgodzie właściciela. Git commituje z adresu noreply GitHuba (już skonfigurowane).
   **Wyjątek na czas etapu 4W:** po każdym kroku commit i push bez pytania (po udanym buildzie
   i testach), z listą zmienionych plików; następny krok dopiero po „OK” właściciela.
+  Zamknięcie 4W = wersja 0.11.0.
 - Service workera (offline) nie da się sprawdzić w przeglądarce wbudowanej w Claude –
   testować na iPhonie (tryb samolotowy) po publikacji.
 - Adres: `https://jurkiewicztomas-dot.github.io/remik-app/`.
@@ -139,7 +146,7 @@ Każdy rekord ma też: `utworzono`, `zmieniono` (ISO UTC, przy konflikcie wygryw
 Zasady:
 
 - Sumy, miejsca i składy liczone z rund / `gra_gracze` – nigdy nie przechowywane.
-- Wiele grup od początku. **Grupa** = paczka organizująca grę (lista graczy, progi, gość);
+- Wiele grup od początku. **Grupa** = paczka organizująca grę (lista graczy, progi);
   **skład** = faktyczni gracze gry (bywa inny niż grupa). Do gry można dodać dowolnego gracza.
 - ID: losowe z przedrostkiem (`gr_`, `gc_`, `lk_`, `ga_`); tabele łączące mają ID złożone
   (`grupaId:graczId`, `graId:graczId`, `graId:nrRundy:graczId`). ID nie może być datą.
@@ -229,7 +236,7 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
 
 - Jeden silnik `policzStatystyki(gry)` w `src/model/statystyki/silnik.ts` (bez Reacta – baza pod kreator
-  w etapie 7). Widoki różnią się TYLKO zbiorem gier: `filtrujGry(przygotujGry(dane), { grupaId?, lokalizacjaId? })`.
+  w etapie 6). Widoki różnią się TYLKO zbiorem gier: `filtrujGry(przygotujGry(dane), { grupaId?, lokalizacjaId? })`.
 - Definicje w skrócie: liczą się tylko gry zakończone i nieusunięte rundy; gry gracza = gry, w których jest
   w `gra_gracze`, rundy = jego wiersze `rundy_wyniki`; ranking = suma rosnąco, remis 1, 1, 3, 4 (we wszystkich
   widokach); cztery udziały sposobów = 100%, „wygrana” (super win + win) osobno; maksima z datą i miejscem,
@@ -248,7 +255,8 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
   - inne wartości → blokować.
 - W każdej rundzie dokładnie jeden gracz ma win albo super win (oba = wygrana runda,
   różnią się sposobem wygrania i punktami).
-- Progi statusów są ustawieniem grupy organizującej grę (powyżej wartości domyślne).
+- Progi statusów są ustawieniem grupy organizującej grę (powyżej wartości domyślne); ekranu do ich
+  zmiany jeszcze nie ma (etap 5).
 - Status ustawia aplikacja na podstawie punktów – nie wybiera się go ręcznie.
 - Poprawna runda: każdy gracz gry ma dokładnie jeden wynik (liczba całkowita), numery rund 1, 2, 3… bez luk.
 - Rozdający: kolejność przy stole wpisywana **przy zakładaniu gry**, w kierunku rozdawania;
@@ -261,11 +269,15 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
 - Wpisywanie rundy: przyciski SUPER WIN / WIN przy graczach, reszcie wpisuje się punkty,
   „Zapisz” aktywne tylko dla poprawnej rundy.
 
-## Gość
+## Role: Admin i Gracz (PLAN – etap 7, niezaimplementowane)
 
-- Dostęp przez link z kodem gry.
-- Widzi tylko pola punktów bieżącej rundy.
-- Używa osobnego, ograniczonego klucza.
+Dziś w kodzie: jeden klucz bez ról, konflikt rozstrzyga nowszy `zmieniono`, `pobierz` zwraca wszystko.
+Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
+
+- **Admin** (właściciel) może wszystko. **Gracz** przegląda HISTORIA i WYNIKI wszystkich grup, a w grze
+  w toku zapisuje, poprawia i cofa rundy oraz kończy grę. Reszta tylko admin. Role sprawdza serwer.
+- Kod zaproszenia (adres API + klucz), osobny klucz na osobę (imię i rola), unieważniany pojedynczo.
+- Zmiany w grze: zapis warunkowy na serwerze (`gry.wersja`, blokada, `idOperacji`), tylko z internetem.
 
 ## BEZPIECZEŃSTWO (repo jest publiczne)
 
@@ -287,14 +299,14 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
 3. Gra na żywo i synchronizacja ✅ (3.1–3.7; telefon na właściwym arkuszu „Remik”, codzienna kopia
    włączona, test „nowego telefonu” przeszedł)
 4. Statystyki
-   Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅ (0.10.0),
-   4d Miejsca, 4e ciekawostki, 4f nowe statystyki.
-   Kolejność dalszych prac: etap 4W (nowy wygląd, kroki W1–W5) → 4d, 4e, 4f.
-   Etap 4W: W1 fundament ✅ (0.10.1), W2 ekran główny ✅ (0.10.2, poprawki 0.10.3), **następny krok W3** (po „OK”
-   właściciela) – szczegóły i postęp w `docs/etap-4w.md`.
+   Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ w kodzie (0.9.0), 4c Grupowe/Gracze ✅
+   w kodzie (0.10.0) – test 4b i 4c na iPhonie czeka; 4d Miejsca, 4e ciekawostki, 4f nowe statystyki.
+   Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), potem 4d–4f.
+   Etap 4W: W1 fundament ✅ (0.10.1); W2 ekran główny wdrożony (0.10.2, poprawki 0.10.3), **czeka na „OK”**;
+   następny W3 – szczegóły i postęp w `docs/etap-4w.md`.
    Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
-5. Gość i kopie zapasowe
-6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,
-   zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
-7. Kreator statystyk (w tym filtr po okresie)
-8. Dopieszczenie
+5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
+   „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
+6. Kreator statystyk (w tym filtr po okresie)
+7. Gra na wielu telefonach (role Admin / Gracz) + eksport CSV/JSON
+8. Dopieszczenie (wykresy, „Pobierz kopię”, poprawki wyglądu)

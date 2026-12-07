@@ -16,7 +16,7 @@ Wszystkie imiona, grupy i miejsca w przykładach są fikcyjne.
 | Telefon | IndexedDB = kopia robocza + kolejka zmian do wysłania (działa offline). |
 | Zapis zmiany | Każdy zapis w aplikacji = rekord w IndexedDB **i** wpis w `kolejka` w **jednej transakcji** – albo oba, albo nic. |
 | Usunięcie z kolejki | Wpis znika **dopiero po potwierdzeniu serwera** (wynik `przyjety` albo `starszy` dla jego `seq`). |
-| Konflikty | Wygrywa nowszy `zmieniono`; przy równym – przychodzący (jak przy imporcie). |
+| Konflikty | Wygrywa nowszy `zmieniono`; przy równym – przychodzący (jak przy imporcie). Zmiana planowana w etapie 7 (rozdz. 11). |
 | Brak twardego usuwania | Także w arkuszu: usunięcie = `usunieto: true`, wiersz zostaje. |
 
 Wczytanie pliku importu też jest „zapisem w aplikacji”: rekordy, które import faktycznie
@@ -134,8 +134,7 @@ Aplikacja:
 i wcześniejszego pobrania), a adres i klucz są wpisane: przy starcie aplikacji oraz po „Zapisz”
 i „Sprawdź połączenie”; (2) ręcznie: **Pobierz z arkusza** w Ustawieniach albo **Aktualizuj** w HISTORII (od 0.10.3, to samo
 pobranie; wynik pokazuje się nad listą gier). Pobierania w tle
-(np. przy każdym starcie, dla drugiego urządzenia) na razie nie ma – dojdzie, gdy będzie potrzebne
-(etap 5: gość).
+(np. przy każdym starcie, dla drugiego urządzenia) na razie nie ma – planowane w etapie 7 (rozdz. 11).
 
 ### Kiedy aplikacja wysyła kolejkę (krok 3.2)
 
@@ -199,6 +198,7 @@ Klucze w `meta`:
 | `urzadzenie` | ID telefonu `ur_…` |
 | `ostatniPing` | `{ arkusz, czas }` – ostatnie udane połączenie |
 | `importy` | lista wczytanych importów (etap 2) |
+| `pobranie` | ostatnie pobranie z arkusza: `{ czas, czasSerwera, nowe, zaktualizowane, bezZmian }` |
 
 ---
 
@@ -290,7 +290,7 @@ Klucze w `meta`:
   potem reszta słownika alfabetycznie, można dodać nowe (nazwa zgodna z istniejącą, bez względu
   na wielkość liter, używa istniejącego miejsca – bez duplikatu).
 - Gracze: domyślnie członkowie grupy, można odznaczyć i dodać dowolnego istniejącego gracza
-  (nowi gracze – etap 6). 2–8 graczy (stałe `MIN_GRACZY`, `MAX_GRACZY`). Kolejność przy stole
+  (nowi gracze – etap 5). 2–8 graczy (stałe `MIN_GRACZY`, `MAX_GRACZY`). Kolejność przy stole
   = kolejność na liście (▲▼), pierwszy rozdaje w rundzie 1.
 - Zapis jedną transakcją przez `zapiszRekordy`: `gry` (`w_toku`), `gra_gracze` (`miejscePrzyStole` 1…n)
   i – tylko przy nowym miejscu – `lokalizacje`. Zmiana Apps Script nie jest potrzebna.
@@ -339,7 +339,8 @@ Klucze w `meta`:
 - **Wznów grę**: przy grze zakończonej, tylko do 24 h od jej założenia (`OKNO_WZNOWIENIA_MS`); ekran pokazuje
   termin. Przycisk widać według czasu otwarcia ekranu, a `wznowGre` sprawdza okno jeszcze raz w chwili zapisu.
 - **Usuń grę…** (gra w toku albo zakończona, z potwierdzeniem: data i liczba rund): gra, jej `gra_gracze`
-  i `rundy_wyniki` dostają `usunieto: true` z jednym `zmieniono`; powrót do listy. Gier z historii (bez
+  i `rundy_wyniki` dostają `usunieto: true` z jednym `zmieniono`; powrót tam, skąd otwarto grę (ekran główny
+  albo HISTORIA). Gier z historii (bez
   kolejności przy stole) aplikacja nie usuwa – poprawia się je w `import-config.json`.
 - Lista gier: przy zakończonej grze z aplikacji przycisk „Pokaż grę” (podgląd, wznowienie, usunięcie).
 - W trakcie poprawki rundy przyciski cofania, końca i usunięcia gry są ukryte.
@@ -389,7 +390,7 @@ Uzupełnienie z kroku 3.2 – tabela poniżej, wiersze 12–14.
 | 14 | Jedyna droga zapisu | Zmiany z aplikacji tylko przez `zapiszRekordy` (rekordy + kolejka w jednej transakcji). |
 | 15 | Scalanie przy pobraniu | Rekord z arkusza wchodzi, gdy lokalnego nie ma albo jest ściśle nowszy; pobrane rekordy nie trafiają do kolejki. |
 | 16 | Wiersze niemożliwe do odczytania | Pomijane i zgłaszane w Ustawieniach; reszta wchodzi. Brak tabeli w odpowiedzi = błąd całego pobrania. |
-| 17 | Kiedy pobiera | Tylko pierwsze uruchomienie (telefon zupełnie pusty) i przyciski „Pobierz z arkusza” / „Aktualizuj”. Pobieranie w tle – etap 5. |
+| 17 | Kiedy pobiera | Tylko pierwsze uruchomienie (telefon zupełnie pusty) i przyciski „Pobierz z arkusza” / „Aktualizuj”. Pobieranie w tle – etap 7 (rozdz. 11). |
 | 18 | „Wyczyść dane” | Kasuje też adres API i klucz (telefon „jak nowy”), żeby po wyczyszczeniu nie pobrał od razu danych z powrotem z poprzedniego arkusza. Blokada przy niepustej kolejce, obejście przez USUŃ. |
 | 19 | Zmiany gry (3.6) | Poprawiać można każdą rundę gry w toku (cała runda naraz); cofnąć – tylko ostatnią (formularz po cofnięciu pusty). Wznowienie zakończonej gry – tylko do 24 h od jej założenia. Gier z historii nie usuwa się w aplikacji. `zmieniono` zawsze późniejsze od poprzedniej wersji rekordu. |
 | 20 | Kopie zapasowe (3.7) | Osobny projekt Apps Script bez wdrożenia (uprawnienie do Dysku poza publicznym API). Kopia raz dziennie, 30 ostatnich, starsze do kosza Dysku. ID arkusza i folderu tylko we właściwościach skryptu. |
@@ -397,7 +398,7 @@ Uzupełnienie z kroku 3.2 – tabela poniżej, wiersze 12–14.
 
 ---
 
-## 10. Odłożone pomysły (na etap 6 – zarządzanie grupami)
+## 10. Odłożone pomysły (na etap 5 – zarządzanie grupami)
 
 Zgłoszone podczas kroków 3.4–3.5; świadomie nie robimy ich w etapie 3 (nic w krokach 3.6–3.7
 od nich nie zależy). Zapis grup, graczy i miejsc już działa (`zapiszRekordy`, zakładki arkusza),
@@ -405,7 +406,7 @@ więc **kod Apps Script się nie zmieni**.
 
 1. **Nowy gracz przy zakładaniu gry** – dziś do gry można dodać tylko gracza, który już jest
    w bazie. Potrzebne: pole z imieniem na ekranie „Nowa gra” (nowy rekord `gracze` w tej samej
-   transakcji co gra) i ochrona przed duplikatami imion. Powiązane z punktem 2 (gość w szybkiej grze).
+   transakcji co gra) i ochrona przed duplikatami imion. Powiązane z punktem 2 (ktoś spoza bazy w szybkiej grze).
 2. **„Szybka gra”** – opcja na liście grup dla pojedynczej gry, analizowanej osobno (analiza jednej gry
    jest już w „Podsumowaniu”). Propozycja: jedna wspólna grupa „Szybka gra” (bez stałego składu,
    domyślne progi), skład wybierany przy każdej grze; statystyki grupy (etap 4) działają
@@ -413,7 +414,47 @@ więc **kod Apps Script się nie zmieni**.
    urządzeń (stałe ID albo tworzenie raz), żeby telefony jej nie dublowały.
 3. **„+ Dodaj grupę”** na liście grup w „Nowa gra” – nazwa, lista graczy, progi punktów; potem
    historia i statystyki liczone osobno dla tej grupy, tak jak dla grup z importu.
-4. **Zmiana nazwy grupy** – dziś nazwa to zwykłe dane bez ekranu edycji. Do czasu etapu 6 można ją
+4. **Zmiana nazwy grupy** – dziś nazwa to zwykłe dane bez ekranu edycji. Do czasu etapu 5 można ją
    zmienić w lokalnym `import-config.json` (poza repo) i wczytać import ponownie – ID grupy zależy
    od klucza, nie od nazwy. **Przed użyciem tej drogi sprawdzić**, czy import ustawia `zmieniono`
    tak, by nowa nazwa wygrała z rekordem w telefonie i w arkuszu (`czyNadpisac`, `czyNowszy`).
+5. **Ekran progów statusów grupy** – progi są ustawieniem grupy (`grupy.progi`), ale nie ma jeszcze
+   ekranu do ich zmiany.
+
+---
+
+## 11. Gra na wielu telefonach i role (etap 7) – PLAN
+
+> **To plan, nie stan obecny.** Dziś w kodzie: jeden klucz bez ról, konflikt rozstrzyga nowszy
+> `zmieniono`, `pobierz` zwraca wszystko, zmiany gry działają też offline (przez kolejkę).
+> Rozdziały 1–9 opisują stan obecny.
+
+### Role
+
+| Co | Admin (właściciel) | Gracz |
+|---|---|---|
+| Przeglądanie HISTORIA i WYNIKI (wszystkie grupy) | tak | tak |
+| Gra w toku: zapis, poprawka i cofnięcie rundy, koniec gry | tak | tak |
+| Nowa gra, wznowienie, usunięcie gry | tak | nie |
+| Import, miejsca, gracze, grupy | tak | nie |
+
+Role sprawdza **serwer przy każdej akcji** – ukrycie przycisku w aplikacji nie wystarcza.
+
+### Dostęp
+
+- Kod zaproszenia = adres API + klucz. Nie trafia do repo.
+- **Osobny klucz na osobę**, z imieniem i rolą. Pojedynczy klucz można unieważnić bez zmiany pozostałych.
+- Pola `kto` (imię z klucza) i `zapisano` (czas serwera) – ustawia serwer.
+
+### Zapis zmian w grze
+
+- Zapis **warunkowy** na serwerze: licznik `gry.wersja`, blokada i `idOperacji`.
+- Przy konflikcie telefon **zachowuje wpisane punkty** i pyta użytkownika.
+- Tylko z internetem. Jak to pogodzić z obecną kolejką offline (także dla admina) – do sprawdzenia
+  na początku etapu.
+
+### Pobieranie
+
+- Przyrostowe: tylko zmiany po czasie serwera (`zapisano`).
+- Ekran gry odświeżany co **15 s**, gdy jest widoczny.
+- HISTORIA i WYNIKI pokazują **„Stan na …”**.

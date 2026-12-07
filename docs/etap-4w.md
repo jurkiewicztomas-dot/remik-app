@@ -13,10 +13,12 @@ wygląd, rozmieszczenie i nawigację.
 |---|---|---|
 | Inwentaryzacja i plan | spis elementów, pytania, plan | ✅ zaakceptowane 07.12.2026 |
 | W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | ✅ 0.10.1 – przetestowany na iPhonie i zaakceptowany |
-| W2 | ekran główny | ✅ 0.10.2, poprawki 0.10.3 – czeka na „OK” |
+| W2 | ekran główny | wdrożony w 0.10.2, poprawki 0.10.3 – czeka na „OK” |
 | W3 | widok HISTORIA | następny (po „OK”) |
 | W4 | restyling pozostałych widoków | |
 | W5 | PWA: ikona i kolory | |
+
+Kolejność prac: 4.0, 4a, 4b, 4c, W1, W2, W3–W5, potem 4d–4f.
 
 ## 2. Zasady pracy
 
@@ -44,8 +46,8 @@ wygląd, rozmieszczenie i nawigację.
   lub wznowioną** (spośród `w_toku` ta z najnowszym `gra.zmieniono`; wpisy rund nie zmieniają
   rekordu gry). Logiki nie blokujemy: gier w toku może być kilka, pozostałe są w HISTORII.
   Nową grę z ekranu głównego można założyć dopiero po zakończeniu lub usunięciu trwających.
-- **WYNIKI** otwiera dotychczasowy moduł „Statystyki”; tytuł ekranu WYNIKI. Przełącznik: Grupowe po lewej
-  i domyślnie, Globalne po prawej.
+- **WYNIKI** otwiera dotychczasowy moduł „Statystyki”; tytuł ekranu „Wyniki”. Przełącznik: Grupowe po lewej
+  i domyślnie, Globalne po prawej. Domyślna grupa = grupa ostatniej gry.
 - **Zębatka** działa jak dotychczas (ustawienia).
 - **Stopka:** `v0.10.2 · 07.12.2026` (wersja z `package.json` + data builda z `define` w Vite)
   i stan synchronizacji małą czcionką. Dotknięcie stanu otwiera ustawienia. Pełne informacje
@@ -209,3 +211,15 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
   - HISTORIA: przycisk „Aktualizuj”. Bez nowej logiki: wysyła kolejkę, potem pobiera; z arkusza
     wchodzą tylko rekordy, których telefon nie ma albo które są nowsze (`zmieniono`).
   - W W3 rozmieścić „Aktualizuj” obok IMPORT.
+
+## 9. Świadome odstępstwa od specyfikacji wyglądu
+
+Obowiązuje stan z kodu; powody w dzienniku decyzji (rozdz. 8).
+
+| Temat | Specyfikacja | W aplikacji |
+|---|---|---|
+| Krycie wzoru kart na tle | 15–20% | 60% (`--tlo-wzor-krycie`) |
+| Marginesy boczne | `clamp(16px, 8vw, 40px)` | w widokach z danymi 16 px; ze specyfikacji tylko ekran główny |
+| Logo | krój (Anton / Archivo Black) zamieniony na ścieżki | ścieżki obrysowane wprost ze wzoru |
+| Import pliku | przycisk-pigułka | dodatkowy komponent `PrzyciskPliku` |
+| Zębatka | ok. 28 px | ikona 32 px (strefa dotyku 48 px) |

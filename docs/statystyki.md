@@ -1,6 +1,6 @@
 # Statystyki – definicje (etap 4)
 
-Dokument opisuje, **co dokładnie liczy moduł „Statystyki”** i według jakich zasad.
+Dokument opisuje, **co dokładnie liczy ekran „Wyniki”** i według jakich zasad.
 Wszystkie przykłady są fikcyjne (Gracz A–F, Grupa 1–2, Miejsce X–Y).
 
 ---
@@ -21,7 +21,7 @@ DaneRemika ──przygotujGry──▶ gry do statystyk ──filtrujGry(filtr)�
 | Grupowe → Gracze | `{ grupaId }` – gry organizowane przez grupę |
 | Grupowe → Miejsca | `{ lokalizacjaId }` (wszystkie grupy) albo `{ grupaId, lokalizacjaId }` (wybrana grupa) |
 
-Kod (bez Reacta – w etapie 7 zbudujemy na nim kreator statystyk):
+Kod (bez Reacta – w etapie 6 zbudujemy na nim kreator statystyk):
 
 | Plik | Co robi |
 |---|---|
@@ -44,7 +44,7 @@ Liczenie odbywa się w telefonie, z danych w IndexedDB – działa także offlin
 - **Skład gry** = gracze z `gra_gracze`. Na wypadek niespójnych danych doliczamy też gracza,
   który ma wyniki rund w grze, a nie ma go w składzie (w poprawnych danych to te same osoby).
 - **Grupa** a **skład**: widok grupy obejmuje gry, w których `gra.grupaId` to ta grupa – także gry
-  w innym składzie (mniej osób, gość spoza grupy). Na liście są wszyscy, którzy w tych grach zagrali.
+  w innym składzie (mniej osób, gracz spoza grupy). Na liście są wszyscy, którzy w tych grach zagrali.
 - Kolejność chronologiczna: `data`, potem `utworzono` (kilka gier jednego dnia), potem ID.
 
 ---
@@ -84,14 +84,17 @@ Szczegóły:
 
 ## 4. Widoki (kroki 4b–4d)
 
-Przełącznik na górze ekranu WYNIKI: **Grupowe** (po lewej, otwiera się domyślnie) | **Globalne**.
+Ekran ma tytuł „Wyniki”. Przełącznik na górze: **Grupowe** (po lewej, otwiera się domyślnie) | **Globalne**.
+Karty graczy są **identyczne w obu widokach** (także suma punktów i zajęte miejsce).
 
-- **4b Globalne** – karta na gracza ze wszystkich gier: liczba gier i rund, ranking, maksymalna liczba
-  punktów (data, miejsce), udziały sposobów + wygrana, średnie przy „wyjściu” i „bez wyjścia”, Joker.
-- **4c Grupowe → Gracze** – lista grup z bazy → dla wybranej grupy to samo co wyżej, plus suma punktów
-  i zajęte miejsce. Domyślnie wybrana jest grupa ostatniej gry (jak w „Nowej grze”); po zmianie grupy karty
-  są zwinięte; grupa bez zakończonych gier → komunikat zamiast kart.
-- **4d Grupowe → Miejsca** – lista miejsc rozgrywek; zakres „wybrana grupa / wszystkie grupy” (domyślnie
+- **4b Globalne** ✅ (w kodzie od 0.9.0, test na iPhonie czeka) – karta na gracza ze wszystkich gier: suma
+  punktów i miejsce w rankingu, liczba gier i rund, średnia na rundę, maksymalna liczba punktów w rundzie
+  i najwyższa suma w grze (data, miejsce), udziały sposobów + wygrana, średnie przy „wyjściu” i „bez wyjścia”,
+  Joker.
+- **4c Grupowe → Gracze** ✅ (w kodzie od 0.10.0, test na iPhonie czeka) – lista grup z bazy → dla wybranej
+  grupy takie same karty. Domyślnie wybrana jest grupa ostatniej gry (jak w „Nowej grze”); po zmianie grupy
+  karty są zwinięte; grupa bez zakończonych gier → komunikat zamiast kart.
+- **4d Grupowe → Miejsca** (do zrobienia; przycisk jest dziś wyłączony) – lista miejsc rozgrywek; zakres „wybrana grupa / wszystkie grupy” (domyślnie
   wybrana grupa). Dla miejsca: liczba gier i rund; dla gracza: suma i miejsce, średnia na rundę (gracze mają
   różną liczbę rund), maksymalna liczba punktów (data), udziały + wygrana, średnie.
 
@@ -108,6 +111,9 @@ Układ na iPhonie: rozwijana karta na gracza.
 ---
 
 ## 5. Ciekawostki (krok 4e) – propozycje DO POTWIERDZENIA
+
+**Uzgodnione są tylko passy rund (1–3): liczone chronologicznie, przez granice gier.** Wszystko inne
+w tym rozdziale to propozycje do potwierdzenia.
 
 21 ciekawostek ze starych arkuszy (arkusz STATYSTYKI, lokalnie poza repo). Pokazywane w „Gracze”
 (dla zbioru gier grupy) i „Miejsca” (dla zbioru gier miejsca). Ciekawostki 19–21 dotąd nie były w aplikacji.
@@ -160,15 +166,30 @@ formuły. Kodu `aktualizujStatystyki` (Apps Script) nie ma lokalnie – jeśli w
 
 ## 6. Nowe statystyki (krok 4f)
 
-Uzupełnione w kroku 4f. Uzgodnione założenia:
+Do zrobienia w kroku 4f (po 4W, 4d i 4e). Pełna lista:
+
+- **Forma** z ostatnich N gier (domyślnie 3).
+- **% rund zakończonych** (dokładna definicja – do sprawdzenia).
+- **Średnie miejsce** i **trend formy** (niżej; N do ustalenia).
+- **% gier na 1. i na ostatnim miejscu.**
+- **Bilans każdy z każdym.**
+- **Comeback** (niżej).
+- **Rekordy:** najlepsza i najgorsza gra, najdłuższa i najkrótsza gra, wyniki w podziale na rok.
+- **Regularność:** odchylenie standardowe punktów w rundzie.
+- **„Gdy rozdawał”** (niżej).
+- **„Zaraz po rozdającym”** (niżej; zakres do doprecyzowania).
+
+Uzgodnione założenia:
 
 - **Gdy rozdawał** (widok grupy): w rundach, w których gracz rozdawał – kto najczęściej wygrywał rundę
   (super win / win) i kto najczęściej ją przegrywał (**najwięcej punktów w rundzie**; remis na najwyższym
   wyniku – przegrywają wszyscy z tym wynikiem). Tylko gry ze znanym rozdającym (z aplikacji).
 - **Comeback**: „połowa gry” = stan po rundzie ⌊n/2⌋; „ostatni” = najgorsze miejsce w tym momencie
   (także ex aequo); wygrana gra = 1. miejsce na koniec.
-- **Trend formy**: średnie miejsce z ostatnich N gier porównane ze średnim miejscem ze wszystkich gier.
+- **Trend formy**: średnie miejsce z ostatnich N gier porównane ze średnim miejscem ze wszystkich gier;
+  N do ustalenia.
 - **„Zaraz po rozdającym”**: miejsce przy stole o 1 dalej w kierunku rozdawania; tylko gry z aplikacji.
+  Co dokładnie liczymy dla tego gracza – do doprecyzowania.
 
 ---
 

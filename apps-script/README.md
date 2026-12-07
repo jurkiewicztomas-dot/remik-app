@@ -173,8 +173,8 @@ w kolumnach `id` ani `zmieniono` istniejących wierszy.
 
 ## F. Test pobierania i „nowego telefonu” (krok 3.3)
 
-Po wdrożeniu nowej wersji skryptu (sekcja C) i po publikacji nowej wersji aplikacji (stopka:
-„wersja 0.4.0”). Testujesz na arkuszu **Remik TEST**.
+Po wdrożeniu nowej wersji skryptu (sekcja C) i po publikacji nowej wersji aplikacji (numer widać
+w stopce ekranu głównego). Testujesz na arkuszu **Remik TEST**.
 
 ### F1. Pobieranie na obecnym telefonie
 
@@ -191,7 +191,7 @@ Po wdrożeniu nowej wersji skryptu (sekcja C) i po publikacji nowej wersji aplik
 > **Uwaga:** usunięcie ikony z ekranu początkowego kasuje dane aplikacji na telefonie. Rób to
 > **tylko wtedy, gdy pasek stanu pokazuje „✓ wszystko wysłane”** (czyli wszystko jest w arkuszu).
 
-1. Zapisz sobie, ile gier pokazuje lista („gier: X” nad listą) przy filtrze „wszystkie”.
+1. Zapisz sobie, ile gier pokazuje **HISTORIA** („gier: X” nad listą) przy filtrze „wszystkie”.
 2. Przygotuj **adres API** i **klucz**, bo nowa instalacja ich nie zna (usunąłeś je z notatek):
    - adres: edytor skryptu → **Wdróż → Zarządzaj wdrożeniami** → przy wdrożeniu „Remik API”
      skopiuj **Adres URL aplikacji internetowej** (kończy się na `/exec`),
@@ -201,10 +201,10 @@ Po wdrożeniu nowej wersji skryptu (sekcja C) i po publikacji nowej wersji aplik
 3. Na iPhonie: przytrzymaj ikonę Remika → **Usuń zakładkę** (albo **Usuń aplikację**) → potwierdź.
 4. W Safari otwórz `https://jurkiewicztomas-dot.github.io/remik-app/` → **Udostępnij** →
    **Do ekranu początkowego** → **Dodaj**. Otwórz nową ikonę.
-5. Zobaczysz pusty ekran: „Nie połączono z arkuszem” i „Brak gier”.
-6. ⚙ → wklej **Adres API** i **Klucz** → **Sprawdź połączenie**. Po ✅ aplikacja **sama** zacznie
-   pobierać (pasek: „Pobieram dane z arkusza…”), a po kilku–kilkunastu sekundach na liście
-   pojawią się wszystkie gry.
+5. Na ekranie głównym w stopce widać **„● nie połączono”**, a w **HISTORII** „Brak gier…”.
+6. Wróć na ekran główny → **⚙** → wklej **Adres API** i **Klucz** → **Sprawdź połączenie**. Po ✅ aplikacja
+   **sama** zacznie pobierać (pasek w sekcji Synchronizacja: „Pobieram dane z arkusza…”), a po
+   kilku–kilkunastu sekundach w **HISTORII** pojawią się wszystkie gry.
 7. Sprawdź: liczba gier zgadza się z punktem 1, a w Ustawieniach widać „Ostatnie pobranie: nowe N …”.
 8. Usuń adres i klucz z wiadomości, którą sobie wysłałeś.
 

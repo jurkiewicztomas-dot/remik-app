@@ -24,7 +24,7 @@ dzięki temu działają statystyki globalne.
 ### Grupa a skład – dwa różne pojęcia
 
 - **Grupa** („paczka”) – stała ekipa, która organizuje gry: ma swoją listę graczy
-  (podpowiadaną przy zakładaniu gry), progi punktów i w przyszłości klucz gościa.
+  (podpowiadaną przy zakładaniu gry) i progi punktów.
 - **Skład** – faktyczny zbiór graczy, którzy zagrali w danej grze. Wynika z `gra_gracze`,
   **nie jest zapisywany**. Zwykle skład = gracze grupy, ale zdarzają się gry w innym składzie
   (mniej osób, zastępstwo, osoby z różnych grup razem).
@@ -101,7 +101,7 @@ export interface Lokalizacja extends Rekord {    // id: lk_… – wspólny sło
 }
 
 export interface Gra extends Rekord {            // id: ga_…
-  grupaId: string;               // grupa, która organizuje grę (progi, gość)
+  grupaId: string;               // grupa, która organizuje grę (progi)
   data: string;                  // "RRRR-MM-DD", data lokalna bez strefy czasowej
   lokalizacjaId: string | null;
   status: StatusGry;
@@ -127,6 +127,12 @@ export interface RundaWynik extends Rekord {     // id: `${graId}:${nrRundy}:${g
 
 Tabele w arkuszu Google mają te same nazwy pól. Puste komórki = `null`,
 wartości logiczne = `TRUE`/`FALSE`.
+
+Progi (`Grupa.progi`) to ustawienie grupy; ekranu do ich zmiany jeszcze nie ma (etap 5).
+
+**PLAN (etap 7), dziś tych pól nie ma:** licznik `gry.wersja` oraz `kto` (imię z klucza) i `zapisano`
+(czas serwera) – [`synchronizacja.md`](synchronizacja.md), rozdz. 11. W których tabelach znajdą się
+`kto` i `zapisano` – do sprawdzenia.
 
 ---
 
@@ -183,7 +189,7 @@ wartości logiczne = `TRUE`/`FALSE`.
 
 **Zakładanie gry:** grupa → data → lokalizacja (na górze miejsca, w których grupa już grała,
 można dodać nowe) → gracze (domyślnie członkowie grupy, można dodać innego gracza)
-→ kolejność przy stole. Gracze: 2–8, tylko istniejący (nowych dodaje się w etapie 6).
+→ kolejność przy stole. Gracze: 2–8, tylko istniejący (nowych dodaje się w etapie 5).
 Szczegóły: `docs/synchronizacja.md`, „Nowa gra (krok 3.4)”.
 
 **Wpisywanie rundy:**
@@ -199,21 +205,8 @@ Szczegóły: `docs/synchronizacja.md`, „Nowa gra (krok 3.4)”.
 
 ## 6. Statystyki (etap 4) – jak liczyć
 
-> Aktualne, pełne definicje: [`statystyki.md`](statystyki.md). Poniżej pierwotny zarys z etapu 2
-> (widok „Skład” zastąpiły widoki grupy i miejsca – patrz `statystyki.md`).
-
-Każda statystyka to te same obliczenia na innym **wycinku gier**:
-
-| Widok | Które gry |
-|---|---|
-| Globalnie | wszystkie gry; gracz rozpoznawany po `graczId` |
-| Skład | gry z dokładnie tym zbiorem graczy (odpowiednik dawnych osobnych plików Excel) |
-| Filtry dodatkowe | lokalizacja, okres (rok/miesiąc), grupa organizująca |
-
-- **Skład gry** = posortowane `graczId` z `gra_gracze`, połączone w jeden klucz.
-- **Suma gracza w grze** = suma jego punktów ze wszystkich rund.
-- **Miejsca** – mniej punktów = wyższe miejsce; remis: ranking „1, 1, 3, 4”.
-- Pomysły z dawnych arkuszy: najdłuższe serie (wygrane rundy, `wyjscie`, `bez_wyjscia`) z rzędu.
+Pełne, obowiązujące definicje: [`statystyki.md`](statystyki.md). Pierwotny zarys z etapu 2 (z widokiem
+„Skład”) jest nieaktualny i został usunięty – zastąpiły go widoki globalny, grupy i miejsca.
 
 ---
 
@@ -231,11 +224,11 @@ Biblioteka **`idb`** (mała nakładka z obsługą Promise i typów TS). Baza `re
 | `gra_gracze` | `id` | `graId`, `graczId` | skład gry, gry danego gracza |
 | `rundy_wyniki` | `id` | `graId` | wyniki jednej gry |
 | `kolejka` | auto (`seq`) | – | zmiany czekające na wysłanie do Google Sheets (etap 3) |
-| `meta` | klucz tekstowy | – | np. `ostatniaSynchronizacja`, lista wczytanych importów |
+| `meta` | klucz tekstowy | – | ustawienia połączenia, ID urządzenia, lista importów, ostatnie pobranie |
 
 - Rekordy `usunieto` odfiltrowujemy w pamięci (cała historia to ok. 2–3 tys. wierszy).
 - Wpis w `kolejka`: `{ seq, tabela, rekordId, rekord, dodano, blad? }` – zasady wysyłania
-  i klucze `meta` (`ustawienia`, `urzadzenie`, `ostatniPing`): [`synchronizacja.md`](synchronizacja.md).
+  i klucze `meta` (`ustawienia`, `urzadzenie`, `ostatniPing`, `importy`, `pobranie`): [`synchronizacja.md`](synchronizacja.md).
 - Zmiana struktury bazy = podbicie wersji i migracja w `upgrade`.
 
 ---
@@ -362,9 +355,9 @@ na fikcyjnych wierszach zapisanych w kodzie testu, bez żadnego pliku Excel.
 | # | Temat | Decyzja |
 |---|---|---|
 | 1 | Progi grupy | Progi = zakresy punktów statusów (−100 super win, −50 win, 2–80 wyjście, 81–300 bez wyjścia), ustawiane per grupa. Super win i win = wygrana runda innym sposobem. |
-| 2 | Te same osoby w kilku plikach | Jeden rekord `gracze` na osobę. Statystyki globalne oraz osobno dla każdego składu graczy. |
+| 2 | Te same osoby w kilku plikach | Jeden rekord `gracze` na osobę. Statystyki globalne. ~~Osobno dla każdego składu graczy.~~ **Nieaktualne:** zamiast składów są widoki grupy i miejsca (`statystyki.md`). |
 | 3 | Gry w innym składzie | Zdarzają się. Grupa = paczka organizująca grę; skład = faktyczni gracze (`gra_gracze`); do gry można dodać dowolnego gracza. |
-| 4 | Lokalizacje | Wspólny słownik (bez przypisania do grupy). W imporcie lokalizacja pochodzi z `BAZA_GIER`. Statystyki miejsc liczone z filtrem składu/grupy albo globalnie. |
+| 4 | Lokalizacje | Wspólny słownik (bez przypisania do grupy). W imporcie lokalizacja pochodzi z `BAZA_GIER`. Statystyki miejsc liczone z filtrem grupy albo globalnie. |
 | 5 | Remisy | Ranking „1, 1, 3, 4”. |
 | 6 | Kolejność przy stole | Wpisywana przy zakładaniu gry, w kierunku rozdawania; miejsce 1 rozdaje w rundzie 1. |
 | 7 | Rozdający | Wyliczany z kolejności, zapisywany w `rundy_wyniki.rozdawal`; bez ręcznej zmiany. Historia: nieznany (`null`). |

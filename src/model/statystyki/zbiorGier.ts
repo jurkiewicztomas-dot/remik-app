@@ -1,5 +1,5 @@
 // Zbiór gier do statystyk (docs/statystyki.md, rozdział 2). Czysta logika – bez Reacta i bazy,
-// żeby w etapie 7 zbudować na niej kreator statystyk.
+// żeby w etapie 6 zbudować na niej kreator statystyk.
 //
 // Jak w Excelu: `przygotujGry` to „tabela z danymi”, `filtrujGry` to wybór zakresu do formuły
 // (wszystkie gry / jedna grupa / jedno miejsce), a `policzStatystyki` (silnik.ts) to formuły.

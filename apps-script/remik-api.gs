@@ -9,7 +9,7 @@
  *
  * Adnotacja @OnlyCurrentDoc (na górze) ogranicza uprawnienia skryptu do tego jednego arkusza.
  *
- * Krok 3.3: działają akcje `ping`, `zapisz` i `pobierz`.
+ * Akcje: `ping`, `zapisz` i `pobierz`.
  */
 
 const WERSJA_API = 1;
@@ -38,7 +38,7 @@ const TABELE = {
   ],
 };
 
-/** Dziennik zmian – tylko dopisywanie (zapisy dojdą w kroku 3.2) */
+/** Dziennik zmian – tylko dopisywanie */
 const DZIENNIK = '_dziennik';
 const POLA_DZIENNIKA = ['czas', 'urzadzenie', 'tabela', 'id', 'zmieniono', 'wynik', 'rekord'];
 
