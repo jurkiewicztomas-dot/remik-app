@@ -1,13 +1,15 @@
-// Ekran „Wyniki” (docs/wyniki.md, rozdz. 1 i 6): zakres, grupa, zakładki i wybór lokalu. Liczy silnik
-// (model/statystyki/silnik.ts), tabelę przygotowuje model/statystyki/tabela.ts.
+// Ekran „Wyniki” (docs/wyniki.md, rozdz. 1, 5 i 6): zakres, grupa, zakładki i wybór lokalu. Liczy silnik
+// (model/statystyki/silnik.ts), tabelę przygotowuje tabela.ts, a zakładkę OGÓLNE – ogolne.ts.
 import { useMemo, useState } from 'react'
 import { domyslnaGrupa } from './model/nowaGra.ts'
 import { domyslnyLokal, listaLokali, okresGier } from './model/statystyki/lokale.ts'
+import { zestawienieOgolne } from './model/statystyki/ogolne.ts'
 import { policzStatystyki } from './model/statystyki/silnik.ts'
 import { tabelaGraczy } from './model/statystyki/tabela.ts'
 import { filtrujGry, przygotujGry } from './model/statystyki/zbiorGier.ts'
 import type { GraDoStatystyk } from './model/statystyki/zbiorGier.ts'
 import type { DaneRemika } from './model/typy.ts'
+import Ogolne from './Ogolne.tsx'
 import TabelaGraczy from './TabelaGraczy.tsx'
 import ChipyWyboru from './wyglad/ChipyWyboru.tsx'
 import Ekran from './wyglad/Ekran.tsx'
@@ -17,17 +19,10 @@ import PrzelacznikSegmentowy from './wyglad/PrzelacznikSegmentowy.tsx'
 
 type Zakladka = 'ogolne' | 'gracz' | 'miejsce'
 
-const wkrotce = (napis: string) => (
-  <>
-    {napis} <small>wkrótce</small>
-  </>
-)
-
 function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) {
   const [zakres, setZakres] = useState<'grupowe' | 'globalne'>('grupowe')
   const [wybrana, setWybrana] = useState<string | null>(null)
-  // OGÓLNE (krok 4f) jeszcze nie istnieje, więc domyślna jest GRACZ
-  const [zakladka, setZakladka] = useState<Zakladka>('gracz')
+  const [zakladka, setZakladka] = useState<Zakladka>('ogolne')
 
   const grupy = useMemo(() => [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')), [dane])
   const domyslna = useMemo(() => domyslnaGrupa(dane), [dane])
@@ -70,7 +65,7 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
         <PrzelacznikSegmentowy<Zakladka>
           etykieta="Widok statystyk"
           opcje={[
-            { wartosc: 'ogolne', napis: wkrotce('Ogólne'), wylaczona: true },
+            { wartosc: 'ogolne', napis: 'Ogólne' },
             { wartosc: 'gracz', napis: 'Gracz' },
             { wartosc: 'miejsce', napis: 'Miejsce' },
           ]}
@@ -83,8 +78,9 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
         ) : zakladka === 'miejsce' ? (
           <Miejsce key={klucz} gry={zbior} dane={dane} />
         ) : (
-          <Gracz
+          <ZbiorGier
             key={klucz}
+            widok={zakladka}
             gry={zbior}
             dane={dane}
             brakGier={
@@ -99,17 +95,32 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
   )
 }
 
-/** Komplet danych tabeli porównawczej dla zbioru gier – wspólny dla GRACZ i MIEJSCE */
-function useTabela(gry: GraDoStatystyk[], dane: DaneRemika) {
+/** Statystyki zbioru gier policzone raz – wspólne dla OGÓLNE, GRACZ i MIEJSCE */
+function useStatystyki(gry: GraDoStatystyk[], dane: DaneRemika) {
   return useMemo(() => {
     const wynik = policzStatystyki(gry)
-    return { gier: wynik.gier, rund: wynik.rund, tabela: tabelaGraczy(wynik, dane) }
+    return {
+      gier: wynik.gier,
+      rund: wynik.rund,
+      tabela: tabelaGraczy(wynik, dane),
+      ogolne: zestawienieOgolne(wynik, dane),
+    }
   }, [gry, dane])
 }
 
-/** Liczba gier i rund + tabela porównawcza dla podanego zbioru gier */
-function Gracz({ gry, dane, brakGier }: { gry: GraDoStatystyk[]; dane: DaneRemika; brakGier: string }) {
-  const { gier, rund, tabela } = useTabela(gry, dane)
+/** Liczba gier i rund, a pod nią OGÓLNE albo tabela porównawcza dla podanego zbioru gier */
+function ZbiorGier({
+  widok,
+  gry,
+  dane,
+  brakGier,
+}: {
+  widok: 'ogolne' | 'gracz'
+  gry: GraDoStatystyk[]
+  dane: DaneRemika
+  brakGier: string
+}) {
+  const { gier, rund, tabela, ogolne } = useStatystyki(gry, dane)
 
   if (gier === 0) return <p className="w-pusto">{brakGier}</p>
 
@@ -118,7 +129,7 @@ function Gracz({ gry, dane, brakGier }: { gry: GraDoStatystyk[]; dane: DaneRemik
       <p className="w-podpis">
         Gier: <strong>{gier}</strong> · rund: <strong>{rund}</strong>
       </p>
-      <TabelaGraczy tabela={tabela} />
+      {widok === 'ogolne' ? <Ogolne zestawienie={ogolne} /> : <TabelaGraczy tabela={tabela} />}
     </>
   )
 }
@@ -149,7 +160,7 @@ const dataPL = (data: string) => data.split('-').reverse().join('.')
 
 function Lokal({ gry, lokalizacjaId, dane }: { gry: GraDoStatystyk[]; lokalizacjaId: string; dane: DaneRemika }) {
   const wLokalu = useMemo(() => filtrujGry(gry, { lokalizacjaId }), [gry, lokalizacjaId])
-  const { gier, rund, tabela } = useTabela(wLokalu, dane)
+  const { gier, rund, tabela } = useStatystyki(wLokalu, dane)
   const okres = okresGier(wLokalu)
 
   return (

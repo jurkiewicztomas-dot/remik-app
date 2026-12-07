@@ -1,0 +1,74 @@
+// Zakładka OGÓLNE ekranu „Wyniki” (docs/wyniki.md, rozdz. 5). Tylko wyświetlanie – rekordy i skrajności
+// przygotowuje model/statystyki/ogolne.ts.
+import type { Ogolne as Zestawienie, Strona } from './model/statystyki/ogolne.ts'
+import Karta from './wyglad/Karta.tsx'
+
+const klasa = (s: Strona) => (s.wyroznienie === 'najlepszy' ? 'w-lider' : s.wyroznienie && 'w-ostatni')
+
+export default function Ogolne({ zestawienie }: { zestawienie: Zestawienie }) {
+  return (
+    <>
+      <h2 className="w-podtytul">Rekordy</h2>
+      {zestawienie.rekordy.map((r) => (
+        <Karta key={r.klucz} className="w-rekord">
+          <div className="w-rekord-naglowek">
+            <h3>{r.tytul}</h3>
+            <span className="w-rekord-punkty">{r.punkty}</span>
+          </div>
+          <ul>
+            {r.posiadacze.lista.map((p) => (
+              <li key={p.graczId}>
+                <strong>{p.imie}</strong>
+                <small>
+                  {p.data} · {p.miejsce}
+                  {p.rundGry !== null && ` · rund: ${p.rundGry}`}
+                </small>
+              </li>
+            ))}
+          </ul>
+          {r.posiadacze.reszta > 0 && <p>+{r.posiadacze.reszta}</p>}
+        </Karta>
+      ))}
+
+      <h2 className="w-podtytul">Najwięcej i najmniej</h2>
+      <Karta className="w-skrajnosci">
+        {zestawienie.skrajnosci.map((w) => (
+          <section key={w.klucz}>
+            <h3>{w.etykieta}</h3>
+            <div>
+              <Kolumna znak="▲" nazwa="Najwięcej" strona={w.najwiecej} />
+              <Kolumna znak="▼" nazwa="Najmniej" strona={w.najmniej} />
+            </div>
+          </section>
+        ))}
+      </Karta>
+    </>
+  )
+}
+
+/** Jedna strona wiersza: strzałka i do trzech graczy z wartością */
+function Kolumna({ znak, nazwa, strona }: { znak: string; nazwa: string; strona: Strona | null }) {
+  return (
+    <div className={strona ? klasa(strona) : undefined}>
+      <span role="img" aria-label={nazwa}>
+        {znak}
+      </span>
+      {strona ? (
+        <ul>
+          {strona.lista.map((p) => (
+            <li key={p.graczId}>
+              {p.imie}
+              <span>
+                <strong>{p.tekst}</strong>
+                {p.liczba !== undefined && <small> {p.liczba}</small>}
+              </span>
+            </li>
+          ))}
+          {strona.reszta > 0 && <li>+{strona.reszta}</li>}
+        </ul>
+      ) : (
+        <p>—</p>
+      )}
+    </div>
+  )
+}

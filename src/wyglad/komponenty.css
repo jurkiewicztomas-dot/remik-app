@@ -892,15 +892,6 @@
   margin: 0;
 }
 
-/* Dopisek „wkrótce” pod nazwą zakładki */
-.w-segmenty small {
-  display: block;
-  font-family: var(--czcionka-tresc);
-  font-size: 12px;
-  font-weight: 400;
-  text-transform: none;
-}
-
 /* Nagłówek wybranego lokalu (MIEJSCE): gry, rundy, okres w jednym rzędzie; na wąskim ekranie się zawija */
 .w-karta.w-lokal {
   padding: 8px 12px;
@@ -1004,6 +995,112 @@
 /* Gracz poniżej progu porównań: sam tekst bledszy (opacity wyblakłoby też tło) */
 .w-porownanie .w-szary {
   color: color-mix(in srgb, var(--zielen-tekst) 55%, transparent);
+}
+
+/* --- OGÓLNE: karty rekordów oraz „najwięcej / najmniej” --- */
+
+.w-wyniki .w-podtytul {
+  margin: 4px 0 0;
+}
+
+.w-rekord h3,
+.w-skrajnosci h3 {
+  margin: 0;
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.w-rekord-naglowek {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.w-rekord-punkty {
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.w-rekord ul,
+.w-skrajnosci ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.w-rekord li {
+  margin-top: 8px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.w-rekord li small {
+  display: block;
+  font-size: 12px;
+}
+
+.w-rekord p {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+.w-skrajnosci section + section {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--szary-wiersz);
+}
+
+/* Dwie równe kolumny: ▲ po lewej, ▼ po prawej */
+.w-skrajnosci section > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.w-skrajnosci section > div > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.w-skrajnosci ul {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.w-skrajnosci li + li {
+  margin-top: 4px;
+}
+
+.w-skrajnosci li > span {
+  display: block;
+}
+
+.w-skrajnosci small {
+  font-size: 12px;
+}
+
+.w-skrajnosci p {
+  margin: 0;
+}
+
+.w-skrajnosci .w-lider {
+  color: var(--granat);
+}
+
+.w-skrajnosci .w-ostatni {
+  color: var(--czerwien);
 }
 
 /* --- Okno ze szczegółami --- */

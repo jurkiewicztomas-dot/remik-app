@@ -52,11 +52,11 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
-  `silnik.ts`: `policzStatystyki`, `lokale.ts`: lokale zakładki MIEJSCE, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
+  `silnik.ts`: `policzStatystyki`, `ogolne.ts`: rekordy i skrajności zakładki OGÓLNE, `lokale.ts`: lokale zakładki MIEJSCE, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
   `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
 - `src/Statystyki.tsx` – ekran „Wyniki” (Grupowe | Globalne, chipy grup, zakładki; domyślna grupa = grupa
   ostatniej gry); `src/TabelaGraczy.tsx` – tabela zakładek GRACZ i MIEJSCE z kartą gracza i szczegółami
-  rekordu oraz gier na pozycji.
+  rekordu oraz gier na pozycji; `src/Ogolne.tsx` – zakładka OGÓLNE.
 - `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`).
 - `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
   (logika: `src/model/wpisRundy.ts`, `src/model/zmianyGry.ts`).
@@ -252,6 +252,8 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   lepiej), 2. i 3. (neutralne), ostatnia (mniej lepiej); % od rozegranych gier gracza; pozycje jak
   w Podsumowaniu gry; w grach 2–3-osobowych ta sama gra liczy się też jako ostatnia (zamierzone); gracz
   bez rund w grze nie ma w niej pozycji (`docs/statystyki.md`, rozdz. 3).
+- 4f (0.14.0): zakładka OGÓLNE (domyślna) = trzy karty rekordów (bez progu; każdy gracz raz, z najnowszym
+  takim wynikiem) i osiem wierszy „najwięcej ▲ / najmniej ▼” (tylko porównywalni; `docs/wyniki.md`, rozdz. 5).
 - Decyzje z 07.12.2026 (`docs/wyniki.md`, rozdz. 9):
   - zakładki OGÓLNE | GRACZ | MIEJSCE w Grupowe i Globalne (wcześniej Gracze i Miejsca);
   - każda statystyka liczona raz, z opisem i kierunkiem; GRACZ to tabela porównawcza, OGÓLNE to
@@ -327,11 +329,11 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
 4. Statystyki
    Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅
    (0.10.0) – 4b i 4c sprawdzone na iPhonie; 4d tabela GRACZ ✅
-   (0.12.0), 4e MIEJSCE i pozycje w grach ✅ (0.13.0), 4f OGÓLNE, 4g ciekawostki,
+   (0.12.0), 4e MIEJSCE i pozycje w grach ✅ (0.13.0), 4f OGÓLNE ✅ (0.14.0), 4g ciekawostki,
    4h nowe statystyki (`docs/wyniki.md`, rozdz. 8).
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), potem 4d–4h.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
-   w `docs/etap-4w.md`. Następny krok: **4f** (OGÓLNE).
+   w `docs/etap-4w.md`. Następny krok: **4g** (ciekawostki).
    Propozycje definicji ciekawostek (4g) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)

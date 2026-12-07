@@ -5,8 +5,7 @@
 - Nagłówek podstrony: ‹ i tytuł WYNIKI.
 - Przełącznik GRUPOWE | GLOBALNE, domyślnie Grupowe.
 - Tylko w Grupowe: wybór grupy (chipy, lista grup z bazy), domyślnie grupa ostatniej gry.
-- Zakładki OGÓLNE | GRACZ | MIEJSCE, w tej kolejności. Docelowo domyślna jest OGÓLNE. Dopóki jej
-  nie ma (przed 4f), domyślna jest GRACZ.
+- Zakładki OGÓLNE | GRACZ | MIEJSCE, w tej kolejności. Domyślna jest OGÓLNE.
 - Zbiór gier: Grupowe = `{ grupaId }`, Globalne = wszystkie gry. MIEJSCE dodaje `lokalizacjaId`.
   Zasady jak dziś: tylko gry zakończone, bez usuniętych rekordów, widok grupy = gry z `gra.grupaId`.
 - Grupowe i Globalne mają identyczny układ. Różni je tylko zbiór gier.
@@ -100,7 +99,7 @@ Z pola kierunek wynikają kolory i strzałki. Ten sam opis wykorzysta kreator st
 W komórkach rekordów przy remisie obowiązuje nadal najnowszy wynik (jak dziś).
 „Najmniej pkt w grze” liczy tylko gry, w których gracz ma co najmniej jedną rundę.
 
-## 5. OGÓLNE (krok 4f)
+## 5. OGÓLNE (krok 4f) ✅ zrobione w 0.14.0
 
 ### A. Rekordy
 
@@ -128,6 +127,14 @@ do 3 imion, potem „+N”. Kolejność wierszy:
 
 Kolory wynikają z kierunku. Przy „więcej lepiej” ▲ jest granatowe, a ▼ czerwone. Przy „mniej lepiej”
 odwrotnie. Neutralne bez kolorów. Brak danych (np. Joker w grach z historii): „—”.
+
+Decyzje przy wykonaniu (07.12.2026):
+
+- W rekordzie każdy gracz występuje raz, ze swoim najnowszym takim wynikiem (jak w tabeli GRACZ).
+  Posiadacze rekordu idą od najnowszego, w tym samym dniu alfabetycznie.
+- W „najwięcej / najmniej” remisujący idą alfabetycznie. Gdy wszyscy mają tę samą wartość (albo
+  porównywalny jest jeden gracz), obie strony pokazują te same osoby, bez kolorów.
+- Kod: `src/model/statystyki/ogolne.ts` (`zestawienieOgolne`), widok `src/Ogolne.tsx`.
 
 ## 6. MIEJSCE (krok 4e) ✅ zrobione w 0.13.0
 
@@ -187,7 +194,7 @@ Przeniesione z dawnego 4f:
 - **4d.** Szkielet WYNIKI w nowym stylu, tabela GRACZ, w silniku ranking według średniej, próg i opis
   statystyk.
 - **4e.** MIEJSCE i sekcja POZYCJE W GRACH (także w GRACZ). ✅ 0.13.0
-- **4f.** OGÓLNE: w silniku skrajności i rekordy, testy, widok.
+- **4f.** OGÓLNE: skrajności i rekordy, testy, widok. ✅ 0.14.0
 - **4g.** Ciekawostki 1–21 (dawne 4e), według przydziału z rozdz. 7.
 - **4h.** Nowe statystyki (dawne 4f), według przydziału z rozdz. 7.
 

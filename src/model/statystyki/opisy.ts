@@ -101,6 +101,19 @@ export const OPISY: OpisStatystyki[] = [
 export type Wyroznienie = 'najlepszy' | 'najgorszy'
 
 /**
+ * Kto bierze udział w porównaniu danej statystyki: gracze porównywalni (w Jokerze także z progiem losowań),
+ * którzy mają z czego ją policzyć. Wspólne dla wyróżnień w tabeli i zakładki OGÓLNE.
+ */
+export function porownywane(gracze: StatystykiGracza[], o: OpisStatystyki): { graczId: string; wartosc: number }[] {
+  return gracze
+    .filter((g) => g.porownywalny && (o.prog === 'rundy' || g.porownywalnyJoker))
+    .flatMap((g) => {
+      const wartosc = o.wartosc(g)
+      return wartosc === null ? [] : [{ graczId: g.graczId, wartosc }]
+    })
+}
+
+/**
  * Wyróżnienia w jednym wierszu: graczId → najlepszy / najgorszy. Porównujemy tylko graczy porównywalnych
  * (szara kolumna nigdy nie ma wyróżnień, także w Jokerze), gdy jest ich co najmniej dwóch z wartością
  * i nie mają wszyscy tej samej. Remis → wyróżnieni wszyscy.
@@ -109,12 +122,7 @@ export function wyroznienia(gracze: StatystykiGracza[], o: OpisStatystyki): Map<
   const wynik = new Map<string, Wyroznienie>()
   if (o.kierunek === 'neutralny') return wynik
 
-  const wartosci = gracze
-    .filter((g) => g.porownywalny && (o.prog === 'rundy' || g.porownywalnyJoker))
-    .flatMap((g) => {
-      const wartosc = o.wartosc(g)
-      return wartosc === null ? [] : [{ graczId: g.graczId, wartosc }]
-    })
+  const wartosci = porownywane(gracze, o)
   if (wartosci.length < 2) return wynik
 
   const min = Math.min(...wartosci.map((w) => w.wartosc))

@@ -34,6 +34,7 @@ Kod (bez Reacta – w etapie 6 zbudujemy na nim kreator statystyk):
 | `src/model/statystyki/opisy.ts` | `OPISY` (etykieta, sekcja, format, kierunek), `wyroznienia` |
 | `src/model/statystyki/karty.ts` | `kartyGraczy` – teksty o graczu na ekran |
 | `src/model/statystyki/tabela.ts` | `tabelaGraczy` – wiersze i komórki tabeli porównawczej |
+| `src/model/statystyki/ogolne.ts` | `zestawienieOgolne` – rekordy i „najwięcej / najmniej” zakładki OGÓLNE |
 | `src/model/statystyki/daneTestowe.ts` | budowanie fikcyjnych gier do testów |
 | `*.test.ts` obok | testy z ręcznie policzonymi wynikami |
 
@@ -140,6 +141,7 @@ mają identyczny układ.
 Zrobione: **4b Globalne** ✅ (0.9.0) i **4c Grupowe → Gracze** ✅ (0.10.0) – rozwijana karta na gracza,
 sprawdzone na iPhonie. **4d** ✅ (0.12.0) zastąpił listę kart tabelą porównawczą; karta gracza otwiera się
 po dotknięciu imienia. **4e** ✅ (0.13.0) dodał zakładkę MIEJSCE i sekcję POZYCJE W GRACH.
+**4f** ✅ (0.14.0) dodał zakładkę OGÓLNE (domyślną).
 
 | Krok | Zakres |
 |---|---|
@@ -272,3 +274,4 @@ Uzgodnione założenia:
 | 19 | 2026-12-07 | Pozycje w grach | 1., 2., 3., ostatnia; % od rozegranych gier; podwójne zaliczenie w grach 2–3-osobowych zamierzone. |
 | 20 | 2026-12-07 | Pozycje a gracz bez rund | Gra liczy się w mianowniku, bez pozycji; bez żadnej rundy w zbiorze „—”. |
 | 21 | 2026-12-07 | Domyślny lokal | Lokal najnowszej gry, która ma lokal. |
+| 22 | 2026-12-07 | Remis w rekordach OGÓLNE | Każdy gracz raz, ze swoim najnowszym takim wynikiem. |
