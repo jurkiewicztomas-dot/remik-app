@@ -230,13 +230,13 @@ Pełny projekt ekranu: [`wyniki.md`](wyniki.md). Ekrany (wersja 2):
 | **Pojedynki** | bilans każdy z każdym (od 4h) |
 
 Zrobione w układzie z zakładkami OGÓLNE | GRACZ | MIEJSCE: **4b–4g** ✅ (0.9.0–0.15.0), sprawdzone na
-iPhonie. Teraz przebudowa układu (**4P**; 4P-1 i 4P-2 zrobione), potem **4h**.
+iPhonie. Teraz przebudowa układu (**4P**; 4P-1, 4P-2 i 4P-3 zrobione), potem **4h**.
 
 | Krok | Zakres | Wersja |
 |---|---|---|
 | **4P-1** | silnik: filtr `grupaIds`, forma z N gier, pozycja przy statystyce, dane kafelków | bez zmian (0.15.0) |
 | **4P-2** | Pulpit; dawne GRACZ i OGÓLNE jako Porównanie i Rekordy i passy | 0.15.1 |
-| **4P-3** | Porównanie ze zwiniętymi sekcjami, sekcje w Rekordach i passach, usunięcie zakładek | 0.15.2 |
+| **4P-3** | Porównanie ze zwiniętymi sekcjami, sekcje w Rekordach i passach | 0.15.2 |
 | **4P-4** | Karta gracza, sprzątanie, dokumentacja | 0.16.0 |
 | **4h** | nowe statystyki (rozdz. 6) | |
 

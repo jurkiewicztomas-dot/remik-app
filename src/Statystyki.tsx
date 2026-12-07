@@ -111,7 +111,7 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
                     onRekordy={() => otworz('rekordy')}
                   />
                 ) : podekran === 'porownanie' ? (
-                  // key: po zmianie zbioru gier tabela powstaje od nowa (od lewej, sekcje rozwinięte)
+                  // key: po zmianie zbioru gier tabela powstaje od nowa (od lewej, otwarte tylko Podsumowanie)
                   <TabelaGraczy
                     key={`${klucz}|${lokalId}`}
                     tabela={bezPassow ? bezSekcji(wyniki.tabela, 'passy') : wyniki.tabela}

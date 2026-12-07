@@ -48,7 +48,7 @@ export default function Ogolne({ zestawienie, bezPassow }: { zestawienie: Zestaw
         </Karta>
       ))}
 
-      <h2 className="w-podtytul">Najwięcej i najmniej</h2>
+      <h2 className="w-podtytul">Liderzy</h2>
       <Karta className="w-skrajnosci">
         {zestawienie.skrajnosci.map((w) => (
           <section key={w.klucz}>

@@ -176,7 +176,7 @@ Trzy sekcje z nagłówkami (bez zwijania; do decyzji po 4h):
   kafelki, linki. Dotychczasowe widoki GRACZ i OGÓLNE dostępne jako Porównanie i Rekordy i passy (treść bez
   zmian). Wersja 0.15.1. Zrobione od razu: ukrycie pass przy filtrze lokalu i usunięcie zakładek. Do czasu 4P-4
   dotknięcie wiersza rankingu otwiera dotychczasowe okno gracza.
-- **4P-3.** Porównanie ze zwiniętymi sekcjami; Rekordy i passy z sekcjami Rekordy / Liderzy / Najdłuższe
+- **4P-3.** ✅ Porównanie ze zwiniętymi sekcjami; Rekordy i passy z sekcjami Rekordy / Liderzy / Najdłuższe
   passy. Wersja 0.15.2.
 - **4P-4.** Karta gracza z pozycjami i ‹ ›; sprzątanie starych komponentów i stylów (`index.css`, jeśli nic
   innego ich nie używa); dokumentacja. Wersja 0.16.0.

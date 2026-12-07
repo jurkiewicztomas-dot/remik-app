@@ -23,11 +23,12 @@ const klasa = (g: KartaGracza, k: Komorka) =>
   !g.porownywalny ? 'w-szary' : k.wyroznienie === 'najlepszy' ? 'w-lider' : k.wyroznienie && 'w-ostatni'
 
 export default function TabelaGraczy({ tabela }: { tabela: Tabela }) {
-  const [zwiniete, setZwiniete] = useState<Sekcja[]>([])
+  // Na starcie otwarte tylko Podsumowanie – resztę otwiera się dotknięciem nagłówka
+  const [rozwiniete, setRozwiniete] = useState<Sekcja[]>(['podsumowanie'])
   const [szczegoly, setSzczegoly] = useState<Szczegoly | null>(null)
 
   const przelacz = (sekcja: Sekcja) =>
-    setZwiniete((z) => (z.includes(sekcja) ? z.filter((s) => s !== sekcja) : [...z, sekcja]))
+    setRozwiniete((r) => (r.includes(sekcja) ? r.filter((s) => s !== sekcja) : [...r, sekcja]))
 
   return (
     <>
@@ -46,7 +47,7 @@ export default function TabelaGraczy({ tabela }: { tabela: Tabela }) {
             </tr>
           </thead>
           {tabela.sekcje.map((s) => {
-            const rozwinieta = !zwiniete.includes(s.sekcja)
+            const rozwinieta = rozwiniete.includes(s.sekcja)
             return (
               <tbody key={s.sekcja}>
                 <tr className="w-sekcja">

@@ -245,7 +245,7 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   podekranie. Podekran, zakres i miejsce to stan wewnątrz widoku `statystyki` – przełączanie widoków w `App.tsx` bez
   zmian.
 - Kroki: 4P-1 silnik ✅ (bez zmian widocznych, wersja zostaje 0.15.0), 4P-2 Pulpit ✅ (0.15.1), 4P-3 Porównanie
-  oraz Rekordy i passy (0.15.2), 4P-4 Karta gracza (zamknięcie 4P = 0.16.0), potem 4h. Każdy krok zlecany
+  oraz Rekordy i passy ✅ (0.15.2), 4P-4 Karta gracza (zamknięcie 4P = 0.16.0), potem 4h. Każdy krok zlecany
   osobno, po „OK” właściciela.
 - Decyzje z 07.12.2026 o v2 (`docs/wyniki.md`, rozdz. 10):
   - D1: pulpit + 4 ekrany szczegółów zamiast zakładek; OGÓLNE znika;
@@ -257,8 +257,9 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   - D6: Karta gracza z pozycją przy statystyce i ‹ ›;
   - D7: Porównanie zwinięte poza Podsumowaniem; 8 par → Liderzy;
   - D8: najpierw układ (4P), potem 4h.
-- **Układ w kodzie dziś (0.15.1):** pulpit, Porównanie (dawna tabela GRACZ: wiersze to statystyki, kolumny
-  to gracze) i Rekordy i passy (dawne OGÓLNE), oba z treścią jak w 0.15.0 – zmienią je 4P-3 i 4P-4. Karty
+- **Układ w kodzie dziś (0.15.2):** pulpit, Porównanie (dawna tabela GRACZ: wiersze to statystyki, kolumny
+  to gracze; na starcie otwarte tylko Podsumowanie) i Rekordy i passy (dawne OGÓLNE; sekcje Rekordy, Liderzy,
+  Najdłuższe passy). Karty
   gracza jako ekranu jeszcze nie ma (wiersz rankingu otwiera okno). Niżej nazwy zakładek w opisach 4d–4g
   to układ z 0.15.0.
 - Jeden silnik `policzStatystyki(gry)` w `src/model/statystyki/silnik.ts` (bez Reacta – baza pod kreator
@@ -363,7 +364,7 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    4h nowe statystyki (`docs/wyniki.md`, rozdz. 8).
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), 4d–4g, 4P, 4h.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
-   w `docs/etap-4w.md`. Następny krok: **4P-3** (Porównanie oraz Rekordy i passy), potem 4P-4 i **4h** (`docs/statystyki.md`, rozdz. 6).
+   w `docs/etap-4w.md`. Następny krok: **4P-4** (Karta gracza), potem **4h** (`docs/statystyki.md`, rozdz. 6).
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)
