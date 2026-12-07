@@ -172,4 +172,5 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
 
 - 07.12.2026 (plan): wybór gry dla WRÓĆ DO GRY, stany stopki, błąd bazy w HISTORII, brak ekranu
   pierwszego uruchomienia, push bez pytania na czas 4W – opisane wyżej.
-- Otwarte: czy `docs/design/` (specyfikacja i wzór) dodać do publicznego repo. Leży tylko lokalnie.
+- 07.12.2026: `docs/design/` (specyfikacja i wzór) dodane do publicznego repo za zgodą właściciela.
+  Wzór ma tylko metadane C2PA generatora obrazu, bez danych osobowych.
