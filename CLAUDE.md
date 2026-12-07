@@ -52,7 +52,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
-  `silnik.ts`: `policzStatystyki`, `forma.ts`: forma z 3 gier, `pulpit.ts`: dane kafelków pulpitu, `zakres.ts`: chipy grup, linia o zbiorze i losowanie ciekawostki, `rekordyGier.ts`: rekordy jednej gry, `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale filtra „Miejsce”, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
+  `silnik.ts`: `policzStatystyki`, `forma.ts`: forma z 3 gier i trend, `rozdawanie.ts`: „gdy rozdawał”, `comeback.ts`: comebacki, `pulpit.ts`: dane kafelków pulpitu, `zakres.ts`: chipy grup, linia o zbiorze i losowanie ciekawostki, `rekordyGier.ts`: rekordy jednej gry (w tym długość), `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale filtra „Miejsce”, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
   `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
 - `src/Statystyki.tsx` – ekran „Wyniki” (chipy grup, pigułka „Miejsce”, przełączanie podekranów; domyślna
   grupa = grupa ostatniej gry); `src/Pulpit.tsx` – ranking z formą, kafelki, linki; `src/TabelaGraczy.tsx` –
@@ -261,6 +261,10 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   to gracze; na starcie otwarte tylko Podsumowanie) i Rekordy i passy (dawne OGÓLNE; sekcje Rekordy, Liderzy,
   Najdłuższe passy). Niżej nazwy zakładek w opisach 4d–4g
   to układ z 0.15.0.
+- 4h-1 (silnik, bez zmian widocznych, 0.16.0): średnia pozycja, trend (5 ostatnich gier gracza wobec
+  wszystkich, od 8 gier; „=” przy równości), regularność (neutralna), „gdy rozdawał”, comeback (pełny remis
+  w połowie się nie liczy), najdłuższa i najkrótsza gra, super win / win w formie.
+  Definicje: `docs/statystyki.md`, rozdz. 6. Dalej: 4h-2 widoki, 4h-3 Pojedynki.
 - Jeden silnik `policzStatystyki(gry)` w `src/model/statystyki/silnik.ts` (bez Reacta – baza pod kreator
   w etapie 6). Widoki różnią się TYLKO zbiorem gier: `filtrujGry(przygotujGry(dane), filtr)`
   – od 4P-1 filtr to `{ grupaIds?, lokalizacjaId? }` (brak `grupaIds` = wszystkie, pusta lista = brak gier).
@@ -360,10 +364,10 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    (0.12.0), 4e MIEJSCE i pozycje w grach ✅ (0.13.0), 4f OGÓLNE ✅ (0.14.0, sprawdzony na iPhonie), 4g ciekawostki ✅
    (4g-1 passy 0.14.1, 4g-2 rekordy jednej gry 0.15.0; sprawdzone na iPhonie),
    4P przebudowa WYNIKI: pulpit i ekrany szczegółów (4P-1…4P-4, `docs/wyniki.md`, rozdz. 9),
-   4h nowe statystyki (`docs/wyniki.md`, rozdz. 8).
+   4h nowe statystyki (`docs/wyniki.md`, rozdz. 8): 4h-1 silnik ✅, 4h-2 widoki, 4h-3 Pojedynki.
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), 4d–4g, 4P, 4h.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
-   w `docs/etap-4w.md`. Następny krok: **4h** (`docs/statystyki.md`, rozdz. 6).
+   w `docs/etap-4w.md`. Następny krok: **4h-2** (`docs/statystyki.md`, rozdz. 6).
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)

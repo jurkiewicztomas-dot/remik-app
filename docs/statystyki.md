@@ -34,12 +34,14 @@ Kod (bez Reacta – w etapie 6 zbudujemy na nim kreator statystyk):
 | Plik | Co robi |
 |---|---|
 | `src/model/statystyki/zbiorGier.ts` | `przygotujGry` (gry do statystyk), `filtrujGry` (filtr), `pozycjaWGrze`, `porownajChronologicznie` |
-| `src/model/statystyki/silnik.ts` | `policzStatystyki(gry)` → `{ gier, rund, gracze[], rekordyGier }` |
-| `src/model/statystyki/rekordyGier.ts` | rekordy jednej gry: udziały (od 5 rund) i różnice punktów |
+| `src/model/statystyki/silnik.ts` | `policzStatystyki(gry)` → `{ gier, rund, gracze[], rekordyGier, comebacki[] }` |
+| `src/model/statystyki/rekordyGier.ts` | rekordy jednej gry: udziały (od 5 rund), różnice punktów, długość gry |
+| `src/model/statystyki/rozdawanie.ts` | `gdyRozdawal` – kto wygrywa i kto ma najwięcej punktów, gdy gracz rozdaje |
+| `src/model/statystyki/comeback.ts` | `comebacki` – ostatni w połowie, pierwszy na koniec |
 | `src/model/statystyki/lokale.ts` | filtr „Miejsce”: `listaLokali`, `okresGier` |
 | `src/model/statystyki/zakres.ts` | `przelaczGrupe`, `opisZbioru`, `wybierzCiekawostke` |
 | `src/model/statystyki/opisy.ts` | `OPISY` (etykieta, sekcja, format, kierunek), `wyroznienia`, `pozycjePrzyStatystyce` |
-| `src/model/statystyki/forma.ts` | `policzForme` – forma z ostatnich N gier |
+| `src/model/statystyki/forma.ts` | `policzForme` – forma z ostatnich N gier; `policzTrend` – trend formy |
 | `src/model/statystyki/pulpit.ts` | kafelki: `ostatniaGra`, `najlepszaForma`, `najwiecejWygranych`, `kandydaciCiekawostek` |
 | `src/model/statystyki/karty.ts` | `kartyGraczy` – teksty o graczu na ekran |
 | `src/model/statystyki/tabela.ts` | `tabelaGraczy` – wiersze i komórki tabeli porównawczej |
@@ -199,7 +201,8 @@ Na Karcie gracza przy statystyce stoi „k z n”.
 - **Okno** = N ostatnich gier zbioru (data lokalna, potem `utworzono`); domyślnie N = 3. Okno jest wspólne
   dla wszystkich graczy. Gdy zbiór ma mniej niż N gier, okno to wszystkie gry.
 - Dla każdego gracza: pozycje w grach okna chronologicznie (brak, gdy gracz nie ma w grze rund), liczba
-  wygranych rund (super win + win) w oknie, suma punktów w oknie i liczba gier z pozycją.
+  wygranych rund (super win + win) w oknie – od 4h-1 także osobno super win i win – suma punktów w oknie
+  i liczba gier z pozycją.
 - Pozycja w grze jak w Podsumowaniu gry (suma rosnąco, remis „1, 1, 3”).
 - **Średnia pozycja** w oknie – tylko gdy gracz ma co najmniej 2 gry z pozycją.
 
@@ -238,7 +241,9 @@ iPhonie. Teraz przebudowa układu (**4P**, 4P-1…4P-4 zrobione), potem **4h**.
 | **4P-2** | Pulpit; dawne GRACZ i OGÓLNE jako Porównanie i Rekordy i passy | 0.15.1 |
 | **4P-3** | Porównanie ze zwiniętymi sekcjami, sekcje w Rekordach i passach | 0.15.2 |
 | **4P-4** | Karta gracza, sprzątanie, dokumentacja | 0.16.0 |
-| **4h** | nowe statystyki (rozdz. 6) | |
+| **4h-1** | nowe statystyki w silniku (rozdz. 6) | bez zmian (0.16.0) |
+| **4h-2** | nowe statystyki w Porównaniu, Karcie gracza, rankingu i Rekordach i passach | |
+| **4h-3** | ekran Pojedynki | |
 
 **Wyświetlanie** (`karty.ts` i `tabela.ts` – wynik silnika → teksty; ekrany `src/Statystyki.tsx`,
 `src/Pulpit.tsx`, `src/KartaGracza.tsx`, `src/TabelaGraczy.tsx` i `src/Ogolne.tsx`):
@@ -317,8 +322,8 @@ Tylko w OGÓLNE, w części „Rekordy” (po trzech kartach z 4f). Kod: `src/mo
 
 ## 6. Nowe statystyki (krok 4h)
 
-Do zrobienia w kroku 4h (po przebudowie układu 4P). Przydział statystyk do ekranów
-([`wyniki.md`](wyniki.md), rozdz. 8):
+Podkroki: **4h-1** silnik i testy ✅ (bez zmian widocznych); **4h-2** widoki; **4h-3** ekran Pojedynki.
+Przydział statystyk do ekranów ([`wyniki.md`](wyniki.md), rozdz. 8):
 
 | Statystyka | Pulpit | Karta gracza | Porównanie | Rekordy i passy | Pojedynki |
 |---|---|---|---|---|---|
@@ -328,41 +333,69 @@ Do zrobienia w kroku 4h (po przebudowie układu 4P). Przydział statystyk do ekr
 | Passy | losowa ciekawostka | ✔ | ✔ | ✔ | — |
 | Liderzy (8 par ▲▼) | — | — | — | ✔ | — |
 | Pozycje w grach | — | ✔ | ✔ | — | — |
-| 4h: rozbicie formy, średnia pozycja, trend, regularność, gdy rozdawał, zaraz po rozdającym | trend ▲▼ | ✔ | ✔ | skrajności (opcjonalnie) | — |
+| 4h: rozbicie formy, średnia pozycja, trend, regularność, gdy rozdawał | trend ▲▼ | ✔ | ✔ | skrajności (opcjonalnie) | — |
 | 4h: bilans każdy z każdym | — | ✔ (bilans z rywalami) | — | — | ✔ |
 | 4h: comeback | — | liczba | liczba | lista | — |
 | 4h: najdłuższa i najkrótsza gra | — | — | — | ✔ | — |
 
-Nowe w 4h:
+### Definicje i kierunek (4h-1)
 
-- **Rozbicie formy** (sama forma z ostatnich N gier jest od 4P-1, rozdz. 3).
-- **Średnia pozycja** i **trend formy** (niżej; N do ustalenia).
-- **Bilans każdy z każdym.**
-- **Comeback** (niżej).
-- **Rekordy:** najdłuższa i najkrótsza gra.
-- **Regularność:** odchylenie standardowe punktów w rundzie.
-- **„Gdy rozdawał”** (niżej).
-- **„Zaraz po rozdającym”** (niżej; zakres do doprecyzowania).
+Wszystkie liczone z tego samego zbioru gier co reszta, więc **chipy grup i filtr „Miejsce” działają także
+tutaj**. Progu porównań silnik tu nie stosuje – dojdzie w widokach tam, gdzie statystyka ma kierunek.
 
-Przeniesione albo usunięte z dawnej listy:
+| Statystyka | Definicja w skrócie | Kierunek („lepiej”) |
+|---|---|---|
+| Super win i win w formie | wygrane rundy z okna formy (3 gry) osobno; razem = „wygrane” | więcej lepiej |
+| Średnia pozycja | średnia lokat w grach, w których gracz ma rundy | mniej lepiej |
+| Trend formy | średnia pozycja z 5 ostatnich gier gracza wobec średniej ze wszystkich | ▲ gdy ostatnie gry lepsze |
+| Regularność | odchylenie standardowe punktów w rundzie | neutralny (mniej = równiejsza gra) |
+| Gdy rozdawał | kto wtedy najczęściej wygrywa i kto ma najwięcej punktów | neutralny |
+| Comeback | liczba gier wygranych po byciu ostatnim w połowie | więcej lepiej |
+| Najdłuższa i najkrótsza gra | liczba rund gry | neutralny |
+
+**Średnia pozycja.** Pozycje jak w Podsumowaniu gry (remis „1, 1, 3”). Nie przeliczamy ich na liczbę graczy:
+2. pozycja w grze dwuosobowej liczy się tak samo jak 2. w czteroosobowej. Bez gier z pozycją: „—”.
+
+**Trend formy.** N = 5 **ostatnich gier gracza** w zbiorze (nie wspólne okno jak w formie z 3 gier), tylko gry,
+w których ma rundy. Porównujemy je ze średnią ze wszystkich jego gier zbioru (te ostatnie też się w niej liczą).
+
+- ▲ – ostatnie 5 ma **niższą** (lepszą) średnią pozycję niż ogół; ▼ – wyższą; „=” – dokładnie równą.
+- „—” – mniej niż **8 gier** (N + 3). Przy 5 grach „ostatnie” to wszystkie (zawsze „=”), a przy 6–7 różnicę
+  robią jedna–dwie gry.
+
+**Regularność.** Odchylenie standardowe całej populacji (dzielimy przez liczbę rund, jak `ODCH.STANDARD.POPUL`
+w Excelu), bo liczymy wszystkie rundy gracza, nie próbkę. Od 2 rund, inaczej „—”. Neutralna, bo super win
+(−100) też zwiększa rozrzut – częsty zwycięzca nie jest przez to gorszy.
+
+**Gdy rozdawał.** Dla każdego gracza: rundy, w których **on rozdawał**, a w nich:
+
+- kto najczęściej wygrywał rundę (super win / win), także on sam,
+- kto najczęściej miał w rundzie **najwięcej punktów**; przy remisie na najwyższym wyniku rundę dostaje każdy
+  z tym wynikiem.
+
+Przy równej liczbie rund pokazujemy wszystkich. To surowe liczby: kto częściej siedzi przy stole, ma więcej
+okazji. Liczymy tylko rundy ze znanym rozdającym (gry z aplikacji; historia z Excela się nie liczy).
+
+**Comeback.** Gracz **ostatni po rundzie ⌊n/2⌋** (n = liczba rund gry; przy 5 rundach po 2.) kończy grę na
+**1. pozycji**.
+
+- „Ostatni” = najwyższa suma po tych rundach, także ex aequo. „1. pozycja” też może być ex aequo.
+- Gdy po połowie **wszyscy mają tę samą sumę**, nikt nie był z tyłu – comebacku nie ma.
+- Gra z jedną rundą nie ma połowy.
+- Na liście comebacków: gracz, data, miejsce, liczba rund, suma po połowie i na koniec; od najnowszej.
+
+**Najdłuższa i najkrótsza gra.** Liczba rund gry; bez minimum (liczy się każda zakończona gra z co najmniej
+jedną rundą). Remis → wszystkie takie gry od najnowszej (na ekranie do 3, potem „+N”). Bez progu porównań.
+
+**Bilans każdy z każdym** (definicja w 4h-3): w ilu wspólnych grach który z dwóch graczy był wyżej.
+
+### Przeniesione albo usunięte z dawnej listy
 
 - „% gier na 1. i na ostatnim miejscu” → sekcja POZYCJE W GRACH (krok 4e).
 - „Najlepsza gra” → rekord „Najmniej punktów w jednej grze” w OGÓLNE (krok 4f).
 - „Wyniki w podziale na rok” → etap 6 (filtr okresu).
 - Usunięte: „% rund zakończonych” (te same dane co „Wygrane”) i „najgorsza gra” (to „Najwięcej pkt
   w grze”).
-
-Uzgodnione założenia:
-
-- **Gdy rozdawał** (widok grupy): w rundach, w których gracz rozdawał – kto najczęściej wygrywał rundę
-  (super win / win) i kto najczęściej ją przegrywał (**najwięcej punktów w rundzie**; remis na najwyższym
-  wyniku – przegrywają wszyscy z tym wynikiem). Tylko gry ze znanym rozdającym (z aplikacji).
-- **Comeback**: „połowa gry” = stan po rundzie ⌊n/2⌋; „ostatni” = najgorsza pozycja w tym momencie
-  (także ex aequo); wygrana gra = 1. pozycja na koniec.
-- **Trend formy**: średnia pozycja z ostatnich N gier porównana ze średnią pozycją ze wszystkich gier;
-  N do ustalenia.
-- **„Zaraz po rozdającym”**: miejsce przy stole o 1 dalej w kierunku rozdawania; tylko gry z aplikacji.
-  Co dokładnie liczymy dla tego gracza – do doprecyzowania.
 
 ---
 
@@ -404,3 +437,8 @@ Uzgodnione założenia:
 | 32 | 2026-12-07 | D6: Karta gracza | Pozycja przy statystyce i przyciski ‹ ›. |
 | 33 | 2026-12-07 | D7: Porównanie | Sekcje zwinięte poza Podsumowaniem; 8 par → Liderzy. |
 | 34 | 2026-12-07 | D8: kolejność | Najpierw układ (4P), potem 4h. |
+| 35 | 2026-12-07 | Trend formy | N = 5 ostatnich gier gracza wobec wszystkich; od 8 gier; równość „=”; trend także w rankingu pulpitu. |
+| 36 | 2026-12-07 | „Zaraz po rozdającym” | Usunięte z planu; „Przy stole” to Joker i „Gdy rozdawał”. |
+| 37 | 2026-12-07 | Rozbicie wygranych | Super win i win osobno w formie z 3 gier. |
+| 38 | 2026-12-07 | Regularność | Neutralna: bez kolorów i bez „k z n”. |
+| 39 | 2026-12-07 | Comeback przy remisie | Gdy po połowie wszyscy mają tę samą sumę, comebacku nie ma. |

@@ -29,6 +29,11 @@ function gracz(id: string, zmiany: Partial<StatystykiGracza> = {}): StatystykiGr
     pozycje: { pierwsza: pozycja, druga: pozycja, trzecia: pozycja, ostatnia: pozycja },
     passy: { wygrane: null, wyjscie: null, bez_wyjscia: null, pierwsza: null, druga: null, trzecia: null, ostatnia: null },
     joker: { losowal: 0, wylosowal: 0, udzial: null },
+    sredniaPozycja: null,
+    trend: null,
+    regularnosc: null,
+    comebacki: 0,
+    gdyRozdawal: { rund: 0, wygrywa: { liczba: 0, graczIds: [] }, najwiecejPunktow: { liczba: 0, graczIds: [] } },
     ...zmiany,
   }
 }

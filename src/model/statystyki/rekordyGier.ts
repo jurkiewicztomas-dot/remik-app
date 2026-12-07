@@ -1,4 +1,4 @@
-// Rekordy jednej gry (ciekawostki 8–10 i 19–21, docs/statystyki.md, rozdz. 5). Liczone z całej gry,
+// Rekordy jednej gry (ciekawostki 8–10 i 19–21 oraz długość gry; docs/statystyki.md, rozdz. 5 i 6). Liczone z całej gry,
 // nie z liczników gracza, dlatego osobno od silnik.ts (który je dołącza do swojego wyniku).
 import { czyWygrana } from '../reguly.ts'
 import type { StatusRundy } from '../typy.ts'
@@ -41,11 +41,18 @@ export interface RekordRoznicy extends WGrze {
   gracze: GraczWGrze[]
 }
 
+export interface RekordDlugosci extends WGrze {
+  /** Gracze z rundami, od najniższej sumy */
+  gracze: GraczWGrze[]
+}
+
 export interface RekordyGier {
   /** Wszyscy z rekordem, każdy gracz raz (z najnowszą taką grą), od najnowszej; pusto, gdy rekord to 0 */
   udzialy: Record<RodzajUdzialu, RekordUdzialu[]>
   /** Wszystkie gry z rekordem, od najnowszej */
   roznice: Record<RodzajRoznicy, RekordRoznicy[]>
+  /** Najwięcej i najmniej rund (`rundGry`); wszystkie takie gry, od najnowszej */
+  dlugosc: { najdluzsza: RekordDlugosci[]; najkrotsza: RekordDlugosci[] }
 }
 
 const pasuje: Record<RodzajUdzialu, (status: StatusRundy) => boolean> = {
@@ -125,8 +132,17 @@ export function rekordyGier(gry: GraDoStatystyk[]): RekordyGier {
     return wyniki.filter((w) => w.roznica === rekord)
   }
 
+  const wedlugRund = odNajnowszej
+    .filter((gra) => gra.rundy.length > 0)
+    .map((gra): RekordDlugosci => ({ ...wGrze(gra), gracze: grajacy(gra) }))
+  const oRundach = (rekordowa: (...n: number[]) => number) => {
+    const rekord = rekordowa(...wedlugRund.map((w) => w.rundGry))
+    return wedlugRund.filter((w) => w.rundGry === rekord)
+  }
+
   return {
     udzialy,
+    dlugosc: { najdluzsza: oRundach(Math.max), najkrotsza: oRundach(Math.min) },
     roznice: {
       najwieksza: skrajne(calaGra, Math.max),
       najmniejsza_para: skrajne(pary, Math.min),

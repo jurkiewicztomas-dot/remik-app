@@ -58,7 +58,6 @@ Decyzje (świadome różnice względem starego arkusza):
 | Średnia pozycja i trend formy | jw. | N dla trendu |
 | Regularność (odchylenie standardowe punktów w rundzie) | jw. | – |
 | „Gdy rozdawał” (kto wtedy wygrywa i przegrywa) | jw., tylko gry z aplikacji | – |
-| „Zaraz po rozdającym” | jw., tylko gry z aplikacji | co dokładnie liczymy |
 | Bilans każdy z każdym | osobna tabela w GRACZ | – |
 | Comeback (od ostatniego miejsca w połowie gry do wygranej) | OGÓLNE: lista, GRACZ: liczba | – |
 | Najdłuższa i najkrótsza gra | OGÓLNE: rekordy | – |

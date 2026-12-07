@@ -59,6 +59,29 @@ describe('największy % rund w jednej grze', () => {
   })
 })
 
+describe('najdłuższa i najkrótsza gra (w rundach)', () => {
+  const dlugosc = (gry: OpisGry[]) => policzStatystyki(przygotujGry(zbudujDane(gry))).rekordyGier.dlugosc
+  const rund = (id: string, data: string, ile: number) => gra(id, data, ['a', 'b'], Array(ile).fill([-50, 40]))
+
+  it('liczba rund, gracze od najniższej sumy', () => {
+    const { najdluzsza, najkrotsza } = dlugosc(GRY)
+    expect(najdluzsza.map((g) => [g.graId, g.rundGry])).toEqual([['ga_1', 5]])
+    expect(najkrotsza.map((g) => [g.graId, g.rundGry])).toEqual([['ga_2', 1]])
+    expect(najkrotsza[0].gracze.map((g) => [g.graczId, g.suma])).toEqual([['gc_a', -100], ['gc_b', 20], ['gc_c', 30]])
+  })
+
+  it('remis: wszystkie gry od najnowszej; gra bez rund się nie liczy', () => {
+    const { najdluzsza, najkrotsza } = dlugosc([
+      rund('ga_1', '2024-01-01', 2),
+      rund('ga_2', '2024-02-01', 3),
+      rund('ga_3', '2024-03-01', 2),
+      rund('ga_4', '2024-04-01', 0),
+    ])
+    expect(najdluzsza.map((g) => g.graId)).toEqual(['ga_2'])
+    expect(najkrotsza.map((g) => g.graId)).toEqual(['ga_3', 'ga_1'])
+  })
+})
+
 describe('różnice punktów w grze', () => {
   const r = ogolne(GRY)
 

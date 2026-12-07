@@ -96,7 +96,7 @@ Karta, gracze w wierszach (2–8 wierszy, bez przewijania w bok):
   jedynym nośnikiem).
 - Gracz bez rund w tej grze: pusta kropka „–”.
 - Gdy zbiór ma mniej niż 3 gry, tyle kropek, ile gier.
-- Trend ▲▼ dojdzie w 4h (po ustaleniu N).
+- Trend ▲▼ (N = 5, [`statystyki.md`](statystyki.md), rozdz. 6) dojdzie w 4h-2.
 
 ### Kafelki (pod rankingiem)
 
@@ -141,7 +141,7 @@ Porównanie graczy, Rekordy i passy, Pojedynki (nieaktywny, z dopiskiem „wkró
 - Sekcje zwinięte, otwarte tylko Podsumowanie. Sekcje: Podsumowanie, Zakończenia rund, Średnie, Rekordy,
   Pozycje w grach, Joker, Passy (z rzędu; ukryte przy filtrze lokalu).
 - Zawartość zależy od zakresu i filtra miejsca.
-- Od 4h nowe sekcje: Forma, Przy stole (Joker + gdy rozdawał + zaraz po rozdającym); regularność
+- Od 4h nowe sekcje: Forma, Przy stole (Joker + gdy rozdawał); regularność
   w Średnich; comeback jako liczba.
 
 ## 7. Rekordy i passy (dawne OGÓLNE)
@@ -166,7 +166,7 @@ Trzy sekcje z nagłówkami (bez zwijania; do decyzji po 4h):
 | Passy | losowa ciekawostka | ✔ | ✔ | ✔ | — |
 | Liderzy (8 par ▲▼) | — | — | — | ✔ | — |
 | Pozycje w grach | — | ✔ | ✔ | — | — |
-| 4h: rozbicie formy, średnia pozycja, trend, regularność, gdy rozdawał, zaraz po rozdającym | trend ▲▼ | ✔ | ✔ | skrajności (opcjonalnie) | — |
+| 4h: rozbicie formy, średnia pozycja, trend, regularność, gdy rozdawał | trend ▲▼ | ✔ | ✔ | skrajności (opcjonalnie) | — |
 | 4h: bilans każdy z każdym | — | ✔ (bilans z rywalami) | — | — | ✔ |
 | 4h: comeback | — | liczba | liczba | lista | — |
 | 4h: najdłuższa i najkrótsza gra | — | — | — | ✔ | — |
@@ -183,7 +183,10 @@ Trzy sekcje z nagłówkami (bez zwijania; do decyzji po 4h):
   passy. Wersja 0.15.2.
 - **4P-4.** ✅ Karta gracza z pozycjami i ‹ ›; sprzątanie starych komponentów i stylów (`index.css`, jeśli nic
   innego ich nie używa); dokumentacja. Wersja 0.16.0. (`index.css` bez zmian – służy tylko Ustawieniom.)
-- **4h.** Nowe statystyki według rozdz. 8.
+- **4h.** Nowe statystyki według rozdz. 8:
+  - **4h-1.** ✅ Silnik i testy (definicje: [`statystyki.md`](statystyki.md), rozdz. 6). Bez zmian widocznych.
+  - **4h-2.** Porównanie, Karta gracza, trend w rankingu, Rekordy i passy.
+  - **4h-3.** Pojedynki.
 
 **Kryterium 4P:**
 

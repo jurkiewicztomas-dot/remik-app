@@ -90,6 +90,14 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
         ostatnia: { dlugosc: 1, od: '2024-03-01', do: '2024-03-01' },
       },
       joker: { losowal: 1, wylosowal: 0, udzial: 0 },
+      sredniaPozycja: 2, // pozycje 2, 1, 3
+      trend: null, // tylko 3 gry
+      // pod pierwiastkiem: 5 · 97 500 − 270² = 414 600; √414 600 / 5 = √16 584
+      regularnosc: expect.closeTo(128.779, 3),
+      // ga_2: po 1. rundzie A i B po 40 (ostatni ex aequo), na koniec A na 1. pozycji
+      comebacki: 1,
+      // Tylko ga_1 ma rozdającego; A rozdaje w rundzie 1: wygrywa A (−50), najwięcej ma C (85)
+      gdyRozdawal: { rund: 1, wygrywa: { liczba: 1, graczIds: ['gc_a'] }, najwiecejPunktow: { liczba: 1, graczIds: ['gc_c'] } },
     })
   })
 
@@ -174,7 +182,31 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       },
       passy: { wygrane: null, wyjscie: null, bez_wyjscia: null, pierwsza: null, druga: null, trzecia: null, ostatnia: null },
       joker: { losowal: 0, wylosowal: 0, udzial: null },
+      sredniaPozycja: null,
+      trend: null,
+      regularnosc: null,
+      comebacki: 0,
+      gdyRozdawal: { rund: 0, wygrywa: { liczba: 0, graczIds: [] }, najwiecejPunktow: { liczba: 0, graczIds: [] } },
     })
+  })
+
+  it('średnia pozycja w grze', () => {
+    expect(gracz(s, 'b').sredniaPozycja).toBe(2) // 1. i 3.
+    expect(gracz(s, 'c').sredniaPozycja).toBe(2.5) // 4. i 1. (remis)
+    expect(gracz(s, 'e').sredniaPozycja).toBe(1)
+  })
+
+  it('regularność: odchylenie standardowe populacji, od 2 rund', () => {
+    // A: cztery razy 40 → 0. B: −50, 90, −50, 90 → średnia 20, każdy wynik o 70 od niej → 70. C: jedna runda
+    const wynik = policzStatystyki(
+      przygotujGry(
+        zbudujDane([
+          { id: 'ga_1', grupa: 'gr_1', data: '2024-01-01', miejsce: 'lk_x', gracze: ['gc_a', 'gc_b'], rundy: [[40, -50], [40, 90], [40, -50], [40, 90]] },
+          { id: 'ga_2', grupa: 'gr_1', data: '2024-01-02', miejsce: 'lk_x', gracze: ['gc_c'], rundy: [[300]] },
+        ]),
+      ),
+    )
+    expect(['a', 'b', 'c'].map((x) => gracz(wynik, x).regularnosc)).toEqual([0, 70, null])
   })
 
   it('Joker: liczy tylko rundy z zapisaną informacją (gry z aplikacji)', () => {
@@ -231,7 +263,9 @@ describe('policzStatystyki – wycinki (Grupowe, Miejsca)', () => {
       rekordyGier: {
         udzialy: { wygrane: [], wyjscie: [], bez_wyjscia: [] },
         roznice: { najwieksza: [], najmniejsza_para: [], najmniejsza_calej_gry: [] },
+        dlugosc: { najdluzsza: [], najkrotsza: [] },
       },
+      comebacki: [],
     })
   })
 })

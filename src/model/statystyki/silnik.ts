@@ -5,8 +5,14 @@ import { miejsca } from '../obliczenia.ts'
 import { czyWygrana } from '../reguly.ts'
 import type { StatusRundy } from '../typy.ts'
 import { losujacyRundy } from '../wpisRundy.ts'
+import { comebacki } from './comeback.ts'
+import type { Comeback } from './comeback.ts'
+import { policzTrend } from './forma.ts'
+import type { Trend } from './forma.ts'
 import { rekordyGier } from './rekordyGier.ts'
 import type { RekordyGier } from './rekordyGier.ts'
+import { gdyRozdawal, nieRozdawal } from './rozdawanie.ts'
+import type { GdyRozdawal } from './rozdawanie.ts'
 import { porownajChronologicznie, pozycjaWGrze } from './zbiorGier.ts'
 import type { GraDoStatystyk } from './zbiorGier.ts'
 
@@ -104,6 +110,16 @@ export interface StatystykiGracza {
    * i ile razy wylosował Jokera; udział = wylosował / losował
    */
   joker: { losowal: number; wylosowal: number; udzial: number | null }
+  /** Średnia lokata w grach, w których ma rundy; null bez takich gier */
+  sredniaPozycja: number | null
+  /** Ostatnie 5 gier wobec wszystkich; null poniżej 8 gier (forma.ts) */
+  trend: Trend | null
+  /** Odchylenie standardowe punktów w rundzie (mniej = równiejsza gra); null poniżej 2 rund */
+  regularnosc: number | null
+  /** Ile gier wygrał, będąc ostatnim po połowie (comeback.ts) */
+  comebacki: number
+  /** Kto wygrywał i kto miał najwięcej punktów, gdy ten gracz rozdawał (rozdawanie.ts) */
+  gdyRozdawal: GdyRozdawal
 }
 
 export interface Statystyki {
@@ -115,6 +131,8 @@ export interface Statystyki {
   gracze: StatystykiGracza[]
   /** Rekordy jednej gry (rekordyGier.ts) */
   rekordyGier: RekordyGier
+  /** Wszystkie comebacki, od najnowszej gry (comeback.ts) */
+  comebacki: Comeback[]
 }
 
 /** Licznik jednego gracza w trakcie przechodzenia przez gry */
@@ -122,6 +140,10 @@ interface Licznik {
   gier: number
   rund: number
   suma: number
+  /** Suma kwadratów punktów – do odchylenia standardowego */
+  sumaKwadratow: number
+  /** Lokaty w grach, chronologicznie */
+  lokaty: number[]
   statusy: Record<StatusRundy, number>
   punktyWyjscie: number
   punktyBezWyjscia: number
@@ -138,6 +160,8 @@ const nowyLicznik = (): Licznik => ({
   gier: 0,
   rund: 0,
   suma: 0,
+  sumaKwadratow: 0,
+  lokaty: [],
   statusy: { super_win: 0, win: 0, wyjscie: 0, bez_wyjscia: 0 },
   punktyWyjscie: 0,
   punktyBezWyjscia: 0,
@@ -160,6 +184,13 @@ function liczPasse(stan: Licznik['passy'][RodzajPassy], trwa: boolean, data: str
   // >= : przy tej samej długości zostaje nowsza passa
   if (!stan.najdluzsza || stan.biezaca.dlugosc >= stan.najdluzsza.dlugosc) stan.najdluzsza = stan.biezaca
 }
+
+/**
+ * Odchylenie standardowe całej populacji (dzielimy przez n, jak ODCH.STANDARD.POPUL w Excelu), bo liczymy
+ * wszystkie rundy gracza, a nie próbkę. Pod pierwiastkiem same liczby całkowite, więc bez błędów zaokrągleń.
+ */
+const odchylenie = (n: number, suma: number, sumaKwadratow: number): number | null =>
+  n >= 2 ? Math.sqrt(n * sumaKwadratow - suma * suma) / n : null
 
 const udzial = (liczba: number, z: number): Udzial => ({ liczba, udzial: z > 0 ? liczba / z : null })
 const srednia = (suma: number, liczba: number): number | null => (liczba > 0 ? suma / liczba : null)
@@ -210,6 +241,7 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
         const l = licznik(graczId)
         l.rund++
         l.suma += w.punkty
+        l.sumaKwadratow += w.punkty * w.punkty
         l.statusy[w.status]++
         liczPasse(l.passy.wygrane, czyWygrana(w.status), gra.data)
         liczPasse(l.passy.wyjscie, w.status === 'wyjscie', gra.data)
@@ -240,6 +272,7 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
       if (!lokata) continue
       const l = licznik(graczId)
       const { pozycja } = lokata
+      l.lokaty.push(pozycja)
       const zajete: Record<RodzajPozycji, boolean> = {
         pierwsza: pozycja === 1,
         druga: pozycja === 2,
@@ -269,6 +302,8 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
   const ranking = miejsca(
     new Map([...liczniki].filter(([, l]) => l.rund >= progRund).map(([id, l]) => [id, l.suma / l.rund])),
   )
+  const powroty = comebacki(gry)
+  const rozdania = gdyRozdawal(gry)
   const gracze = [...liczniki].map(([graczId, l]): StatystykiGracza => {
     const wygrane = STATUSY.filter(czyWygrana).reduce((s, st) => s + l.statusy[st], 0)
     return {
@@ -306,9 +341,14 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
       ) as Record<RodzajPozycji, PozycjaWGrach>,
       passy: Object.fromEntries(PASSY.map((p) => [p, l.passy[p].najdluzsza])) as Record<RodzajPassy, Passa | null>,
       joker: { losowal: l.losowal, wylosowal: l.wylosowal, udzial: l.losowal > 0 ? l.wylosowal / l.losowal : null },
+      sredniaPozycja: srednia(l.lokaty.reduce((s, p) => s + p, 0), l.lokaty.length),
+      trend: policzTrend(l.lokaty),
+      regularnosc: odchylenie(l.rund, l.suma, l.sumaKwadratow),
+      comebacki: powroty.filter((c) => c.graczId === graczId).length,
+      gdyRozdawal: rozdania.get(graczId) ?? nieRozdawal(),
     }
   })
   gracze.sort((a, b) => porownajWRankingu(a, b) || a.graczId.localeCompare(b.graczId))
 
-  return { gier: gry.length, rund, gracze, rekordyGier: rekordyGier(gry) }
+  return { gier: gry.length, rund, gracze, rekordyGier: rekordyGier(gry), comebacki: powroty }
 }
