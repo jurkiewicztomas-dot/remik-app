@@ -91,7 +91,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   `Przycisk` / `PrzyciskPliku`, `Karta`, `Chip`, `ChipStatusu`, `ChipyWyboru`, `PrzelacznikSegmentowy`,
   `Okno` (szczegóły nad ekranem).
 - Nowe ekrany tylko z komponentów wspólnych, bez kolorów na sztywno.
-- **Ustawienia zostają w starym wyglądzie** (decyzja właściciela) – nie przerabiamy ich. Ich style to
+- **Ustawienia zostają w starym wyglądzie** (decyzja właściciela) – ich restyling dopiero w etapie 8. Ich style to
   `index.css` (nic tam nie dodajemy) i tokeny „tymczasowe” w `tokeny.css`.
 - Manifest i `index.html` (`%KOLOR_PWA%`) dostają kolor `--tlo-brzeg` z tokenów podczas builda.
   Wyjątek od obu zasad powyżej: Ustawienia.
@@ -258,7 +258,9 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   - w MIEJSCE nie ma przełącznika „wybrana grupa / wszystkie grupy”;
   - MIEJSCE ma sekcję pozycji w grach: 1., 2., 3. i ostatnia;
   - w OGÓLNE dochodzi rekord „najmniej punktów w jednej grze”;
-  - z dawnego 4f usunięte „% rund zakończonych” i „najgorsza gra”; „wyniki w podziale na rok” → etap 6.
+  - z dawnego 4f usunięte „% rund zakończonych” i „najgorsza gra”; „wyniki w podziale na rok” → etap 6;
+  - próg Jokera: co najmniej 1 losowanie i ≥20% losowań najczęściej losującego;
+  - rekord „Najmniej pkt w grze” przeniesiony z 4f do 4d.
 - Testy statystyk WYŁĄCZNIE na danych fikcyjnych (Gracz A–F, Grupa 1–2, Miejsce X–Y) z ręcznie policzonymi
   wynikami. Sprawdzenie na prawdziwych danych tylko skryptem poza repo; jego wyniki nie trafiają do repo.
 
@@ -319,14 +321,14 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
 4. Statystyki
    Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅
    (0.10.0) – 4b i 4c sprawdzone na iPhonie; 4d tabela GRACZ ✅
-   (0.12.0, test na iPhonie czeka), 4e MIEJSCE, 4f OGÓLNE, 4g ciekawostki,
+   (0.12.0), 4e MIEJSCE, 4f OGÓLNE, 4g ciekawostki,
    4h nowe statystyki (`docs/wyniki.md`, rozdz. 8).
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), potem 4d–4h.
-   Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia poza zakresem) – dziennik decyzji
+   Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
    w `docs/etap-4w.md`. Następny krok: **4e** (MIEJSCE).
    Propozycje definicji ciekawostek (4g) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)
 7. Gra na wielu telefonach (role Admin / Gracz) + eksport CSV/JSON
-8. Dopieszczenie (wykresy, „Pobierz kopię”, poprawki wyglądu)
+8. Dopieszczenie (wykresy, „Pobierz kopię”, poprawki wyglądu, w tym Ustawienia w nowym stylu)

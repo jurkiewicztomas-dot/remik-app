@@ -1,6 +1,6 @@
 // Silnik statystyk (docs/statystyki.md, rozdział 3): jedna czysta funkcja, która dostaje zbiór gier
-// (już po filtrze – zbiorGier.ts) i zwraca komplet statystyk graczy. Widoki „Globalne”, „Gracze”
-// i „Miejsca” różnią się TYLKO zbiorem gier, który tu trafia.
+// (już po filtrze – zbiorGier.ts) i zwraca komplet statystyk graczy. Widoki „Globalne”, „GRACZ”
+// i „MIEJSCE” różnią się TYLKO zbiorem gier, który tu trafia.
 import { miejsca } from '../obliczenia.ts'
 import { czyWygrana } from '../reguly.ts'
 import type { StatusRundy } from '../typy.ts'

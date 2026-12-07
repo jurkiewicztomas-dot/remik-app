@@ -196,3 +196,5 @@ układ: zamiast kart graczy jest tabela porównawcza.
 - W OGÓLNE dochodzi rekord „najmniej punktów w jednej grze”.
 - Usunięte z 4f: „% rund zakończonych” i „najgorsza gra”. „Wyniki w podziale na rok” przechodzą do
   etapu 6.
+- Próg Jokera: co najmniej 1 losowanie i ≥20% losowań najczęściej losującego.
+- Rekord „Najmniej pkt w grze” przeniesiony z 4f do 4d (tabela GRACZ).

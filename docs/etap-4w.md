@@ -16,10 +16,10 @@ wygląd, rozmieszczenie i nawigację.
 | W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | ✅ 0.10.1 – przetestowany na iPhonie i zaakceptowany |
 | W2 | ekran główny | ✅ 0.10.2, poprawki 0.10.3 – przetestowany na iPhonie i zaakceptowany |
 | W3 | widok HISTORIA | ✅ 0.10.4 – przetestowany na iPhonie i zaakceptowany |
-| W4 | restyling pozostałych widoków | ✅ Nowa gra (0.10.5), ekran gry (0.10.6), WYNIKI (0.10.7) – zaakceptowane; Ustawienia poza zakresem |
+| W4 | restyling pozostałych widoków | ✅ Nowa gra (0.10.5), ekran gry (0.10.6), WYNIKI (0.10.7) – zaakceptowane; Ustawienia przeniesione poza 4W (do etapu 8) |
 | W5 | PWA: ikona i kolory | ✅ 0.10.8 – przetestowany na iPhonie i zaakceptowany |
 
-Kolejność prac: 4.0, 4a, 4b, 4c, W1, W2, W3–W5, potem 4d–4f.
+Kolejność prac: 4.0, 4a, 4b, 4c, W1, W2, W3–W5, potem 4d–4h.
 
 ## 2. Zasady pracy
 
@@ -109,17 +109,17 @@ wspólnych, bez kolorów na sztywno”, odnośnik do specyfikacji).
 WRÓĆ DO GRY, stopka. Bez przewijania na iPhone SE i Pro Max.
 *Sprawdzenie:* ekran obok wzoru na iPhonie; wszystkie przyciski prowadzą tam, gdzie wcześniej.
 
-**W3. HISTORIA:** lista gier, filtr grup, Aktualizuj, IMPORT w nagłówku, wstecz.
+**W3. HISTORIA** ✅**:** lista gier, filtr grup, Aktualizuj, IMPORT w nagłówku, wstecz.
 *Sprawdzenie:* lista jak wcześniej (gry z importu i z aplikacji), import działa z nowego miejsca.
 
-**W4. Restyling pozostałych widoków, jeden widok na commit:** nowa gra, gra na żywo i wpis rundy
+**W4. Restyling pozostałych widoków, jeden widok na commit** ✅**:** nowa gra, gra na żywo i wpis rundy
 (z „R”, „J” i przełącznikiem Jokera), WYNIKI. **Ustawienia zostają bez zmian** (decyzja właściciela
-z 07.12.2026). Tylko wygląd i rozmieszczenie według
+z 07.12.2026; przeniesione poza 4W, do etapu 8). Tylko wygląd i rozmieszczenie według
 specyfikacji (hierarchia przycisków, karty, tabele z przyklejoną pierwszą kolumną, chipy statusów,
 pola 16 px).
 *Sprawdzenie:* po każdym widoku krótka lista rzeczy do kliknięcia.
 
-**W5. PWA:** ikona (zielone tło z wzorem, litera R w stylu logo; 180, 192, 512 i maskable),
+**W5. PWA** ✅**:** ikona (zielone tło z wzorem, litera R w stylu logo; 180, 192, 512 i maskable),
 `theme-color` i `background_color` `#04220B`, pasek statusu `black-translucent`.
 *Sprawdzenie:* usunąć ikonę z iPhone'a, dodać z Safari, wpisać adres i klucz; sprawdzić ikonę,
 kolor paska statusu i to, że historia wróciła.
@@ -260,6 +260,7 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
 - 07.12.2026: W5 zaakceptowany, **etap 4W zamknięty (0.11.0)**. Podsumowanie założeń: krój
   wyświetlacza Roboto Condensed 800, treść czcionką systemową; logo i ikona z liter obrysowanych
   ze wzoru; jeden motyw; Ustawienia w starym wyglądzie; odstępstwa w rozdz. 9. Następny krok: 4d.
+- 07.12.2026 (porządki, 0.12.3): restyling Ustawień przeniesiony poza 4W, do etapu 8.
 
 ## 9. Świadome odstępstwa od specyfikacji wyglądu
 
@@ -271,6 +272,6 @@ Obowiązuje stan z kodu; powody w dzienniku decyzji (rozdz. 8).
 | Marginesy boczne | `clamp(16px, 8vw, 40px)` | w widokach z danymi 16 px; ze specyfikacji tylko ekran główny |
 | Logo | krój (Anton / Archivo Black) zamieniony na ścieżki | ścieżki obrysowane wprost ze wzoru |
 | Błąd formularza | komunikat pod polem | w „Nowej grze” jedna lista błędów nad przyciskiem |
-| Ustawienia | nagłówek podstrony, karty, hierarchia przycisków | bez zmian (stary wygląd) |
+| Ustawienia | nagłówek podstrony, karty, hierarchia przycisków | bez zmian (stary wygląd) do etapu 8 |
 | Import pliku | przycisk-pigułka | dodatkowy komponent `PrzyciskPliku` |
 | Zębatka | ok. 28 px | ikona 32 px (strefa dotyku 48 px) |

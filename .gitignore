@@ -177,7 +177,7 @@ dev-dist/
 .vscode/*
 !.vscode/extensions.json
 .idea/
-.claude/settings.local.json
+.claude/
 
 # Klucze i sekrety – nigdy w repo
 *.pem

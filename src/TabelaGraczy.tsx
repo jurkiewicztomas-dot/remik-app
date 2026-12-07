@@ -15,7 +15,10 @@ type Szczegoly =
 
 const nazwa = (g: KartaGracza) => `${g.pozycja === null ? BRAK : `${g.pozycja}.`} ${g.imie}`
 
-/** Mniej punktów = lepiej: granat dla najlepszej wartości, czerwień dla najgorszej, szary poniżej progu */
+/**
+ * Granat dla najlepszej wartości, czerwień dla najgorszej, szary poniżej progu. Co jest „najlepsze”,
+ * zależy od kierunku statystyki (mniej lub więcej lepiej, neutralne bez kolorów) – `opisy.ts`.
+ */
 const klasa = (g: KartaGracza, k: Komorka) =>
   !g.porownywalny ? 'w-szary' : k.wyroznienie === 'najlepszy' ? 'w-lider' : k.wyroznienie && 'w-ostatni'
 
