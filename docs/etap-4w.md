@@ -15,7 +15,7 @@ wygląd, rozmieszczenie i nawigację.
 | W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | ✅ 0.10.1 – przetestowany na iPhonie i zaakceptowany |
 | W2 | ekran główny | ✅ 0.10.2, poprawki 0.10.3 – przetestowany na iPhonie i zaakceptowany |
 | W3 | widok HISTORIA | ✅ 0.10.4 – przetestowany na iPhonie i zaakceptowany |
-| W4 | restyling pozostałych widoków | Nowa gra ✅ (0.10.5); ekran gry wdrożony w 0.10.6 – czeka na „OK”; dalej: WYNIKI, ustawienia |
+| W4 | restyling pozostałych widoków | Nowa gra ✅ (0.10.5); ekran gry ✅ (0.10.6); WYNIKI wdrożone w 0.10.7 – czekają na „OK”; dalej: ustawienia |
 | W5 | PWA: ikona i kolory | |
 
 Kolejność prac: 4.0, 4a, 4b, 4c, W1, W2, W3–W5, potem 4d–4f.
@@ -239,6 +239,12 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
   - Tabele na białych kartach; „Przebieg gry” przewija się w karcie (70% wysokości ekranu),
     żeby nagłówek z imionami został na górze.
   - Znika błąd jasnego napisu „w toku” na złotym tle i ciemny pasek przyklejonej kolumny.
+- 07.12.2026: ekran gry zaakceptowany przez właściciela.
+- 07.12.2026 (W4, WYNIKI, 0.10.7):
+  - Oba przełączniki to `PrzelacznikSegmentowy`; wybór grupy jako pole bez napisu „Grupa:”.
+  - Jedna biała karta na gracza; lider granatem, ostatnie miejsce czerwienią.
+  - Zakończenia rund jako chipy statusów; wiersz „Wygrana” granatem.
+  - Lokalny komponent `Karta` w `Statystyki.tsx` przemianowany na `KartaStatystyk`.
 
 ## 9. Świadome odstępstwa od specyfikacji wyglądu
 

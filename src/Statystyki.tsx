@@ -1,4 +1,4 @@
-// Ekran „Statystyki” (docs/statystyki.md, rozdział 4). Tylko wyświetlanie:
+// Ekran „Wyniki” (statystyki) (docs/statystyki.md, rozdział 4). Tylko wyświetlanie:
 // liczy silnik (model/statystyki/silnik.ts), teksty przygotowuje model/statystyki/karty.ts.
 import { useMemo, useState } from 'react'
 import { domyslnaGrupa } from './model/nowaGra.ts'
@@ -8,7 +8,11 @@ import { policzStatystyki } from './model/statystyki/silnik.ts'
 import { filtrujGry, przygotujGry } from './model/statystyki/zbiorGier.ts'
 import type { GraDoStatystyk } from './model/statystyki/zbiorGier.ts'
 import type { DaneRemika } from './model/typy.ts'
+import ChipStatusu from './wyglad/ChipStatusu.tsx'
 import Ekran from './wyglad/Ekran.tsx'
+import Karta from './wyglad/Karta.tsx'
+import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
+import PrzelacznikSegmentowy from './wyglad/PrzelacznikSegmentowy.tsx'
 
 function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) {
   const [zakres, setZakres] = useState<'grupowe' | 'globalne'>('grupowe')
@@ -25,62 +29,66 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
 
   return (
     <Ekran>
-      <header className="naglowek">
-        <h1>Wyniki</h1>
-        <button type="button" className="przycisk drugi" onClick={onWroc}>
-          Wróć
-        </button>
-      </header>
+      <NaglowekPodstrony tytul="Wyniki" onWroc={onWroc} />
 
-      <div className="przelacznik">
-        <button type="button" aria-pressed={zakres === 'grupowe'} onClick={() => setZakres('grupowe')}>
-          Grupowe
-        </button>
-        <button type="button" aria-pressed={zakres === 'globalne'} onClick={() => setZakres('globalne')}>
-          Globalne
-        </button>
-      </div>
-
-      {zakres === 'globalne' ? (
-        <Wyniki
-          key="globalne"
-          gry={wszystkie}
-          dane={dane}
-          brakGier="Brak zakończonych gier – nie ma jeszcze z czego liczyć."
+      <div className="w-wyniki">
+        <PrzelacznikSegmentowy
+          etykieta="Zakres statystyk"
+          opcje={[
+            { wartosc: 'grupowe', napis: 'Grupowe' },
+            { wartosc: 'globalne', napis: 'Globalne' },
+          ]}
+          wartosc={zakres}
+          onZmiana={setZakres}
         />
-      ) : grupaId === undefined ? (
-        <p className="pusto">Nie ma jeszcze żadnej grupy.</p>
-      ) : (
-        <>
-          <label className="filtr">
-            Grupa:{' '}
-            <select value={grupaId} onChange={(e) => setWybrana(e.target.value)}>
+
+        {zakres === 'globalne' ? (
+          <Wyniki
+            key="globalne"
+            gry={wszystkie}
+            dane={dane}
+            brakGier="Brak zakończonych gier – nie ma jeszcze z czego liczyć."
+          />
+        ) : grupaId === undefined ? (
+          <p className="w-pusto">Nie ma jeszcze żadnej grupy.</p>
+        ) : (
+          <>
+            <select className="w-pole" aria-label="Grupa" value={grupaId} onChange={(e) => setWybrana(e.target.value)}>
               {grupy.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.nazwa}
                 </option>
               ))}
             </select>
-          </label>
 
-          <div className="przelacznik">
-            <button type="button" aria-pressed="true">
-              Gracze
-            </button>
-            <button type="button" disabled>
-              Miejsca <small>(w kroku 4d)</small>
-            </button>
-          </div>
+            <PrzelacznikSegmentowy
+              etykieta="Widok grupy"
+              opcje={[
+                { wartosc: 'gracze', napis: 'Gracze' },
+                {
+                  wartosc: 'miejsca',
+                  napis: (
+                    <>
+                      Miejsca <small>(w kroku 4d)</small>
+                    </>
+                  ),
+                  wylaczona: true,
+                },
+              ]}
+              wartosc="gracze"
+              onZmiana={() => {}}
+            />
 
-          {/* key = grupa: po zmianie grupy React buduje listę od nowa, więc karty są zwinięte */}
-          <Wyniki
-            key={grupaId}
-            gry={grupowe}
-            dane={dane}
-            brakGier="Ta grupa nie ma jeszcze zakończonych gier – nie ma z czego liczyć."
-          />
-        </>
-      )}
+            {/* key = grupa: po zmianie grupy React buduje listę od nowa, więc karty są zwinięte */}
+            <Wyniki
+              key={grupaId}
+              gry={grupowe}
+              dane={dane}
+              brakGier="Ta grupa nie ma jeszcze zakończonych gier – nie ma z czego liczyć."
+            />
+          </>
+        )}
+      </div>
     </Ekran>
   )
 }
@@ -92,76 +100,85 @@ function Wyniki({ gry, dane, brakGier }: { gry: GraDoStatystyk[]; dane: DaneRemi
     return { gier: wynik.gier, rund: wynik.rund, karty: kartyGraczy(wynik, dane) }
   }, [gry, dane])
 
-  if (gier === 0) return <p className="pusto">{brakGier}</p>
+  if (gier === 0) return <p className="w-pusto">{brakGier}</p>
+
+  const ostatnieMiejsce = Math.max(...karty.map((k) => k.miejsce))
 
   return (
     <>
-      <p className="podsumowanie-statystyk">
+      <p className="w-podpis">
         Gier: <strong>{gier}</strong> · rund: <strong>{rund}</strong>
       </p>
-      <div className="karty">
-        {karty.map((k) => (
-          <Karta key={k.graczId} karta={k} />
-        ))}
-      </div>
+      {karty.map((k) => (
+        <KartaStatystyk
+          key={k.graczId}
+          karta={k}
+          // Mniej punktów = lepiej: granat dla lidera, czerwień dla ostatniego miejsca
+          wyroznienie={k.miejsce === 1 ? 'w-lider' : k.miejsce === ostatnieMiejsce ? 'w-ostatni' : ''}
+        />
+      ))}
     </>
   )
 }
 
-function Karta({ karta: k }: { karta: KartaGracza }) {
+function KartaStatystyk({ karta: k, wyroznienie }: { karta: KartaGracza; wyroznienie: string }) {
   return (
-    // <details> – rozwijanie działa bez żadnego kodu, sama przeglądarka pamięta stan
-    <details className="karta">
-      <summary>
-        <span className="miejsce">{k.miejsce}.</span>
-        <span className="imie">{k.imie}</span>
-        <span className="suma">{k.suma}</span>
-        <span className="gier">gier: {k.gier}</span>
-      </summary>
+    <Karta className="w-statystyki">
+      {/* <details> – rozwijanie działa bez żadnego kodu, sama przeglądarka pamięta stan */}
+      <details>
+        <summary className={wyroznienie}>
+          <span>{k.miejsce}.</span>
+          <span className="w-statystyki-imie">{k.imie}</span>
+          <span className="w-suma">{k.suma}</span>
+          <span className="w-statystyki-gier">gier: {k.gier}</span>
+        </summary>
 
-      <dl>
-        <Wiersz nazwa="Gry" wartosc={k.gier} />
-        <Wiersz nazwa="Rundy" wartosc={k.rund} />
-        <Wiersz nazwa="Średnia na rundę" wartosc={k.sredniaNaRunde} />
-        <Rekord nazwa="Najwięcej w rundzie" rekord={k.maxRunda} />
-        <Rekord nazwa="Najwyższa suma w grze" rekord={k.maxGra} />
-      </dl>
+        <dl>
+          <Wiersz nazwa="Gry" wartosc={k.gier} />
+          <Wiersz nazwa="Rundy" wartosc={k.rund} />
+          <Wiersz nazwa="Średnia na rundę" wartosc={k.sredniaNaRunde} />
+          <Rekord nazwa="Najwięcej w rundzie" rekord={k.maxRunda} />
+          <Rekord nazwa="Najwyższa suma w grze" rekord={k.maxGra} />
+        </dl>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Zakończenia rund</th>
-            <th>liczba</th>
-            <th>udział</th>
-          </tr>
-        </thead>
-        <tbody>
-          {k.sposoby.map((s) => (
-            <tr key={s.status}>
-              <th>{s.nazwa}</th>
-              <td>{s.liczba}</td>
-              <td>{s.procent}</td>
+        <table>
+          <thead>
+            <tr>
+              <th>Zakończenia rund</th>
+              <th>liczba</th>
+              <th>udział</th>
             </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th>
-              Wygrana <small>(super win + win)</small>
-            </th>
-            <td>{k.wygrana.liczba}</td>
-            <td>{k.wygrana.procent}</td>
-          </tr>
-        </tfoot>
-      </table>
+          </thead>
+          <tbody>
+            {k.sposoby.map((s) => (
+              <tr key={s.status}>
+                <th>
+                  <ChipStatusu status={s.status} />
+                </th>
+                <td>{s.liczba}</td>
+                <td>{s.procent}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>
+                Wygrana <small>(super win + win)</small>
+              </th>
+              <td>{k.wygrana.liczba}</td>
+              <td>{k.wygrana.procent}</td>
+            </tr>
+          </tfoot>
+        </table>
 
-      <dl>
-        <Wiersz nazwa="Średnio przy „wyjściu”" wartosc={k.sredniaWyjscie} />
-        <Wiersz nazwa="Średnio przy „bez wyjścia”" wartosc={k.sredniaBezWyjscia} />
-        <Wiersz nazwa="Joker: losował / wylosował" wartosc={k.joker.razy} />
-        <Wiersz nazwa="Joker: udział" wartosc={k.joker.procent} />
-      </dl>
-    </details>
+        <dl>
+          <Wiersz nazwa="Średnio przy „wyjściu”" wartosc={k.sredniaWyjscie} />
+          <Wiersz nazwa="Średnio przy „bez wyjścia”" wartosc={k.sredniaBezWyjscia} />
+          <Wiersz nazwa="Joker: losował / wylosował" wartosc={k.joker.razy} />
+          <Wiersz nazwa="Joker: udział" wartosc={k.joker.procent} />
+        </dl>
+      </details>
+    </Karta>
   )
 }
 

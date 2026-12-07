@@ -31,8 +31,6 @@
   /* TYMCZASOWE – dla widoków jeszcze nieprzerobionych (index.css).
      Znikają w kroku W4, gdy widoki przejdą na białe karty. */
   --panel: rgba(255, 255, 255, 0.09);
-  --panel-ciemny: rgba(0, 0, 0, 0.25);
-  --linia: rgba(255, 255, 255, 0.12);
   --zloty: #ffd866;
   --zloty-tlo: rgba(255, 216, 102, 0.18);
   --alarm: #dc3545;
