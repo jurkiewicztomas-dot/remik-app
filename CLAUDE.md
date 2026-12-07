@@ -94,7 +94,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Manifest i `index.html` (`%KOLOR_PWA%`) dostają kolor `--tlo-brzeg` z tokenów podczas builda.
   Wyjątek od obu zasad powyżej: Ustawienia.
 - Świadome odstępstwa od specyfikacji: [`docs/etap-4w.md`](docs/etap-4w.md), rozdz. 9.
-- W 4W przełączanie widoków (`widok` w `App.tsx`) zostaje – przed zmianą nawigacji pytaj.
+- Widoki przełącza `widok` w `App.tsx` – przed zmianą nawigacji pytaj.
 
 ## Komendy
 
@@ -117,9 +117,6 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - W repo na GitHubie: Settings → Pages → Source: **GitHub Actions** (ustawione).
 - Push na `main` = publikacja dla wszystkich – commit i push tylko po pokazaniu listy zmian
   i zgodzie właściciela. Git commituje z adresu noreply GitHuba (już skonfigurowane).
-  **Wyjątek na czas etapu 4W:** po każdym kroku commit i push bez pytania (po udanym buildzie
-  i testach), z listą zmienionych plików; następny krok dopiero po „OK” właściciela.
-  Zamknięcie 4W = wersja 0.11.0.
 - Service workera (offline) nie da się sprawdzić w przeglądarce wbudowanej w Claude –
   testować na iPhonie (tryb samolotowy) po publikacji.
 - Adres: `https://jurkiewicztomas-dot.github.io/remik-app/`.
@@ -304,10 +301,8 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅
    (0.10.0) – 4b i 4c sprawdzone na iPhonie; 4d Miejsca, 4e ciekawostki, 4f nowe statystyki.
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), potem 4d–4f.
-   Etap 4W: W1 fundament ✅ (0.10.1); W2 ekran główny ✅ (0.10.2, poprawki 0.10.3);
-   W3 HISTORIA ✅ (0.10.4); W4: Nowa gra ✅ (0.10.5), ekran gry ✅ (0.10.6),
-   WYNIKI ✅ (0.10.7), Ustawienia poza zakresem;
-   W5 ikona i kolory PWA (0.10.8) – czeka na test na iPhonie; szczegóły i postęp w `docs/etap-4w.md`.
+   Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia poza zakresem) – dziennik decyzji
+   w `docs/etap-4w.md`. Następny krok: **4d** (Miejsca).
    Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)

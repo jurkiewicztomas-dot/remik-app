@@ -1,6 +1,7 @@
 # Etap 4W: nowy wygląd i nowy ekran główny
 
-Pełne polecenie właściciela, ustalenia i postęp. **Czytaj przed każdym krokiem W1–W5.**
+**Etap zakończony 07.12.2026 (0.11.0)** – zasady pracy z rozdz. 2 już nie obowiązują.
+Pełne polecenie właściciela, ustalenia i postęp.
 Wygląd: [`design/specyfikacja_wizualna.md`](design/specyfikacja_wizualna.md), wzór ekranu głównego:
 `design/wzor-ekran-glowny.jpeg` (ma być odwzorowany wiernie).
 
@@ -16,7 +17,7 @@ wygląd, rozmieszczenie i nawigację.
 | W2 | ekran główny | ✅ 0.10.2, poprawki 0.10.3 – przetestowany na iPhonie i zaakceptowany |
 | W3 | widok HISTORIA | ✅ 0.10.4 – przetestowany na iPhonie i zaakceptowany |
 | W4 | restyling pozostałych widoków | ✅ Nowa gra (0.10.5), ekran gry (0.10.6), WYNIKI (0.10.7) – zaakceptowane; Ustawienia poza zakresem |
-| W5 | PWA: ikona i kolory | 0.10.8 – czeka na test na iPhonie |
+| W5 | PWA: ikona i kolory | ✅ 0.10.8 – przetestowany na iPhonie i zaakceptowany |
 
 Kolejność prac: 4.0, 4a, 4b, 4c, W1, W2, W3–W5, potem 4d–4f.
 
@@ -256,6 +257,9 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
   - Jedna grafika dla zwykłej ikony i maskable (litera mieści się w bezpiecznym kole), bez
     dodatkowych marginesów generatora.
   - `theme-color` i `background_color` czytane z `--tlo-brzeg`; `black-translucent` już był.
+- 07.12.2026: W5 zaakceptowany, **etap 4W zamknięty (0.11.0)**. Podsumowanie założeń: krój
+  wyświetlacza Roboto Condensed 800, treść czcionką systemową; logo i ikona z liter obrysowanych
+  ze wzoru; jeden motyw; Ustawienia w starym wyglądzie; odstępstwa w rozdz. 9. Następny krok: 4d.
 
 ## 9. Świadome odstępstwa od specyfikacji wyglądu
 
