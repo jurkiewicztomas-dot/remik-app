@@ -60,6 +60,9 @@ describe('OPISY', () => {
       ['pozycje', 'pozycja_2', 'neutralny'],
       ['pozycje', 'pozycja_3', 'neutralny'],
       ['pozycje', 'pozycja_ostatnia', 'mniej_lepiej'],
+      ['joker', 'joker_losowal', 'neutralny'],
+      ['joker', 'joker_wylosowal', 'wiecej_lepiej'],
+      ['joker', 'joker_procent', 'wiecej_lepiej'],
       ['passy', 'passa_wygrane', 'wiecej_lepiej'],
       ['passy', 'passa_wyjscie', 'neutralny'],
       ['passy', 'passa_bez_wyjscia', 'mniej_lepiej'],
@@ -67,9 +70,6 @@ describe('OPISY', () => {
       ['passy', 'passa_2', 'neutralny'],
       ['passy', 'passa_3', 'neutralny'],
       ['passy', 'passa_ostatnia', 'mniej_lepiej'],
-      ['joker', 'joker_losowal', 'neutralny'],
-      ['joker', 'joker_wylosowal', 'wiecej_lepiej'],
-      ['joker', 'joker_procent', 'wiecej_lepiej'],
     ])
   })
 

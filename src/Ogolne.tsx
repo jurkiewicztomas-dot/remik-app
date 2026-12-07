@@ -30,6 +30,19 @@ export default function Ogolne({ zestawienie }: { zestawienie: Zestawienie }) {
         </Karta>
       ))}
 
+      <h2 className="w-podtytul">Najwięcej i najmniej</h2>
+      <Karta className="w-skrajnosci">
+        {zestawienie.skrajnosci.map((w) => (
+          <section key={w.klucz}>
+            <h3>{w.etykieta}</h3>
+            <div>
+              <Kolumna znak="▲" nazwa="Najwięcej" strona={w.najwiecej} />
+              <Kolumna znak="▼" nazwa="Najmniej" strona={w.najmniej} />
+            </div>
+          </section>
+        ))}
+      </Karta>
+
       <h2 className="w-podtytul">Najdłuższe passy</h2>
       <Karta className="w-rekord w-passy">
         {zestawienie.passy.map((p) => (
@@ -47,19 +60,6 @@ export default function Ogolne({ zestawienie }: { zestawienie: Zestawienie }) {
               ))}
             </ul>
             {p.posiadacze.reszta > 0 && <p>+{p.posiadacze.reszta}</p>}
-          </section>
-        ))}
-      </Karta>
-
-      <h2 className="w-podtytul">Najwięcej i najmniej</h2>
-      <Karta className="w-skrajnosci">
-        {zestawienie.skrajnosci.map((w) => (
-          <section key={w.klucz}>
-            <h3>{w.etykieta}</h3>
-            <div>
-              <Kolumna znak="▲" nazwa="Najwięcej" strona={w.najwiecej} />
-              <Kolumna znak="▼" nazwa="Najmniej" strona={w.najmniej} />
-            </div>
           </section>
         ))}
       </Karta>

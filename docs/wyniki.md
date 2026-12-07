@@ -92,12 +92,12 @@ Z pola kierunek wynikają kolory i strzałki. Ten sam opis wykorzysta kreator st
 | | 2. pozycja | % i liczba | neutralny |
 | | 3. pozycja | % i liczba | neutralny |
 | | Ostatnia pozycja | % i liczba | mniej lepiej |
-| PASSY (Z RZĘDU) (od 4g; nie w MIEJSCE) | Wygrane rundy, gry na 1. pozycji | liczba | więcej lepiej |
-| | Rundy bez wyjścia, gry na ostatniej pozycji | liczba | mniej lepiej |
-| | Rundy z wyjściem, gry na 2. i 3. pozycji | liczba | neutralny |
 | JOKER | Losował | liczba | neutralny |
 | | Wylosował | liczba | więcej lepiej |
 | | % wylosowań | % | więcej lepiej |
+| PASSY (Z RZĘDU) (od 4g; nie w MIEJSCE) | Wygrane rundy, gry na 1. pozycji | liczba | więcej lepiej |
+| | Rundy bez wyjścia, gry na ostatniej pozycji | liczba | mniej lepiej |
+| | Rundy z wyjściem, gry na 2. i 3. pozycji | liczba | neutralny |
 
 W komórkach rekordów przy remisie obowiązuje nadal najnowszy wynik (jak dziś).
 „Najmniej pkt w grze” liczy tylko gry, w których gracz ma co najmniej jedną rundę.

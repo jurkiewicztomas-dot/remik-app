@@ -57,8 +57,8 @@ export const SEKCJE: { sekcja: Sekcja; tytul: string }[] = [
   { sekcja: 'srednie', tytul: 'Średnie' },
   { sekcja: 'rekordy', tytul: 'Rekordy' },
   { sekcja: 'pozycje', tytul: 'Pozycje w grach' },
-  { sekcja: 'passy', tytul: 'Passy (z rzędu)' },
   { sekcja: 'joker', tytul: 'Joker' },
+  { sekcja: 'passy', tytul: 'Passy (z rzędu)' },
 ]
 
 function opis(
@@ -104,6 +104,10 @@ export const OPISY: OpisStatystyki[] = [
   opis('pozycja_3', '3. pozycja', 'pozycje', 'procent_z_liczba', 'neutralny', (g) => g.pozycje.trzecia.udzial),
   opis('pozycja_ostatnia', 'Ostatnia pozycja', 'pozycje', 'procent_z_liczba', 'mniej_lepiej', (g) => g.pozycje.ostatnia.udzial),
 
+  opis('joker_losowal', 'Losował', 'joker', 'liczba', 'neutralny', (g) => zJokera(g, g.joker.losowal)),
+  opis('joker_wylosowal', 'Wylosował', 'joker', 'liczba', 'wiecej_lepiej', (g) => zJokera(g, g.joker.wylosowal)),
+  opis('joker_procent', '% wylosowań', 'joker', 'procent', 'wiecej_lepiej', (g) => g.joker.udzial),
+
   opis('passa_wygrane', 'Wygrane rundy', 'passy', 'passa', 'wiecej_lepiej', zPassy('wygrane')),
   opis('passa_wyjscie', 'Rundy z wyjściem', 'passy', 'passa', 'neutralny', zPassy('wyjscie')),
   opis('passa_bez_wyjscia', 'Rundy bez wyjścia', 'passy', 'passa', 'mniej_lepiej', zPassy('bez_wyjscia')),
@@ -111,10 +115,6 @@ export const OPISY: OpisStatystyki[] = [
   opis('passa_2', 'Gry na 2. pozycji', 'passy', 'passa', 'neutralny', zPassy('druga')),
   opis('passa_3', 'Gry na 3. pozycji', 'passy', 'passa', 'neutralny', zPassy('trzecia')),
   opis('passa_ostatnia', 'Gry na ostatniej pozycji', 'passy', 'passa', 'mniej_lepiej', zPassy('ostatnia')),
-
-  opis('joker_losowal', 'Losował', 'joker', 'liczba', 'neutralny', (g) => zJokera(g, g.joker.losowal)),
-  opis('joker_wylosowal', 'Wylosował', 'joker', 'liczba', 'wiecej_lepiej', (g) => zJokera(g, g.joker.wylosowal)),
-  opis('joker_procent', '% wylosowań', 'joker', 'procent', 'wiecej_lepiej', (g) => g.joker.udzial),
 ]
 
 export type Wyroznienie = 'najlepszy' | 'najgorszy'

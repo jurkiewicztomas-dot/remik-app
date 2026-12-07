@@ -203,6 +203,7 @@ Kroki: **4g-1** passy (1–7) ✅; **4g-2** rekordy jednej gry (8–10 i 19–21
 - Kilka pass tej samej długości u jednego gracza → najnowsza.
 - W tabeli GRACZ sekcja PASSY (Z RZĘDU): gracz z rundami, który takiej passy nie miał, ma „0”, bez rund „—”.
   Kierunek: wygrane i 1. pozycja – więcej lepiej; bez wyjścia i ostatnia – mniej lepiej; reszta neutralna.
+- Passy stoją na końcu: w OGÓLNE pod „Najwięcej i najmniej”, w GRACZ pod sekcją JOKER.
 - W zakładce MIEJSCE pass nie ma.
 
 ### Rekordy jednej gry (8–10, 19–21) – do zrobienia w 4g-2

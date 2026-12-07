@@ -41,8 +41,8 @@ describe('tabelaGraczy', () => {
       ['Średnie', 2],
       ['Rekordy', 3],
       ['Pozycje w grach', 4],
-      ['Passy (z rzędu)', 7],
       ['Joker', 3],
+      ['Passy (z rzędu)', 7],
     ])
   })
 
