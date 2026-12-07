@@ -149,7 +149,7 @@ describe('widok grupy: filtr + karty', () => {
     { id: 'ga_6', grupa: 'gr_1', data: '2024-04-03', miejsce: 'lk_x', gracze: ['gc_c', 'gc_d'], rundy: [[-50, 20]], status: 'w_toku' },
   ])
   const widok = (grupaId: string) => {
-    const wynik = policzStatystyki(filtrujGry(przygotujGry(dane), { grupaId }))
+    const wynik = policzStatystyki(filtrujGry(przygotujGry(dane), { grupaIds: [grupaId] }))
     return { gier: wynik.gier, rund: wynik.rund, karty: kartyGraczy(wynik, dane).map((x) => [x.pozycja, x.imie, x.suma]) }
   }
 

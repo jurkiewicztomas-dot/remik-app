@@ -24,13 +24,13 @@ const opisy: OpisGry[] = [
 const dane = zbudujDane(opisy)
 dane.lokalizacje.push({ ...dane.lokalizacje[0], id: 'lk_z', nazwa: 'Miejsce Z' })
 const wszystkie = przygotujGry(dane)
-const grupa1 = filtrujGry(wszystkie, { grupaId: 'gr_1' })
+const grupa1 = filtrujGry(wszystkie, { grupaIds: ['gr_1'] })
 const ids = (gry: { id: string }[]) => gry.map((g) => g.id)
 
 describe('filtr lokalu', () => {
   it('sam lokal oraz grupa + lokal; gry bez lokalu odpadają', () => {
     expect(ids(filtrujGry(wszystkie, { lokalizacjaId: 'lk_y' }))).toEqual(['ga_3', 'ga_5', 'ga_6'])
-    expect(ids(filtrujGry(wszystkie, { grupaId: 'gr_1', lokalizacjaId: 'lk_y' }))).toEqual(['ga_3'])
+    expect(ids(filtrujGry(wszystkie, { grupaIds: ['gr_1'], lokalizacjaId: 'lk_y' }))).toEqual(['ga_3'])
   })
 })
 

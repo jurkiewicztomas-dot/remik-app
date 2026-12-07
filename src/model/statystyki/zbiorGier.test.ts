@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { zbudujDane } from './daneTestowe.ts'
-import { filtrujGry, przygotujGry } from './zbiorGier.ts'
+import { filtrujGry, pozycjaWGrze, przygotujGry } from './zbiorGier.ts'
 
 // Fikcyjne gry podane celowo nie po kolei; dwie gry 2024-02-05 (druga założona później)
 const dane = zbudujDane([
@@ -60,13 +60,34 @@ describe('filtrujGry (jak zakres w formule)', () => {
     expect(filtrujGry(gry, {}).length).toBe(3)
   })
   it('grupa', () => {
-    expect(filtrujGry(gry, { grupaId: 'gr_1' }).map((g) => g.id)).toEqual(['ga_app', 'ga_poz'])
+    expect(filtrujGry(gry, { grupaIds: ['gr_1'] }).map((g) => g.id)).toEqual(['ga_app', 'ga_poz'])
   })
   it('miejsce rozgrywek; null = gry bez miejsca', () => {
     expect(filtrujGry(gry, { lokalizacjaId: 'lk_x' }).map((g) => g.id)).toEqual(['ga_app'])
     expect(filtrujGry(gry, { lokalizacjaId: null }).map((g) => g.id)).toEqual(['ga_wcz'])
   })
   it('grupa i miejsce razem', () => {
-    expect(filtrujGry(gry, { grupaId: 'gr_2', lokalizacjaId: 'lk_x' })).toEqual([])
+    expect(filtrujGry(gry, { grupaIds: ['gr_2'], lokalizacjaId: 'lk_x' })).toEqual([])
+  })
+  it('kilka grup – gry każdej z nich, w tej samej kolejności', () => {
+    expect(filtrujGry(gry, { grupaIds: ['gr_2', 'gr_1'] }).map((g) => g.id)).toEqual(['ga_app', 'ga_wcz', 'ga_poz'])
+  })
+  it('pusta lista grup = brak gier (także z lokalem)', () => {
+    expect(filtrujGry(gry, { grupaIds: [] })).toEqual([])
+    expect(filtrujGry(gry, { grupaIds: [], lokalizacjaId: 'lk_x' })).toEqual([])
+  })
+})
+
+describe('pozycjaWGrze', () => {
+  it('pozycja i znacznik ostatniej', () => {
+    // ga_app: A −60, C −20, B 185
+    expect(pozycjaWGrze(gra('ga_app'), 'gc_a')).toEqual({ pozycja: 1, ostatnia: false })
+    expect(pozycjaWGrze(gra('ga_app'), 'gc_b')).toEqual({ pozycja: 3, ostatnia: true })
+  })
+  it('bez rund w grze (w składzie albo poza nim) → null', () => {
+    // ga_wcz: E −100, F w składzie bez wyników (suma 0), A 20
+    expect(pozycjaWGrze(gra('ga_wcz'), 'gc_a')).toEqual({ pozycja: 3, ostatnia: true })
+    expect(pozycjaWGrze(gra('ga_wcz'), 'gc_f')).toBeNull()
+    expect(pozycjaWGrze(gra('ga_wcz'), 'gc_b')).toBeNull()
   })
 })

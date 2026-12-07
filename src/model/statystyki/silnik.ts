@@ -7,7 +7,7 @@ import type { StatusRundy } from '../typy.ts'
 import { losujacyRundy } from '../wpisRundy.ts'
 import { rekordyGier } from './rekordyGier.ts'
 import type { RekordyGier } from './rekordyGier.ts'
-import { porownajChronologicznie } from './zbiorGier.ts'
+import { porownajChronologicznie, pozycjaWGrze } from './zbiorGier.ts'
 import type { GraDoStatystyk } from './zbiorGier.ts'
 
 export const STATUSY: StatusRundy[] = ['super_win', 'win', 'wyjscie', 'bez_wyjscia']
@@ -234,17 +234,17 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
     }
 
     // Pozycje w grze liczy ta sama funkcja co Podsumowanie ekranu gry (`miejsca`, wynik w `gra.miejsca`)
-    const ostatnia = Math.max(...gra.miejsca.values())
     for (const graczId of gra.gracze) {
       // Gracz bez rund w tej grze (i gra bez rund): gra liczy się w `gier`, ale bez pozycji i rekordów
-      if (!gra.rundy.some((r) => r.wyniki.has(graczId))) continue
+      const lokata = pozycjaWGrze(gra, graczId)
+      if (!lokata) continue
       const l = licznik(graczId)
-      const pozycja = gra.miejsca.get(graczId)!
+      const { pozycja } = lokata
       const zajete: Record<RodzajPozycji, boolean> = {
         pierwsza: pozycja === 1,
         druga: pozycja === 2,
         trzecia: pozycja === 3,
-        ostatnia: pozycja === ostatnia,
+        ostatnia: lokata.ostatnia,
       }
       for (const p of POZYCJE) {
         if (zajete[p]) l.pozycje[p].push({ gra, pozycja })

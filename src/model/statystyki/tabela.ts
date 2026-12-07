@@ -1,4 +1,4 @@
-// Tabela porównawcza GRACZ (docs/wyniki.md, rozdz. 4): wiersze to statystyki, kolumny to gracze.
+// Tabela porównawcza GRACZ (docs/wyniki.md, rozdz. 6; wiersze: docs/statystyki.md, rozdz. 3): wiersze to statystyki, kolumny to gracze.
 // Nic nie liczy od nowa: teksty bierze z kart (karty.ts), wyróżnienia z opisów (opisy.ts).
 import type { DaneRemika } from '../typy.ts'
 import { BRAK, kartyGraczy, liczbaPL } from './karty.ts'
@@ -88,7 +88,7 @@ const KOMORKI: Record<KluczStatystyki, (k: KartaGracza) => Tresc> = {
   joker_procent: (k) => ({ tekst: k.joker.procent }),
 }
 
-/** Tabela bez jednej sekcji – zakładka MIEJSCE nie pokazuje pass (docs/wyniki.md, rozdz. 7) */
+/** Tabela bez jednej sekcji – zakładka MIEJSCE nie pokazuje pass (docs/wyniki.md, rozdz. 1) */
 export const bezSekcji = (tabela: Tabela, sekcja: Sekcja): Tabela => ({
   ...tabela,
   sekcje: tabela.sekcje.filter((s) => s.sekcja !== sekcja),

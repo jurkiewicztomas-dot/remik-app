@@ -1,4 +1,4 @@
-// Tabela porównawcza zakładek GRACZ i MIEJSCE (docs/wyniki.md, rozdz. 4). Tylko wyświetlanie – wiersze, teksty
+// Tabela porównawcza zakładek GRACZ i MIEJSCE (docs/wyniki.md, rozdz. 6). Tylko wyświetlanie – wiersze, teksty
 // i wyróżnienia przygotowuje model/statystyki/tabela.ts.
 import { useState } from 'react'
 import { BRAK } from './model/statystyki/karty.ts'

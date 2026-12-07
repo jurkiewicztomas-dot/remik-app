@@ -1,6 +1,7 @@
-// Opisy statystyk (docs/wyniki.md, rozdz. 2–4): silnik liczy, a opis mówi, czym jest dana liczba –
+// Opisy statystyk (docs/wyniki.md, rozdz. 2–3; wiersze: docs/statystyki.md, rozdz. 3): silnik liczy, a opis mówi, czym jest dana liczba –
 // jak się nazywa, w której sekcji stoi i czy lepiej mieć jej mniej, czy więcej. Z opisu korzysta tabela,
 // później zakładka OGÓLNE i kreator statystyk (etap 6).
+import { miejsca } from '../obliczenia.ts'
 import type { RodzajPassy, StatystykiGracza } from './silnik.ts'
 
 export type Kierunek = 'mniej_lepiej' | 'wiecej_lepiej' | 'neutralny'
@@ -119,6 +120,13 @@ export const OPISY: OpisStatystyki[] = [
 
 export type Wyroznienie = 'najlepszy' | 'najgorszy'
 
+export interface PozycjaPrzyStatystyce {
+  /** Według kierunku statystyki, remis „1, 1, 3” */
+  pozycja: number
+  /** Liczba graczy, którzy się w tej statystyce porównują */
+  z: number
+}
+
 /**
  * Kto bierze udział w porównaniu danej statystyki: gracze porównywalni (w Jokerze także z progiem losowań),
  * którzy mają z czego ją policzyć. Wspólne dla wyróżnień w tabeli i zakładki OGÓLNE.
@@ -154,4 +162,17 @@ export function wyroznienia(gracze: StatystykiGracza[], o: OpisStatystyki): Map<
     else if (w.wartosc === najgorsza) wynik.set(w.graczId, 'najgorszy')
   }
   return wynik
+}
+
+/**
+ * „k z n” na Karcie gracza: graczId → pozycja w jednej statystyce. Brak wpisu = bez pozycji (statystyka
+ * neutralna, gracz poniżej progu albo bez danych). Kto się porównuje, rozstrzyga `porownywane`.
+ */
+export function pozycjePrzyStatystyce(gracze: StatystykiGracza[], o: OpisStatystyki): Map<string, PozycjaPrzyStatystyce> {
+  if (o.kierunek === 'neutralny') return new Map()
+  const wartosci = porownywane(gracze, o)
+  // `miejsca` daje ranking rosnący „1, 1, 3”; przy „więcej lepiej” odwracamy znak
+  const znak = o.kierunek === 'mniej_lepiej' ? 1 : -1
+  const ranking = miejsca(new Map(wartosci.map((w) => [w.graczId, znak * w.wartosc])))
+  return new Map([...ranking].map(([graczId, pozycja]) => [graczId, { pozycja, z: wartosci.length }]))
 }

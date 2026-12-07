@@ -1,4 +1,4 @@
-// Lokale (miejsca rozgrywek) w zbiorze gier – dane zakładki MIEJSCE (docs/wyniki.md, rozdz. 6).
+// Lokale (miejsca rozgrywek) w zbiorze gier – dane zakładki MIEJSCE (docs/wyniki.md, rozdz. 1).
 // Samo zawężenie gier do lokalu robi `filtrujGry` (zbiorGier.ts); tu tylko lista lokali i nagłówek.
 // Uwaga na słowa: „lokal” to miejsce rozgrywek, `miejsca` w obliczenia.ts to pozycje w grze.
 import type { DaneRemika } from '../typy.ts'

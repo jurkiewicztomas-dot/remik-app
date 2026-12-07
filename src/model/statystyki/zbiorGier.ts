@@ -102,19 +102,33 @@ export function przygotujGry(dane: DaneRemika): GraDoStatystyk[] {
     .sort(porownajChronologicznie)
 }
 
+export interface LokataWGrze {
+  /** Pozycja jak w Podsumowaniu gry: suma rosnąco, remis „1, 1, 3, 4” */
+  pozycja: number
+  /** Najwyższa suma w grze, także ex aequo */
+  ostatnia: boolean
+}
+
+/** Pozycja gracza w grze; null, gdy nie ma w niej ani jednej rundy. Wspólne dla silnika i formy. */
+export function pozycjaWGrze(gra: GraDoStatystyk, graczId: string): LokataWGrze | null {
+  if (!gra.rundy.some((r) => r.wyniki.has(graczId))) return null
+  const pozycja = gra.miejsca.get(graczId)!
+  return { pozycja, ostatnia: pozycja === Math.max(...gra.miejsca.values()) }
+}
+
 /**
  * Filtr zbioru gier – jak zakres w formule. Pole pominięte (undefined) = bez ograniczenia.
- * `lokalizacjaId: null` = gry bez zapisanego miejsca rozgrywek.
+ * `grupaIds: []` = brak gier. `lokalizacjaId: null` = gry bez zapisanego miejsca rozgrywek.
  */
 export interface FiltrGier {
-  grupaId?: string
+  grupaIds?: string[]
   lokalizacjaId?: string | null
 }
 
 export function filtrujGry(gry: GraDoStatystyk[], filtr: FiltrGier): GraDoStatystyk[] {
   return gry.filter(
     (g) =>
-      (filtr.grupaId === undefined || g.grupaId === filtr.grupaId) &&
+      (filtr.grupaIds === undefined || filtr.grupaIds.includes(g.grupaId)) &&
       (filtr.lokalizacjaId === undefined || g.lokalizacjaId === filtr.lokalizacjaId),
   )
 }

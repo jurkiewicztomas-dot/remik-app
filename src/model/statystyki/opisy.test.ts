@@ -1,8 +1,11 @@
 // Testy opisów statystyk i wyróżnień. Gracze fikcyjni, wpisane tylko te liczby, o które chodzi w teście.
 import { describe, expect, it } from 'vitest'
-import { OPISY, SEKCJE, wyroznienia } from './opisy.ts'
+import { OPISY, pozycjePrzyStatystyce, SEKCJE, wyroznienia } from './opisy.ts'
 import type { KluczStatystyki } from './opisy.ts'
+import { zbudujDane } from './daneTestowe.ts'
+import { policzStatystyki } from './silnik.ts'
 import type { StatystykiGracza } from './silnik.ts'
+import { przygotujGry } from './zbiorGier.ts'
 
 const pusty = { liczba: 0, udzial: 0 }
 const pozycja = { ...pusty, gry: [] }
@@ -39,7 +42,7 @@ const zJokerem = (id: string, udzial: number, zmiany: Partial<StatystykiGracza> 
   gracz(id, { joker: { losowal: 10, wylosowal: udzial * 10, udzial }, ...zmiany })
 
 describe('OPISY', () => {
-  it('wiersze, sekcje i kierunki jak w docs/wyniki.md, rozdz. 4', () => {
+  it('wiersze, sekcje i kierunki jak w docs/statystyki.md, rozdz. 3', () => {
     expect(OPISY.map((o) => [o.sekcja, o.klucz, o.kierunek])).toEqual([
       ['podsumowanie', 'pozycja', 'neutralny'],
       ['podsumowanie', 'srednia', 'mniej_lepiej'],
@@ -135,5 +138,61 @@ describe('wyroznienia', () => {
   it('próg Jokera nie dotyczy innych sekcji', () => {
     const gracze = srednie(5, 20).map((g) => ({ ...g, porownywalnyJoker: false }))
     expect(wyniki(gracze, 'srednia')).toEqual({ gc_a: 'najlepszy', gc_b: 'najgorszy' })
+  })
+})
+
+describe('pozycjePrzyStatystyce („k z n”)', () => {
+  const pozycje = (gracze: StatystykiGracza[], klucz: KluczStatystyki) =>
+    Object.fromEntries([...pozycjePrzyStatystyce(gracze, opis(klucz))].map(([id, p]) => [id.slice(3), `${p.pozycja} z ${p.z}`]))
+
+  it('mniej lepiej, remis „1, 1, 3”', () => {
+    expect(pozycje(srednie(5, 5, 20, 12), 'srednia')).toEqual({ a: '1 z 4', b: '1 z 4', c: '4 z 4', d: '3 z 4' })
+  })
+
+  it('więcej lepiej, remis „1, 1, 3”', () => {
+    const gracze = [0.1, 0.4, 0.2, 0.4].map((udzial, i) => gracz(`gc_${'abcd'[i]}`, { wygrana: { liczba: 1, udzial } }))
+    expect(pozycje(gracze, 'wygrane')).toEqual({ a: '4 z 4', b: '1 z 4', c: '3 z 4', d: '1 z 4' })
+  })
+
+  it('remis to równość dokładnych wartości, przed zaokrągleniem', () => {
+    expect(pozycje(srednie(10.04, 10.02), 'srednia')).toEqual({ a: '2 z 2', b: '1 z 2' })
+  })
+
+  it('statystyka neutralna – bez pozycji', () => {
+    expect(pozycje([gracz('gc_a', { suma: 1 }), gracz('gc_b', { suma: 9 })], 'suma')).toEqual({})
+  })
+
+  it('gracz poniżej progu bez pozycji; „z” liczy tylko porównywalnych', () => {
+    const gracze = [...srednie(5, 20), gracz('gc_x', { sredniaNaRunde: -100, porownywalny: false, pozycja: null })]
+    expect(pozycje(gracze, 'srednia')).toEqual({ a: '1 z 2', b: '2 z 2' })
+  })
+
+  it('porównywalny bez danych też bez pozycji i poza „z”', () => {
+    expect(pozycje(srednie(null, 5, 20), 'srednia')).toEqual({ b: '1 z 2', c: '2 z 2' })
+  })
+
+  it('jeden porównywalny → „1 z 1”', () => {
+    expect(pozycje(srednie(7), 'srednia')).toEqual({ a: '1 z 1' })
+  })
+
+  it('Joker: próg Jokera i próg rund', () => {
+    const gracze = [
+      zJokerem('gc_a', 0.2),
+      zJokerem('gc_b', 0.5),
+      zJokerem('gc_c', 1, { porownywalnyJoker: false }), // za mało losowań
+      zJokerem('gc_d', 0.9, { porownywalny: false }), // dość losowań, za mało rund
+    ]
+    expect(pozycje(gracze, 'joker_procent')).toEqual({ a: '2 z 2', b: '1 z 2' })
+  })
+
+  it('przy średniej na rundę zgadza się z pozycją w rankingu z silnika', () => {
+    // A −50 − 50 = −100, B 40 + 40 = 80, C 40 + 40 = 80 → A 1., B i C 2.
+    const dane = zbudujDane([
+      { id: 'ga_1', grupa: 'gr_1', data: '2024-01-01', miejsce: 'lk_x', gracze: ['gc_a', 'gc_b', 'gc_c'], rundy: [[-50, 40, 40], [-50, 40, 40]] },
+    ])
+    const { gracze } = policzStatystyki(przygotujGry(dane))
+    const k = pozycjePrzyStatystyce(gracze, opis('srednia'))
+    expect(gracze.map((g) => k.get(g.graczId)!.pozycja)).toEqual([1, 2, 2])
+    expect(gracze.map((g) => g.pozycja)).toEqual([1, 2, 2])
   })
 })

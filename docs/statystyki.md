@@ -1,7 +1,7 @@
 # Statystyki – definicje (etap 4)
 
 Dokument opisuje, **co dokładnie liczy ekran „Wyniki”** i według jakich zasad.
-Układ ekranu i plan kroków 4d–4h: [`wyniki.md`](wyniki.md).
+Układ ekranu (wersja 2: pulpit i ekrany szczegółów) i plan kroków 4P i 4h: [`wyniki.md`](wyniki.md).
 Wszystkie przykłady są fikcyjne (Gracz A–F, Grupa 1–2, Miejsce X–Y).
 
 **Nazewnictwo:** „miejsce” = lokal (miejsce rozgrywek), „pozycja” = lokata w grze albo w rankingu.
@@ -18,21 +18,28 @@ który do niej trafia. Jak w Excelu: formuła jest jedna, zmienia się zakres
 DaneRemika ──przygotujGry──▶ gry do statystyk ──filtrujGry(filtr)──▶ wycinek ──policzStatystyki──▶ wynik
 ```
 
-| Widok | Filtr (zbiór gier) |
+Filtr (od kroku 4P-1): `{ grupaIds?: string[], lokalizacjaId?: string | null }`.
+
+| Wybór na ekranie | Filtr (zbiór gier) |
 |---|---|
-| Globalne | wszystkie gry |
-| Grupowe | `{ grupaId }` – gry organizowane przez grupę |
-| zakładka MIEJSCE (w Grupowe i Globalne) | zbiór jak wyżej + `lokalizacjaId` |
+| jedna grupa (dawne Grupowe) | `{ grupaIds: [id] }` – gry organizowane przez grupę |
+| kilka grup | `{ grupaIds: [id1, id2] }` – gry tych grup; wszystkie zaznaczone = dawne Globalne |
+| filtr miejsca (dawna zakładka MIEJSCE) | jak wyżej + `lokalizacjaId` |
+
+- `grupaIds` pominięte = bez ograniczenia; **pusta lista = brak gier**.
+- Gracz grający w kilku zaznaczonych grupach ma **jeden rekord** z sumami ze wszystkich tych grup.
 
 Kod (bez Reacta – w etapie 6 zbudujemy na nim kreator statystyk):
 
 | Plik | Co robi |
 |---|---|
-| `src/model/statystyki/zbiorGier.ts` | `przygotujGry` (gry do statystyk), `filtrujGry` (filtr), `porownajChronologicznie` |
+| `src/model/statystyki/zbiorGier.ts` | `przygotujGry` (gry do statystyk), `filtrujGry` (filtr), `pozycjaWGrze`, `porownajChronologicznie` |
 | `src/model/statystyki/silnik.ts` | `policzStatystyki(gry)` → `{ gier, rund, gracze[], rekordyGier }` |
 | `src/model/statystyki/rekordyGier.ts` | rekordy jednej gry: udziały (od 5 rund) i różnice punktów |
 | `src/model/statystyki/lokale.ts` | zakładka MIEJSCE: `listaLokali`, `domyslnyLokal`, `okresGier` |
-| `src/model/statystyki/opisy.ts` | `OPISY` (etykieta, sekcja, format, kierunek), `wyroznienia` |
+| `src/model/statystyki/opisy.ts` | `OPISY` (etykieta, sekcja, format, kierunek), `wyroznienia`, `pozycjePrzyStatystyce` |
+| `src/model/statystyki/forma.ts` | `policzForme` – forma z ostatnich N gier |
+| `src/model/statystyki/pulpit.ts` | kafelki: `ostatniaGra`, `najlepszaForma`, `najwiecejWygranych`, `kandydaciCiekawostek` |
 | `src/model/statystyki/karty.ts` | `kartyGraczy` – teksty o graczu na ekran |
 | `src/model/statystyki/tabela.ts` | `tabelaGraczy` – wiersze i komórki tabeli porównawczej |
 | `src/model/statystyki/ogolne.ts` | `zestawienieOgolne` – rekordy, „najwięcej / najmniej” i passy zakładki OGÓLNE |
@@ -47,8 +54,8 @@ Liczenie odbywa się w telefonie, z danych w IndexedDB – działa także offlin
 
 - Tylko gry **zakończone** (`status: 'zakonczona'`) i nieusunięte. Gra w toku nie wchodzi do statystyk.
 - Tylko **nieusunięte** wyniki rund i składy (np. cofnięta runda się nie liczy).
-- **Jeden gracz = jeden rekord** we wszystkich grupach – w „Globalne” jego wyniki z każdej grupy
-  sumują się w jedną kartę.
+- **Jeden gracz = jeden rekord** we wszystkich grupach – przy kilku zaznaczonych grupach jego wyniki
+  sumują się w jeden wiersz i jedną kartę.
 - **Skład gry** = gracze z `gra_gracze`. Na wypadek niespójnych danych doliczamy też gracza,
   który ma wyniki rund w grze, a nie ma go w składzie (w poprawnych danych to te same osoby).
 - **Grupa** a **skład**: widok grupy obejmuje gry, w których `gra.grupaId` to ta grupa – także gry
@@ -66,7 +73,7 @@ Dla zbioru gier: **liczba gier** i **liczba rund** (suma rund wszystkich gier) o
 | Rozegrane gry | gry zbioru, w których gracz jest w składzie |
 | Rozegrane rundy | jego wiersze w `rundy_wyniki` |
 | Suma punktów | suma punktów ze wszystkich jego rund |
-| **Pozycja w rankingu** | **średnia na rundę** rosnąco (mniej = lepiej), remis „1, 1, 3, 4”; tylko gracze porównywalni (próg niżej), reszta „—”; we **wszystkich** widokach, także „Globalne” |
+| **Pozycja w rankingu** | **średnia na rundę** rosnąco (mniej = lepiej), remis „1, 1, 3, 4”; tylko gracze porównywalni (próg niżej), reszta „—”; przy **każdym** wyborze grup i miejsca |
 | Średnia na rundę | suma / rozegrane rundy |
 | Sposoby zakończenia | liczba rund i udział: super win, win, wyjście, bez wyjścia; udział = rundy danym sposobem / wszystkie rundy gracza; **cztery udziały = 100%** |
 | Wygrana | super win + win: liczba i % – **dodatkowo, poza sumą 100%** |
@@ -124,35 +131,113 @@ Szczegóły:
 
 - Każda statystyka ma opis: klucz, etykieta, sekcja, format i **kierunek** (`mniej_lepiej` /
   `wiecej_lepiej` / `neutralny`). Z kierunku wynikają kolory i strzałki; ten sam opis wykorzysta kreator
-  statystyk (etap 6). Kierunek każdego wiersza: [`wyniki.md`](wyniki.md), rozdz. 4.
+  statystyk (etap 6). Kierunek każdego wiersza: tabela niżej.
 - Wyróżnienia w wierszu: tylko wśród porównywalnych, gdy jest ich co najmniej dwóch i wartości nie są
   wszystkie równe. Najlepsza – granat, pogrubiona; najgorsza – czerwień; remis – wyróżnieni wszyscy;
   neutralne bez wyróżnień. Remis = równość dokładnych wartości, przed zaokrągleniem.
+
+### Wiersze tabeli porównawczej
+
+| Sekcja | Wiersz | Format | Kierunek |
+|---|---|---|---|
+| PODSUMOWANIE | Pozycja w rankingu | liczba | neutralny (wynika z kolejności) |
+| | Średnia na rundę | średnia | mniej lepiej |
+| | Suma punktów | liczba | neutralny |
+| | Gry | liczba | neutralny |
+| | Rundy | liczba | neutralny |
+| ZAKOŃCZENIA RUND | Wygrane (super win + win) | % i liczba | więcej lepiej |
+| | Super win | % i liczba | więcej lepiej |
+| | Win | % i liczba | więcej lepiej |
+| | Wyjście | % i liczba | neutralny |
+| | Bez wyjścia | % i liczba | mniej lepiej |
+| ŚREDNIE | Śr. przy wyjściu | średnia | mniej lepiej |
+| | Śr. przy bez wyjściu | średnia | mniej lepiej |
+| REKORDY | Najwięcej pkt w rundzie | rekord | mniej lepiej |
+| | Najwięcej pkt w grze | rekord | mniej lepiej |
+| | Najmniej pkt w grze | rekord | mniej lepiej |
+| POZYCJE W GRACH | 1. pozycja | % gier gracza i liczba | więcej lepiej |
+| | 2. pozycja | % i liczba | neutralny |
+| | 3. pozycja | % i liczba | neutralny |
+| | Ostatnia pozycja | % i liczba | mniej lepiej |
+| JOKER | Losował | liczba | neutralny |
+| | Wylosował | liczba | więcej lepiej |
+| | % wylosowań | % | więcej lepiej |
+| PASSY (Z RZĘDU) | Wygrane rundy, gry na 1. pozycji | liczba | więcej lepiej |
+| | Rundy bez wyjścia, gry na ostatniej pozycji | liczba | mniej lepiej |
+| | Rundy z wyjściem, gry na 2. i 3. pozycji | liczba | neutralny |
+
+- W komórkach udziałów procent stoi u góry, a liczba (mała) pod nim.
+- Dotknięcie rekordu pokazuje wartość, datę, miejsce, a w rekordzie gry także liczbę rund; przy remisie
+  w komórce obowiązuje najnowszy wynik.
+- Dotknięcie pozycji w grach pokazuje listę tych gier: data, miejsce, pozycja (od najnowszej).
+
+### Rekordy i Liderzy (dawne OGÓLNE)
+
+- **Rekordy:** bez progu porównań. W rekordzie każdy gracz występuje raz, ze swoim najnowszym takim
+  wynikiem; posiadacze idą od najnowszego, w tym samym dniu alfabetycznie. Do 3, potem „+N”.
+- **Liderzy** (najwięcej ▲ / najmniej ▼): tylko gracze porównywalni. Udziały porządkujemy według procentu,
+  liczba stoi obok (w Jokerze „wylosował / losował”). Remis: wszyscy ex aequo, alfabetycznie, do 3 imion,
+  potem „+N”. Przy „więcej lepiej” ▲ jest granatowe, a ▼ czerwone, przy „mniej lepiej” odwrotnie, neutralne
+  bez kolorów. Gdy wszyscy mają tę samą wartość (albo porównywalny jest jeden gracz), obie strony pokazują
+  te same osoby, bez kolorów. Brak danych: „—”.
+- Kod: `src/model/statystyki/ogolne.ts` (`zestawienieOgolne`).
+
+### Pozycja gracza przy statystyce (krok 4P-1)
+
+Na Karcie gracza przy statystyce stoi „k z n”.
+
+- Tylko statystyki z kierunkiem „mniej lepiej” albo „więcej lepiej” i tylko gracze porównywalni. Statystyki
+  neutralne i gracze poniżej progu: brak pozycji.
+- n = liczba graczy porównywalnych, którzy mają dane w tej statystyce (w Jokerze: z progiem rund i progiem
+  Jokera). Porównywalny bez danych (np. nigdy nie miał „wyjścia”) nie ma pozycji i nie liczy się do n.
+- k = pozycja według kierunku, remis „1, 1, 3”; remis = równość dokładnych wartości, przed zaokrągleniem.
+- Kto się porównuje, rozstrzyga ta sama funkcja co przy wyróżnieniach (`porownywane` w `opisy.ts`).
+
+### Forma z ostatnich N gier (krok 4P-1)
+
+- **Okno** = N ostatnich gier zbioru (data lokalna, potem `utworzono`); domyślnie N = 3. Okno jest wspólne
+  dla wszystkich graczy. Gdy zbiór ma mniej niż N gier, okno to wszystkie gry.
+- Dla każdego gracza: pozycje w grach okna chronologicznie (brak, gdy gracz nie ma w grze rund), liczba
+  wygranych rund (super win + win) w oknie, suma punktów w oknie i liczba gier z pozycją.
+- Pozycja w grze jak w Podsumowaniu gry (suma rosnąco, remis „1, 1, 3”).
+- **Średnia pozycja** w oknie – tylko gdy gracz ma co najmniej 2 gry z pozycją.
+
+### Kafelki pulpitu (krok 4P-1)
+
+- Remis we wszystkich kafelkach: alfabetycznie, do 3 imion, potem „+N”.
+- **Ostatnia gra:** data, lokal, zwycięzcy (1. pozycja, ex aequo) i ich suma.
+- **Najlepsza forma:** gracz porównywalny z co najmniej 2 grami w oknie i najniższą średnią pozycją; remis
+  ex aequo. Bez takich graczy kafelek nie ma wyniku.
+- **Wygrane rundy w oknie:** gracz z największą liczbą wygranych rund, bez progu porównań; remis ex aequo.
+- **Ciekawostki:** lista kandydatów z rekordów i pass, każdy z jednym zdaniem opisu, ekranem docelowym
+  i flagą „passa” (przy filtrze lokalu widok je pomija). Losuje widok, nie silnik. Zdanie:
+  „Najwięcej punktów w jednej rundzie: 215 – Gracz C”. Przy rekordach różnic: najnowsza gra i „+N” dalszych.
+  Rekord bez wyniku nie jest kandydatem.
 
 ---
 
 ## 4. Widoki i kroki
 
-Pełny projekt ekranu (struktura, tabela GRACZ, OGÓLNE, MIEJSCE): [`wyniki.md`](wyniki.md).
+Pełny projekt ekranu: [`wyniki.md`](wyniki.md). Ekrany (wersja 2):
 
-Ekran ma tytuł „Wyniki”. Przełącznik **Grupowe** (po lewej, domyślnie) | **Globalne**, w Grupowe wybór
-grupy (domyślnie grupa ostatniej gry), niżej zakładki **OGÓLNE | GRACZ | MIEJSCE**. Grupowe i Globalne
-mają identyczny układ.
-
-Zrobione: **4b Globalne** ✅ (0.9.0) i **4c Grupowe → Gracze** ✅ (0.10.0) – rozwijana karta na gracza,
-sprawdzone na iPhonie. **4d** ✅ (0.12.0) zastąpił listę kart tabelą porównawczą; karta gracza otwiera się
-po dotknięciu imienia. **4e** ✅ (0.13.0) dodał zakładkę MIEJSCE i sekcję POZYCJE W GRACH.
-**4f** ✅ (0.14.0) dodał zakładkę OGÓLNE (domyślną).
-**4g** ✅ (0.14.1–0.15.0) dodał ciekawostki: passy i rekordy jednej gry – sprawdzone na iPhonie.
-Został **4h**.
-
-| Krok | Zakres |
+| Ekran | Co pokazuje |
 |---|---|
-| **4d** | szkielet WYNIKI, tabela GRACZ, w silniku ranking według średniej, próg i opis statystyk |
-| **4e** | zakładka MIEJSCE i sekcja POZYCJE W GRACH (także w GRACZ) |
-| **4f** | zakładka OGÓLNE: skrajności i rekordy |
-| **4g** | ciekawostki 1–21 (dawne 4e) |
-| **4h** | nowe statystyki (dawne 4f) |
+| **Pulpit** | pasek grup, filtr miejsca, ranking z formą, kafelki, linki do pozostałych ekranów |
+| **Karta gracza** | wszystkie statystyki jednego gracza, z pozycją „k z n” |
+| **Porównanie** | tabela porównawcza (dawna zakładka GRACZ) |
+| **Rekordy i passy** | rekordy, Liderzy i najdłuższe passy (dawna zakładka OGÓLNE) |
+| **Pojedynki** | bilans każdy z każdym (od 4h) |
+
+Zrobione w układzie z zakładkami OGÓLNE | GRACZ | MIEJSCE: **4b–4g** ✅ (0.9.0–0.15.0), sprawdzone na
+iPhonie. Teraz przebudowa układu (**4P**), potem **4h**.
+
+| Krok | Zakres | Wersja |
+|---|---|---|
+| **4P-1** | silnik: filtr `grupaIds`, forma z N gier, pozycja przy statystyce, dane kafelków | bez zmian (0.15.0) |
+| **4P-2** | Pulpit; dawne GRACZ i OGÓLNE jako Porównanie i Rekordy i passy | 0.15.1 |
+| **4P-3** | Porównanie ze zwiniętymi sekcjami, sekcje w Rekordach i passach, usunięcie zakładek | 0.15.2 |
+| **4P-4** | Karta gracza, sprzątanie, dokumentacja | 0.16.0 |
+| **4h** | nowe statystyki (rozdz. 6) | |
 
 **Wyświetlanie** (`karty.ts` i `tabela.ts` – wynik silnika → teksty; ekrany `src/Statystyki.tsx`
 i `src/TabelaGraczy.tsx`):
@@ -167,8 +252,8 @@ i `src/TabelaGraczy.tsx`):
 
 ## 5. Ciekawostki (krok 4g)
 
-21 ciekawostek ze starych arkuszy (arkusz STATYSTYKI, lokalnie poza repo). Gdzie która trafia
-(OGÓLNE / GRACZ / MIEJSCE): [`wyniki.md`](wyniki.md), rozdz. 7. Definicje 1–18 porównane ze skryptem
+21 ciekawostek ze starych arkuszy (arkusz STATYSTYKI, lokalnie poza repo). Gdzie która trafia:
+[`wyniki.md`](wyniki.md), rozdz. 8 (nazwy zakładek niżej to układ z 0.15.0). Definicje 1–18 porównane ze skryptem
 `aktualizujStatystyki` starego arkusza (07.12.2026); 19–21 były w nim formułami.
 
 Kroki: **4g-1** passy (1–7) ✅; **4g-2** rekordy jednej gry (8–10 i 19–21) ✅.
@@ -183,7 +268,7 @@ Kroki: **4g-1** passy (1–7) ✅; **4g-2** rekordy jednej gry (8–10 i 19–21
 | 8 | Największy % rund „bez wyjścia” w jednej grze | %, data gry, liczba rund gry, gracz, zajęta pozycja |
 | 9 | Największy % rund z „wyjściem” w jednej grze | jw. |
 | 10 | Największy % rund wygranych (super win / win) w jednej grze | jw. |
-| 11–18 | Pozycje w grach (dawniej: kto w danym miejscu najczęściej jest 1. / 2. / 3. / 4.) | zasady: [`wyniki.md`](wyniki.md), rozdz. 6 |
+| 11–18 | Pozycje w grach (dawniej: kto w danym miejscu najczęściej jest 1. / 2. / 3. / 4.) | zasady: rozdz. 3 |
 | 19 | Największa różnica punktowa w jednej grze (najwięcej − najmniej) | różnica, obaj gracze z sumami, data gry |
 | 20 | Najmniejsza różnica punktowa między dowolnymi dwoma graczami w jednej grze | różnica, para graczy z sumami, data gry |
 | 21 | Najmniejsza różnica między 1. a ostatnią pozycją w jednej grze | różnica, obaj gracze z sumami, data gry |
@@ -231,9 +316,25 @@ Tylko w OGÓLNE, w części „Rekordy” (po trzech kartach z 4f). Kod: `src/mo
 
 ## 6. Nowe statystyki (krok 4h)
 
-Do zrobienia w kroku 4h. Gdzie która trafia (OGÓLNE / GRACZ / MIEJSCE): [`wyniki.md`](wyniki.md), rozdz. 7.
+Do zrobienia w kroku 4h (po przebudowie układu 4P). Przydział statystyk do ekranów
+([`wyniki.md`](wyniki.md), rozdz. 8):
 
-- **Forma** z ostatnich N gier (domyślnie 3).
+| Statystyka | Pulpit | Karta gracza | Porównanie | Rekordy i passy | Pojedynki |
+|---|---|---|---|---|---|
+| Średnia, suma, pozycja w rankingu | ✔ ranking | ✔ | ✔ | — | — |
+| Forma z 3 gier (pozycje, wygrane rundy, suma) — 4P-1 | ✔ kropki i kafelki | ✔ | ✔ (sekcja Forma od 4h) | — | — |
+| Rekordy i ciekawostki z 4g | losowa ciekawostka | ✔ | ✔ | ✔ | — |
+| Passy | losowa ciekawostka | ✔ | ✔ | ✔ | — |
+| Liderzy (8 par ▲▼) | — | — | — | ✔ | — |
+| Pozycje w grach | — | ✔ | ✔ | — | — |
+| 4h: rozbicie formy, średnia pozycja, trend, regularność, gdy rozdawał, zaraz po rozdającym | trend ▲▼ | ✔ | ✔ | skrajności (opcjonalnie) | — |
+| 4h: bilans każdy z każdym | — | ✔ (bilans z rywalami) | — | — | ✔ |
+| 4h: comeback | — | liczba | liczba | lista | — |
+| 4h: najdłuższa i najkrótsza gra | — | — | — | ✔ | — |
+
+Nowe w 4h:
+
+- **Rozbicie formy** (sama forma z ostatnich N gier jest od 4P-1, rozdz. 3).
 - **Średnia pozycja** i **trend formy** (niżej; N do ustalenia).
 - **Bilans każdy z każdym.**
 - **Comeback** (niżej).
@@ -276,7 +377,7 @@ Uzgodnione założenia:
 | 6 | 2026-12-06 | Joker | Liczone tylko rundy z zapisaną informacją (`joker` ≠ null). |
 | 7 | 2026-12-06 | Testy | Tylko dane fikcyjne (Gracz A–F, Miejsce X–Y), wyniki policzone ręcznie. Sprawdzenie na prawdziwych danych – jednorazowym skryptem poza repo, wyniki nie trafiają do repo. |
 | 8 | 2026-12-06 | Procenty | Jedno miejsce po przecinku; cztery udziały zawsze razem 100,0% (największe reszty). |
-| 9 | 2026-12-07 | Układ WYNIKI | Zakładki OGÓLNE \| GRACZ \| MIEJSCE w Grupowe i Globalne ([`wyniki.md`](wyniki.md)). |
+| 9 | 2026-12-07 | Układ WYNIKI | ~~Zakładki OGÓLNE \| GRACZ \| MIEJSCE w Grupowe i Globalne.~~ **Nieaktualne od 4P** (decyzje 27–34). |
 | 10 | 2026-12-07 | Opis statystyk | Każda statystyka liczona raz, z opisem i kierunkiem. |
 | 11 | 2026-12-07 | Ranking | Pozycja i kolejność kolumn według średniej na rundę (zamiast sumy). |
 | 12 | 2026-12-07 | Próg porównań | 20% rund najaktywniejszego gracza; Joker osobno, według losowań. |
@@ -294,3 +395,11 @@ Uzgodnione założenia:
 | 24 | 2026-12-07 | Passy a nieobecność | Gra bez gracza nie przerywa passy. |
 | 25 | 2026-12-07 | Passy pozycji | 1., 2., 3. i ostatnia (zamiast 4.). |
 | 26 | 2026-12-07 | % w jednej grze | Tylko gry z co najmniej 5 rundami. |
+| 27 | 2026-12-07 | D1: układ WYNIKI | Pulpit i 4 ekrany szczegółów zamiast zakładek; OGÓLNE znika. |
+| 28 | 2026-12-07 | D2: zakres | Jeden pasek chipów grup, wielokrotny wybór (dwa zaznaczone = wszystkie), minimum jeden, domyślnie grupa ostatniej gry. |
+| 29 | 2026-12-07 | D3: miejsce | Filtr całego ekranu; przy filtrze lokalu passy ukryte. |
+| 30 | 2026-12-07 | D4: ranking na pulpicie | Średnia na rundę, suma, forma (kropki z 3 gier); trend po ustaleniu N. |
+| 31 | 2026-12-07 | D5: kafelki | 3 stałe i 1 losowa ciekawostka. |
+| 32 | 2026-12-07 | D6: Karta gracza | Pozycja przy statystyce i przyciski ‹ ›. |
+| 33 | 2026-12-07 | D7: Porównanie | Sekcje zwinięte poza Podsumowaniem; 8 par → Liderzy. |
+| 34 | 2026-12-07 | D8: kolejność | Najpierw układ (4P), potem 4h. |

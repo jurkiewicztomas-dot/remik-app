@@ -186,7 +186,7 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
 
 describe('policzStatystyki – wycinki (Grupowe, Miejsca)', () => {
   it('Grupa 1: gra w innym składzie liczy się do grupy; ranking w grupie', () => {
-    const s = policzStatystyki(filtrujGry(gry, { grupaId: 'gr_1' }))
+    const s = policzStatystyki(filtrujGry(gry, { grupaIds: ['gr_1'] }))
     expect([s.gier, s.rund]).toEqual([2, 4])
     // Średnie: A (−20−10)/4 = −7,5, B (−60+80)/4 = 5, D 25/2 = 12,5, C (185−10)/4 = 43,75
     expect(ranking(s)).toEqual([['a', 1], ['b', 2], ['d', 3], ['c', 4]])
@@ -194,10 +194,20 @@ describe('policzStatystyki – wycinki (Grupowe, Miejsca)', () => {
   })
 
   it('Grupa 2: Gracz A liczony tylko z gier tej grupy', () => {
-    const s = policzStatystyki(filtrujGry(gry, { grupaId: 'gr_2' }))
+    const s = policzStatystyki(filtrujGry(gry, { grupaIds: ['gr_2'] }))
     expect([s.gier, s.rund]).toEqual([1, 1])
     expect(ranking(s)).toEqual([['e', 1], ['a', 2], ['f', null]])
     expect(gracz(s, 'a')).toMatchObject({ gier: 1, rund: 1, suma: 300, sposoby: { bez_wyjscia: { liczba: 1, udzial: 1 } } })
+  })
+
+  it('dwie grupy: gracz z obu ma jeden rekord z sumami łącznymi', () => {
+    const s = policzStatystyki(filtrujGry(gry, { grupaIds: ['gr_1', 'gr_2'] }))
+    expect([s.gier, s.rund]).toEqual([3, 5])
+    expect(s.gracze.filter((g) => g.graczId === 'gc_a')).toHaveLength(1)
+    // A: Grupa 1 to −30 w 4 rundach, Grupa 2 to 300 w 1 rundzie
+    expect(gracz(s, 'a')).toMatchObject({ gier: 3, rund: 5, suma: 270 })
+    // Obie grupy zaznaczone = dawne Globalne
+    expect(s).toEqual(policzStatystyki(gry))
   })
 
   it('remis w rankingu: Miejsce Y → A i C po −5 na rundę na 1. pozycji, B trzeci', () => {
@@ -208,7 +218,7 @@ describe('policzStatystyki – wycinki (Grupowe, Miejsca)', () => {
   it('Miejsce X we wszystkich grupach i tylko w Grupie 1', () => {
     const wszystkie = policzStatystyki(filtrujGry(gry, { lokalizacjaId: 'lk_x' }))
     expect([wszystkie.gier, wszystkie.rund]).toEqual([2, 3]) // ga_1 + ga_3
-    const grupa = policzStatystyki(filtrujGry(gry, { lokalizacjaId: 'lk_x', grupaId: 'gr_1' }))
+    const grupa = policzStatystyki(filtrujGry(gry, { lokalizacjaId: 'lk_x', grupaIds: ['gr_1'] }))
     expect([grupa.gier, grupa.rund]).toEqual([1, 2])
     expect(ranking(grupa)).toEqual([['b', 1], ['a', 2], ['d', 3], ['c', 4]])
   })

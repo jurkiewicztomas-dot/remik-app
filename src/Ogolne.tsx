@@ -1,4 +1,4 @@
-// Zakładka OGÓLNE ekranu „Wyniki” (docs/wyniki.md, rozdz. 5). Tylko wyświetlanie – rekordy i skrajności
+// Zakładka OGÓLNE ekranu „Wyniki” (docs/wyniki.md, rozdz. 7). Tylko wyświetlanie – rekordy i skrajności
 // przygotowuje model/statystyki/ogolne.ts.
 import type { Ogolne as Zestawienie, Strona } from './model/statystyki/ogolne.ts'
 import Karta from './wyglad/Karta.tsx'

@@ -1,4 +1,4 @@
-// Ekran „Wyniki” (docs/wyniki.md, rozdz. 1, 5 i 6): zakres, grupa, zakładki i wybór lokalu. Liczy silnik
+// Ekran „Wyniki” (układ z 0.15.0 – nowy: docs/wyniki.md): zakres, grupa, zakładki i wybór lokalu. Liczy silnik
 // (model/statystyki/silnik.ts), tabelę przygotowuje tabela.ts, a zakładkę OGÓLNE – ogolne.ts.
 import { useMemo, useState } from 'react'
 import { domyslnaGrupa } from './model/nowaGra.ts'
@@ -31,7 +31,10 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
 
   // Wszystkie widoki liczy ten sam silnik – różnią się tylko zbiorem gier
   const wszystkie = useMemo(() => przygotujGry(dane), [dane])
-  const grupowe = useMemo(() => filtrujGry(wszystkie, { grupaId }), [wszystkie, grupaId])
+  const grupowe = useMemo(
+    () => filtrujGry(wszystkie, { grupaIds: grupaId === undefined ? [] : [grupaId] }),
+    [wszystkie, grupaId],
+  )
 
   // Zbiór gier bieżącego zakresu: Grupowe albo Globalne (null = nie ma żadnej grupy)
   const zbior = zakres === 'globalne' ? wszystkie : grupaId === undefined ? null : grupowe

@@ -1,4 +1,4 @@
-// Zakładka OGÓLNE (docs/wyniki.md, rozdz. 5): rekordy oraz „najwięcej / najmniej”. Nic nie liczy od nowa –
+// Zakładka OGÓLNE (docs/wyniki.md, rozdz. 7; zasady: docs/statystyki.md, rozdz. 3): rekordy oraz „najwięcej / najmniej”. Nic nie liczy od nowa –
 // wartości bierze z silnika, teksty z kart (karty.ts), a to, kto się porównuje, z opisów (opisy.ts).
 import type { DaneRemika } from '../typy.ts'
 import { BRAK, dataPL, kartyGraczy, liczbaPL, procentPL } from './karty.ts'
@@ -18,7 +18,7 @@ export interface Skrocona<T> {
   reszta: number
 }
 
-const skroc = <T>(wszystkie: T[]): Skrocona<T> => ({
+export const skroc = <T>(wszystkie: T[]): Skrocona<T> => ({
   lista: wszystkie.slice(0, LIMIT),
   reszta: Math.max(0, wszystkie.length - LIMIT),
 })
