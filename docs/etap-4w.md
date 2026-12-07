@@ -1,0 +1,175 @@
+# Etap 4W: nowy wygląd i nowy ekran główny
+
+Pełne polecenie właściciela, ustalenia i postęp. **Czytaj przed każdym krokiem W1–W5.**
+Wygląd: [`design/specyfikacja_wizualna.md`](design/specyfikacja_wizualna.md), wzór ekranu głównego:
+`design/wzor-ekran-glowny.jpeg` (ma być odwzorowany wiernie).
+
+**Zakres:** logika (dane, synchronizacja, import, statystyki, Joker) zostaje bez zmian. Zmieniamy
+wygląd, rozmieszczenie i nawigację.
+
+## 1. Postęp
+
+| Krok | Co | Stan |
+|---|---|---|
+| Inwentaryzacja i plan | spis elementów, pytania, plan | ✅ zaakceptowane 07.12.2026 |
+| W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | następny |
+| W2 | ekran główny | |
+| W3 | widok HISTORIA | |
+| W4 | restyling pozostałych widoków | |
+| W5 | PWA: ikona i kolory | |
+
+## 2. Zasady pracy
+
+- Po każdym kroku: build bez błędów, istniejące testy przechodzą, wersja w `package.json` +1
+  (ostatnia liczba; zaczynamy od 0.10.1, numer nigdy się nie cofa; zamknięcie 4W = 0.11.0),
+  commit, push, a potem dokładna lista, **co sprawdzić na iPhonie**.
+- Push na czas 4W **bez pytania o zgodę**; po nim podaj listę zmienionych plików.
+- **Nie przechodź dalej bez „OK”** właściciela (w W4: po każdym widoku). Uwagi do wyglądu
+  wprowadź przed następnym krokiem.
+- Po każdym kroku zaktualizuj tabelę postępu i dziennik decyzji (rozdz. 8).
+- Nowe pojęcia wyjaśniaj krótko CO / JAK / DLACZEGO (właściciel zna Excela, analogie mile widziane).
+- Repo jest publiczne: żadnych prawdziwych imion, miejsc ani historii gier w kodzie, zrzutach
+  i dokumentacji. Commity z adresem noreply.
+- Czcionki tylko lokalnie (`@fontsource`), aplikacja ma działać offline.
+- Zrzuty: przeglądarka wbudowana, 390×844 i 375×667 (iPhone SE); porównaj ekran główny ze wzorem.
+  Zrzutów nie commituj. Strefy bezpieczne da się sprawdzić tylko na iPhonie.
+
+## 3. Decyzje
+
+### Ekran główny
+- Zębatka, logo REMIK SCORE, przyciski NOWA GRA, WYNIKI, HISTORIA, stopka z wersją i stanem
+  synchronizacji. **Nic więcej.**
+- **NOWA GRA** działa jak dotychczasowy przycisk „Nowa gra”.
+- **WRÓĆ DO GRY:** ten sam przycisk, gdy istnieje gra w toku. Otwiera grę **ostatnio założoną
+  lub wznowioną** (spośród `w_toku` ta z najnowszym `gra.zmieniono`; wpisy rund nie zmieniają
+  rekordu gry). Logiki nie blokujemy: gier w toku może być kilka, pozostałe są w HISTORII.
+  Nową grę z ekranu głównego można założyć dopiero po zakończeniu lub usunięciu trwających.
+- **WYNIKI** otwiera dotychczasowy moduł „Statystyki” bez zmian w działaniu; tytuł ekranu WYNIKI.
+- **Zębatka** działa jak dotychczas (ustawienia).
+- **Stopka:** `v0.10.2 · 07.12.2026` (wersja z `package.json` + data builda z `define` w Vite)
+  i stan synchronizacji małą czcionką. Dotknięcie stanu otwiera ustawienia. Pełne informacje
+  i przyciski synchronizacji zostają w ustawieniach. Skrót commita zostaje w stopce ustawień.
+
+Stany w stopce (kolejność = pierwszeństwo):
+
+| Warunek | Napis | Wygląd |
+|---|---|---|
+| trwa pobieranie | `● pobieram…` | zwykły |
+| brak adresu lub klucza | `● nie połączono` | czerwony na białej pigułce |
+| są wpisy odrzucone | `● 2 błędy` (1 błąd, 5 błędów) | czerwony na białej pigułce |
+| coś czeka w kolejce | `● 3 w kolejce` | czerwony na białej pigułce |
+| kolejka pusta, ale ostatnie wysłanie lub pobranie się nie udało | `● błąd synchronizacji` | czerwony na białej pigułce |
+| reszta | `● zsynchronizowano` | zwykły |
+
+### HISTORIA
+- Dotychczasowa lista rozegranych gier z ekranu głównego, w tej samej formie i z tym samym
+  działaniem. Klikalna cała karta gry, która ma ekran gry; przycisk „Otwórz grę” / „Pokaż grę” zostaje.
+- W prawym górnym rogu mały przycisk **IMPORT**, działający identycznie jak obecny import.
+  Komunikat o wyniku importu pokazuje się w HISTORII.
+- Filtr na górze listy: Wszystkie / każda grupa z bazy, domyślnie Wszystkie; licznik „gier: N” zostaje.
+- Błąd „Nie udało się otworzyć bazy” pokazuje się **w HISTORII**, więc przycisk HISTORIA musi być
+  aktywny także wtedy, gdy dane się nie wczytały (NOWA GRA i WYNIKI są wtedy wyłączone, jak dziś).
+- Teksty pustych stanów wspominające „Importuj” (lista i „Nowa gra”) wskazują HISTORIĘ → IMPORT.
+
+### Pozostałe
+- Wybór grupy nie na ekranie głównym: w NOWA GRA (jest), w WYNIKI → Grupowe i w filtrze HISTORII.
+  Aplikacja nie zapisuje „bieżącej grupy” (filtr żyje do zamknięcia aplikacji, nic od niego nie zależy).
+- Nie tworzymy ekranu pierwszego uruchomienia (nie istnieje): wystarczy `● nie połączono` w stopce.
+- Każda podstrona ma przycisk wstecz `‹` w nagłówku. Wstecz z gry otwartej z HISTORII wraca do
+  HISTORII (także po usunięciu gry).
+- Mechanizm przełączania widoków (`widok` w `App.tsx`) zostaje; przed jego zmianą zapytaj.
+- Jeden motyw, bez trybu ciemnego.
+- Ze specyfikacji **nie** robimy czerwonego oznaczania rund czekających na wysłanie (nowa funkcja).
+
+### Logo
+- Statyczny SVG odtworzony ze wzoru; napisy zamienione na ścieżki jednorazowym skryptem
+  (`scripts/`, np. z `opentype.js`), żeby logo nie zależało od czcionki.
+- Wypełnienie: `<pattern>` rewersu karty (ukośna kratka z drobnymi białymi krzyżykami), REMIK
+  czerwony, SCORE granatowy, biała obwódka (`paint-order: stroke`), miękki cień. Obie linie tej
+  samej szerokości.
+- Krój dobrać do wzoru; pokazać właścicielowi porównanie (Anton, Archivo Black).
+
+## 4. Kroki
+
+**W1. Fundament.** Tokeny kolorów jako zmienne CSS (jeden plik), czcionki, tło (gradient +
+kafelek SVG ze wzorem kart na osobnej warstwie `fixed`), komponenty wspólne: `Ekran` (tło +
+strefy bezpieczne), `NaglowekPodstrony` (wstecz, tytuł, akcja), `Przycisk` (warianty: glowny,
+drugorzedny, niebezpieczny, maly), `Karta`, `Chip`, `PrzelacznikSegmentowy`. Dopisać do CLAUDE.md
+sekcję „Wygląd” (5–8 linijek: gdzie są tokeny i komponenty, zasada „nowe ekrany tylko z komponentów
+wspólnych, bez kolorów na sztywno”, odnośnik do specyfikacji).
+*Sprawdzenie:* aplikacja działa jak wcześniej, wszystkie ekrany mają nowe zielone tło.
+
+**W2. Ekran główny** według wzoru i rozdz. 5 specyfikacji: logo SVG, zębatka, trzy przyciski,
+WRÓĆ DO GRY, stopka. Bez przewijania na iPhone SE i Pro Max.
+*Sprawdzenie:* ekran obok wzoru na iPhonie; wszystkie przyciski prowadzą tam, gdzie wcześniej.
+
+**W3. HISTORIA:** lista gier, filtr grup, IMPORT w nagłówku, wstecz.
+*Sprawdzenie:* lista jak wcześniej (gry z importu i z aplikacji), import działa z nowego miejsca.
+
+**W4. Restyling pozostałych widoków, jeden widok na commit:** nowa gra, gra na żywo i wpis rundy
+(z „R”, „J” i przełącznikiem Jokera), WYNIKI, ustawienia. Tylko wygląd i rozmieszczenie według
+specyfikacji (hierarchia przycisków, karty, tabele z przyklejoną pierwszą kolumną, chipy statusów,
+pola 16 px).
+*Sprawdzenie:* po każdym widoku krótka lista rzeczy do kliknięcia.
+
+**W5. PWA:** ikona (zielone tło z wzorem, litera R w stylu logo; 180, 192, 512 i maskable),
+`theme-color` i `background_color` `#04220B`, pasek statusu `black-translucent`.
+*Sprawdzenie:* usunąć ikonę z iPhone'a, dodać z Safari, wpisać adres i klucz; sprawdzić ikonę,
+kolor paska statusu i to, że historia wróciła.
+
+## 5. Kryterium ukończenia
+
+- Ekran główny zgodny ze wzorem, z wersją w stopce.
+- Wszystkie dotychczasowe funkcje działają (nowa gra, wpis rundy, Joker, poprawka i cofnięcie
+  rundy, synchronizacja, import, statystyki, ustawienia), także offline.
+- Wszystkie widoki zbudowane z komponentów wspólnych.
+- CLAUDE.md: etap 4W ✅, następny krok **4d** (4c jest już zrobione).
+- Na koniec podsumowanie do dziennika decyzji (założenia, np. wybrane czcionki).
+
+## 6. Inwentaryzacja ekranu głównego (stan w wersji 0.10.0)
+
+| Dziś | Dokąd |
+|---|---|
+| Tytuł „Remik” | logo |
+| „Nowa gra” | NOWA GRA / WRÓĆ DO GRY |
+| „Statystyki” | WYNIKI |
+| ⚙ | zębatka |
+| „Importuj” (i „Wczytuję…”) | IMPORT w HISTORII |
+| Komunikat o imporcie, błąd otwarcia bazy | HISTORIA |
+| Filtr grupy, „gier: N”, lista gier, pusty stan | HISTORIA |
+| Pasek synchronizacji (`PasekStanu`) | ustawienia (już tam jest); skrót w stopce |
+| „Nie połączono z arkuszem” + przycisk „Ustawienia” | stopka |
+| Wersja, commit, data i godzina builda | stopka (wersja i data); commit w ustawieniach |
+
+Pozostałe widoki: nowa gra (także pusty stan bez grup); gra (wpis rundy, poprawka, podgląd
+zakończonej, potwierdzenia, „nie znaleziono”); statystyki (Globalne, Grupowe → Gracze, Miejsca
+wyłączone); ustawienia (połączenie, synchronizacja, urządzenie, strefa ryzyka).
+
+## 7. Plan techniczny
+
+- `src/wyglad/`: `tokeny.css`, style komponentów, kafelek tła SVG, komponenty z W1, logo.
+- Nowe ekrany: `src/EkranGlowny.tsx`, `src/Historia.tsx`; `App.tsx` zostaje przełącznikiem widoków.
+- Logika wyboru gry dla WRÓĆ DO GRY i stanu stopki: czyste funkcje z testami.
+- Pakiety: `@fontsource/roboto-condensed` (krój wyświetlacza; porównać z Barlow Condensed),
+  do logo `@fontsource/anton` i `opentype.js` (tylko narzędzia).
+
+Pułapki:
+- `workbox.globPatterns` w `vite.config.ts` nie obejmuje `woff2` – bez dopisania czcionki nie
+  zadziałają offline.
+- Polskie znaki wymagają podzbioru `latin-ext`.
+- `opentype.js` nie czyta `woff2` – w skrypcie logo użyć pliku `.woff`.
+- `Statystyki.tsx` ma lokalny komponent `Karta` – kolizja nazwy z komponentem wspólnym.
+- Przyklejona kolumna w `.podsumowanie` ma tło `--sukno` – dopasować przy zmianie tła.
+- IMPORT to `<label>` z ukrytym polem pliku – `Przycisk` musi to obsłużyć.
+
+Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
+- W2: `CLAUDE.md` („Wersja na ekranie”, struktura plików), `docs/synchronizacja.md` rozdz. 5
+  (gdzie jest pasek stanu), `apps-script/README.md` (pasek stanu „pod nagłówkiem”).
+- W3: `apps-script/README.md` („Importuj” → HISTORIA → IMPORT).
+- `docs/test-3.7.md` to zapis wykonanego testu – zostaje bez zmian.
+
+## 8. Dziennik decyzji
+
+- 07.12.2026 (plan): wybór gry dla WRÓĆ DO GRY, stany stopki, błąd bazy w HISTORII, brak ekranu
+  pierwszego uruchomienia, push bez pytania na czas 4W – opisane wyżej.
+- Otwarte: czy `docs/design/` (specyfikacja i wzór) dodać do publicznego repo. Leży tylko lokalnie.

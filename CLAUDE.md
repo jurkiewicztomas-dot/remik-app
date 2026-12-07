@@ -66,6 +66,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `.github/workflows/deploy.yml` – publikacja na GitHub Pages.
 - `docs/` – dokumentacja projektowa (`model-danych.md`, `synchronizacja.md`, `statystyki.md`) i lista kontrolna
   pełnego testu (`test-3.7.md`).
+- `docs/etap-4w.md` – etap 4W: pełne polecenie, ustalenia, kroki W1–W5, postęp i dziennik decyzji.
 - `docs/design/` – materiały do etapu 4W (nowy wygląd): `specyfikacja_wizualna.md`
   i wzór ekranu głównego `wzor-ekran-glowny.jpeg`.
 
@@ -89,6 +90,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - W repo na GitHubie: Settings → Pages → Source: **GitHub Actions** (ustawione).
 - Push na `main` = publikacja dla wszystkich – commit i push tylko po pokazaniu listy zmian
   i zgodzie właściciela. Git commituje z adresu noreply GitHuba (już skonfigurowane).
+  **Wyjątek na czas etapu 4W:** po każdym kroku commit i push bez pytania (po udanym buildzie
+  i testach), z listą zmienionych plików; następny krok dopiero po „OK” właściciela.
 - Service workera (offline) nie da się sprawdzić w przeglądarce wbudowanej w Claude –
   testować na iPhonie (tryb samolotowy) po publikacji.
 - Adres: `https://jurkiewicztomas-dot.github.io/remik-app/`.
@@ -268,6 +271,7 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
    Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅ (0.10.0),
    4d Miejsca, 4e ciekawostki, 4f nowe statystyki.
    Kolejność dalszych prac: etap 4W (nowy wygląd, kroki W1–W5) → 4d, 4e, 4f.
+   Etap 4W: plan zaakceptowany, **następny krok W1** – szczegóły i postęp w `docs/etap-4w.md`.
    Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Gość i kopie zapasowe
 6. Zarządzanie grupami (w tym odłożone: nowy gracz, „Szybka gra”, „+ Dodaj grupę”,
