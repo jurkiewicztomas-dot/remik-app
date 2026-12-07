@@ -271,7 +271,8 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   - rekord „Najmniej pkt w grze” przeniesiony z 4f do 4d.
 - 4g-1: passy rund i gier (OGÓLNE: „Najdłuższe passy”, GRACZ: sekcja „Passy”, w MIEJSCE ich nie ma) –
   chronologicznie przez granice gier, gra bez gracza nie przerywa, pozycje 1., 2., 3. i ostatnia,
-  remis = wszyscy ex aequo.
+  remis = wszyscy ex aequo. Passy stoją na końcu (0.14.2): w OGÓLNE pod „Najwięcej i najmniej”,
+  w GRACZ pod sekcją „Joker”.
 - 4g-2 (0.15.0): w „Rekordach” OGÓLNE sześć kart (`rekordyGier.ts`): największy % wygranych / wyjścia /
   bez wyjścia w grze (tylko gry od 5 rund) oraz największa i dwie najmniejsze różnice punktów w grze.
 - Testy statystyk WYŁĄCZNIE na danych fikcyjnych (Gracz A–F, Grupa 1–2, Miejsce X–Y) z ręcznie policzonymi
