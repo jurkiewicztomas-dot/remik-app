@@ -1,8 +1,8 @@
 # Projekt WYNIKI, wersja 2
 
-Pulpit i ekrany szczegółów zamiast zakładek OGÓLNE | GRACZ | MIEJSCE. Wdrażamy w krokach 4P-1…4P-4
-(rozdz. 9), potem 4h. Układ jest gotowy od 4P-4 (0.16.0); pulpit działa od 0.15.1 (układ z 0.15.0 i poprzednia wersja tego pliku są
-w historii gita). Definicje statystyk: [`statystyki.md`](statystyki.md).
+Pulpit i ekrany szczegółów zamiast zakładek OGÓLNE | GRACZ | MIEJSCE. Wdrożone w krokach 4P-1…4P-4
+i 4h (rozdz. 9); całość od 0.17.0, sprawdzona na iPhonie. Układ z 0.15.0 i poprzednia wersja tego pliku są
+w historii gita. Definicje statystyk: [`statystyki.md`](statystyki.md).
 
 Rozdziały 2 i 3 są przeniesione bez zmian, więc używają dawnych nazw: **GRACZ** = Porównanie, **OGÓLNE** =
 Rekordy i passy, **MIEJSCE** = filtr miejsca.

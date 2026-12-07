@@ -234,7 +234,8 @@ Pełny projekt ekranu: [`wyniki.md`](wyniki.md). Ekrany (wersja 2):
 | **Pojedynki** | bilans każdy z każdym |
 
 Zrobione w układzie z zakładkami OGÓLNE | GRACZ | MIEJSCE: **4b–4g** ✅ (0.9.0–0.15.0), sprawdzone na
-iPhonie. Teraz przebudowa układu (**4P**, 4P-1…4P-4 zrobione), potem **4h**.
+iPhonie. Potem przebudowa układu (**4P**) i nowe statystyki (**4h**) ✅ (0.17.0). **Etap 4 zamknięty**,
+sprawdzony na iPhonie.
 
 | Krok | Zakres | Wersja |
 |---|---|---|
@@ -324,7 +325,7 @@ Tylko w OGÓLNE, w części „Rekordy” (po trzech kartach z 4f). Kod: `src/mo
 ## 6. Nowe statystyki (krok 4h)
 
 Podkroki: **4h-1** silnik i testy ✅ (bez zmian widocznych, sprawdzone na iPhonie); **4h-2** widoki ✅ (0.16.1);
-**4h-3** ekran Pojedynki ✅ (0.17.0).
+**4h-3** ekran Pojedynki ✅ (0.17.0). Całość sprawdzona na iPhonie.
 Przydział statystyk do ekranów ([`wyniki.md`](wyniki.md), rozdz. 8):
 
 | Statystyka | Pulpit | Karta gracza | Porównanie | Rekordy i passy | Pojedynki |

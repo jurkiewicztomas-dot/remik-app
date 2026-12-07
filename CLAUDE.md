@@ -246,8 +246,8 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   podekranie. Podekran, zakres i miejsce to stan wewnątrz widoku `statystyki` – przełączanie widoków w `App.tsx` bez
   zmian.
 - Kroki: 4P-1 silnik ✅ (bez zmian widocznych, wersja zostaje 0.15.0), 4P-2 Pulpit ✅ (0.15.1), 4P-3 Porównanie
-  oraz Rekordy i passy ✅ (0.15.2), 4P-4 Karta gracza ✅ (0.16.0, 4P zamknięte), potem 4h. Każdy krok zlecany
-  osobno, po „OK” właściciela.
+  oraz Rekordy i passy ✅ (0.15.2), 4P-4 Karta gracza ✅ (0.16.0, 4P zamknięte), potem 4h ✅ (0.17.0). Każdy krok
+  zlecany osobno, po „OK” właściciela.
 - Decyzje z 07.12.2026 o v2 (`docs/wyniki.md`, rozdz. 10):
   - D1: pulpit + 4 ekrany szczegółów zamiast zakładek; OGÓLNE znika;
   - D2: jeden pasek chipów grup, wielokrotny wybór (dwa zaznaczone = wszystkie), min. jeden, domyślnie grupa
@@ -258,7 +258,7 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   - D6: Karta gracza z pozycją przy statystyce i ‹ ›;
   - D7: Porównanie zwinięte poza Podsumowaniem; 8 par → Liderzy;
   - D8: najpierw układ (4P), potem 4h.
-- **Układ w kodzie dziś (0.16.0):** pulpit, Karta gracza (wiersz rankingu lub imię w Porównaniu), Porównanie (dawna tabela GRACZ: wiersze to statystyki, kolumny
+- **Układ w kodzie dziś (0.17.0):** pulpit, Karta gracza (wiersz rankingu lub imię w Porównaniu), Porównanie (dawna tabela GRACZ: wiersze to statystyki, kolumny
   to gracze; na starcie otwarte tylko Podsumowanie) i Rekordy i passy (dawne OGÓLNE; sekcje Rekordy, Liderzy,
   Najdłuższe passy). Niżej nazwy zakładek w opisach 4d–4g
   to układ z 0.15.0.
@@ -363,7 +363,7 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    lista gier; import sprawdzony na iPhonie)
 3. Gra na żywo i synchronizacja ✅ (3.1–3.7; telefon na właściwym arkuszu „Remik”, codzienna kopia
    włączona, test „nowego telefonu” przeszedł)
-4. Statystyki
+4. Statystyki ✅ (0.17.0; sprawdzony na iPhonie)
    Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅
    (0.10.0) – 4b i 4c sprawdzone na iPhonie; 4d tabela GRACZ ✅
    (0.12.0), 4e MIEJSCE i pozycje w grach ✅ (0.13.0), 4f OGÓLNE ✅ (0.14.0, sprawdzony na iPhonie), 4g ciekawostki ✅
@@ -372,7 +372,7 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    4h nowe statystyki (`docs/wyniki.md`, rozdz. 8): 4h-1 silnik ✅, 4h-2 widoki ✅ (0.16.1), 4h-3 Pojedynki ✅ (0.17.0).
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), 4d–4g, 4P, 4h.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
-   w `docs/etap-4w.md`. Następny krok: test 4h-3 na iPhonie (zamyka etap 4), potem etap 5.
+   w `docs/etap-4w.md`. Następny krok: **etap 5** (zarządzanie grupami).
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)

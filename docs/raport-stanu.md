@@ -3,10 +3,10 @@
 ## 1. W skrócie
 
 - Aplikacja PWA do zapisywania wyników i statystyk remika, używana na iPhonie z ekranu początkowego.
-- Opublikowana wersja: **0.15.0** (GitHub Pages). Ostatni krok sprawdzony na iPhonie: **działa**.
+- Opublikowana wersja: **0.17.0** (GitHub Pages). Sprawdzona na iPhonie: **działa**.
 - Źródło prawdy: Arkusz Google + Apps Script; w telefonie IndexedDB i kolejka offline.
-- Gotowe: etapy 0–3, etap 4W (nowy wygląd) i etap 4 do kroku **4g** włącznie.
-- Następny krok: **4h** (nowe statystyki). Potem etapy 5–8.
+- Gotowe: etapy 0–3, etap 4W (nowy wygląd) i **etap 4** (statystyki).
+- Następny krok: **etap 5** (zarządzanie grupami). Potem etapy 6–8.
 
 ## 2. Wykonane
 
@@ -34,33 +34,19 @@
 Ciekawostki 11–18 ze starego arkusza weszły wcześniej jako „Pozycje w grach” (4e).
 **Wszystkie 21 ciekawostek jest więc w aplikacji.**
 
-### Ostatnia sesja (krok 4g)
+### Przebudowa WYNIKÓW i nowe statystyki (4P, 4h)
 
-- OGÓLNE: sześć nowych kart w „Rekordach” i karta „Najdłuższe passy” na końcu ekranu.
-- GRACZ: sekcja „Passy (z rzędu)” na końcu tabeli. MIEJSCE: bez pass.
-- Testy: 348, wszystkie przechodzą (dane fikcyjne); build i lint bez błędów.
+| Krok | Zakres | Wersja |
+|---|---|---|
+| 4P-1…4P-4 | pulpit, Porównanie, Rekordy i passy, Karta gracza zamiast zakładek | 0.15.1 – 0.16.0 |
+| 4h-1, 4h-2 | forma, trend, średnia pozycja, regularność, „Gdy rozdawał”, comeback, długość gry | 0.16.1 |
+| 4h-3 | Pojedynki i bilans z rywalami na Karcie gracza | 0.17.0 |
 
-Decyzje (świadome różnice względem starego arkusza):
-
-- remis → wszyscy ex aequo (do 3, potem „+N”);
-- gra bez gracza nie przerywa jego passy;
-- passy pozycji: 1., 2., 3. i **ostatnia** (zamiast 4.);
-- rekordy „% rund w grze” tylko z gier mających **co najmniej 5 rund**;
-- „pierwszy a ostatni” zamiast „1. a 4.”, bo graczy bywa od 2 do 8.
+- Testy: 411, wszystkie przechodzą (dane fikcyjne); build i lint bez błędów. Ekrany nie mają testów
+  automatycznych.
+- Decyzje z tych kroków: `docs/statystyki.md`, rozdz. 7.
 
 ## 3. Do zrobienia
-
-### Krok 4h – nowe statystyki (kończy etap 4)
-
-| Statystyka | Gdzie | Do ustalenia |
-|---|---|---|
-| Forma z ostatnich N gier (domyślnie 3) | GRACZ, MIEJSCE (opcjonalnie OGÓLNE) | – |
-| Średnia pozycja i trend formy | jw. | N dla trendu |
-| Regularność (odchylenie standardowe punktów w rundzie) | jw. | – |
-| „Gdy rozdawał” (kto wtedy wygrywa i przegrywa) | jw., tylko gry z aplikacji | – |
-| Bilans każdy z każdym | osobna tabela w GRACZ | – |
-| Comeback (od ostatniego miejsca w połowie gry do wygranej) | OGÓLNE: lista, GRACZ: liczba | – |
-| Najdłuższa i najkrótsza gra | OGÓLNE: rekordy | – |
 
 ### Kolejne etapy
 
@@ -73,8 +59,10 @@ Decyzje (świadome różnice względem starego arkusza):
 
 ## 4. Uwagi na przyszłość
 
-- Zakładka OGÓLNE jest długa; po sprawdzeniu na telefonie zaakceptowana. Statystyki z 4h jeszcze ją
-  wydłużą, więc na początku 4h warto zdecydować, czy sekcje mają być zwijane (propozycja).
+- Ekran „Rekordy i passy” jest długi; decyzja o zwijaniu sekcji nadal otwarta.
+- Etap 5: „Szybka gra” jako zwykła grupa otwierałaby po sobie WYNIKI (domyślna grupa = grupa ostatniej gry)
+  i mieszała się z resztą przy zaznaczeniu wszystkich grup – do przemyślenia.
+- Etap 6: przy filtrze okresu trzeba zdecydować, co z passami (dziś filtr miejsca je ukrywa).
 - Etap 7 wymaga na początku decyzji, jak pogodzić zapis tylko z internetem z obecną kolejką offline.
 
 Szczegóły: `CLAUDE.md`, `docs/statystyki.md`, `docs/wyniki.md`, `docs/synchronizacja.md` (rozdz. 10 i 11).
