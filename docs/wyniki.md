@@ -112,6 +112,8 @@ Karty, bez progu, remis: wszyscy ex aequo, do 3 pozycji, potem „+N”.
 - **Najwięcej punktów w jednej grze:** gracz, punkty, liczba rund, data, miejsce.
 - **Najmniej punktów w jednej grze:** gracz, punkty, liczba rund, data, miejsce. Liczą się tylko gry,
   w których gracz ma co najmniej jedną rundę.
+- **Od 4g-2 (0.15.0)** sześć kolejnych kart: największy % wygranych, „wyjścia” i „bez wyjścia” w grze
+  (od 5 rund) oraz największa i dwie najmniejsze różnice punktów ([`statystyki.md`](statystyki.md), rozdz. 5).
 
 ### B. Najwięcej ▲ / najmniej ▼
 
@@ -138,6 +140,10 @@ Decyzje przy wykonaniu (07.12.2026):
 - W „najwięcej / najmniej” remisujący idą alfabetycznie. Gdy wszyscy mają tę samą wartość (albo
   porównywalny jest jeden gracz), obie strony pokazują te same osoby, bez kolorów.
 - Kod: `src/model/statystyki/ogolne.ts` (`zestawienieOgolne`), widok `src/Ogolne.tsx`.
+
+### C. Najdłuższe passy (od 4g-1)
+
+Ostatnia część zakładki: jedna karta z siedmioma passami (długość, gracz, okres), bez progu porównań.
 
 ## 6. MIEJSCE (krok 4e) ✅ zrobione w 0.13.0
 

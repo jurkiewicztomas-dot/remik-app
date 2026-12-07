@@ -52,7 +52,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
-  `silnik.ts`: `policzStatystyki`, `ogolne.ts`: rekordy i skrajności zakładki OGÓLNE, `lokale.ts`: lokale zakładki MIEJSCE, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
+  `silnik.ts`: `policzStatystyki`, `rekordyGier.ts`: rekordy jednej gry, `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale zakładki MIEJSCE, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
   `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
 - `src/Statystyki.tsx` – ekran „Wyniki” (Grupowe | Globalne, chipy grup, zakładki; domyślna grupa = grupa
   ostatniej gry); `src/TabelaGraczy.tsx` – tabela zakładek GRACZ i MIEJSCE z kartą gracza i szczegółami
@@ -334,7 +334,8 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
 4. Statystyki
    Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅
    (0.10.0) – 4b i 4c sprawdzone na iPhonie; 4d tabela GRACZ ✅
-   (0.12.0), 4e MIEJSCE i pozycje w grach ✅ (0.13.0), 4f OGÓLNE ✅ (0.14.0, sprawdzony na iPhonie), 4g ciekawostki ✅ (4g-1 passy 0.14.1, 4g-2 rekordy jednej gry 0.15.0),
+   (0.12.0), 4e MIEJSCE i pozycje w grach ✅ (0.13.0), 4f OGÓLNE ✅ (0.14.0, sprawdzony na iPhonie), 4g ciekawostki ✅
+   (4g-1 passy 0.14.1, 4g-2 rekordy jednej gry 0.15.0; sprawdzone na iPhonie),
    4h nowe statystyki (`docs/wyniki.md`, rozdz. 8).
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), potem 4d–4h.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji

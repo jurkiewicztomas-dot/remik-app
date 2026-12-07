@@ -29,12 +29,13 @@ Kod (bez Reacta – w etapie 6 zbudujemy na nim kreator statystyk):
 | Plik | Co robi |
 |---|---|
 | `src/model/statystyki/zbiorGier.ts` | `przygotujGry` (gry do statystyk), `filtrujGry` (filtr), `porownajChronologicznie` |
-| `src/model/statystyki/silnik.ts` | `policzStatystyki(gry)` → `{ gier, rund, gracze[] }` |
+| `src/model/statystyki/silnik.ts` | `policzStatystyki(gry)` → `{ gier, rund, gracze[], rekordyGier }` |
+| `src/model/statystyki/rekordyGier.ts` | rekordy jednej gry: udziały (od 5 rund) i różnice punktów |
 | `src/model/statystyki/lokale.ts` | zakładka MIEJSCE: `listaLokali`, `domyslnyLokal`, `okresGier` |
 | `src/model/statystyki/opisy.ts` | `OPISY` (etykieta, sekcja, format, kierunek), `wyroznienia` |
 | `src/model/statystyki/karty.ts` | `kartyGraczy` – teksty o graczu na ekran |
 | `src/model/statystyki/tabela.ts` | `tabelaGraczy` – wiersze i komórki tabeli porównawczej |
-| `src/model/statystyki/ogolne.ts` | `zestawienieOgolne` – rekordy i „najwięcej / najmniej” zakładki OGÓLNE |
+| `src/model/statystyki/ogolne.ts` | `zestawienieOgolne` – rekordy, „najwięcej / najmniej” i passy zakładki OGÓLNE |
 | `src/model/statystyki/daneTestowe.ts` | budowanie fikcyjnych gier do testów |
 | `*.test.ts` obok | testy z ręcznie policzonymi wynikami |
 
@@ -142,6 +143,8 @@ Zrobione: **4b Globalne** ✅ (0.9.0) i **4c Grupowe → Gracze** ✅ (0.10.0) �
 sprawdzone na iPhonie. **4d** ✅ (0.12.0) zastąpił listę kart tabelą porównawczą; karta gracza otwiera się
 po dotknięciu imienia. **4e** ✅ (0.13.0) dodał zakładkę MIEJSCE i sekcję POZYCJE W GRACH.
 **4f** ✅ (0.14.0) dodał zakładkę OGÓLNE (domyślną).
+**4g** ✅ (0.14.1–0.15.0) dodał ciekawostki: passy i rekordy jednej gry – sprawdzone na iPhonie.
+Został **4h**.
 
 | Krok | Zakres |
 |---|---|
