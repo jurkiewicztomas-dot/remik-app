@@ -3,7 +3,7 @@
 // Silnik liczy (jak formuły w Excelu), ten plik formatuje (jak format komórek), ekran tylko wyświetla.
 import type { DaneRemika, StatusRundy } from '../typy.ts'
 import { porownajWRankingu, STATUSY } from './silnik.ts'
-import type { NajwyzszaGra, NajwyzszyWynik, Statystyki, StatystykiGracza } from './silnik.ts'
+import type { NajwyzszyWynik, RekordGry, Statystyki, StatystykiGracza } from './silnik.ts'
 
 /** Pokazywane zamiast wartości, której nie ma z czego policzyć */
 export const BRAK = '—'
@@ -71,6 +71,7 @@ export interface KartaGracza {
   sredniaNaRunde: string
   maxRunda: Rekordowy
   maxGra: Rekordowy
+  minGra: Rekordowy
   sposoby: { status: StatusRundy; nazwa: string; liczba: number; procent: string }[]
   wygrana: { liczba: number; procent: string }
   sredniaWyjscie: string
@@ -87,7 +88,7 @@ export function kartyGraczy(
   const imiona = new Map(slowniki.gracze.map((g) => [g.id, g.imie]))
   const nazwyMiejsc = new Map(slowniki.lokalizacje.map((l) => [l.id, l.nazwa]))
 
-  const rekordowy = (w: NajwyzszyWynik | NajwyzszaGra | null): Rekordowy => {
+  const rekordowy = (w: NajwyzszyWynik | RekordGry | null): Rekordowy => {
     if (!w) return { punkty: BRAK, data: null, miejsce: null, rundGry: null }
     return {
       punkty: liczbaPL(w.punkty),
@@ -114,6 +115,7 @@ export function kartyGraczy(
       sredniaNaRunde: sredniaPL(g.sredniaNaRunde),
       maxRunda: rekordowy(g.maxRunda),
       maxGra: rekordowy(g.maxGra),
+      minGra: rekordowy(g.minGra),
       sposoby: STATUSY.map((st) => ({
         status: st,
         nazwa: NAZWY[st],

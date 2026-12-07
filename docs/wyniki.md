@@ -87,6 +87,7 @@ Z pola kierunek wynikają kolory i strzałki. Ten sam opis wykorzysta kreator st
 | | Śr. przy bez wyjściu | średnia | mniej lepiej |
 | REKORDY | Najwięcej pkt w rundzie | rekord | mniej lepiej |
 | | Najwięcej pkt w grze | rekord | mniej lepiej |
+| | Najmniej pkt w grze | rekord | mniej lepiej |
 | JOKER | Losował | liczba | neutralny |
 | | Wylosował | liczba | więcej lepiej |
 | | % wylosowań | % | więcej lepiej |
@@ -96,6 +97,7 @@ Z pola kierunek wynikają kolory i strzałki. Ten sam opis wykorzysta kreator st
 | | Ostatnia pozycja | % i liczba | mniej lepiej |
 
 W komórkach rekordów przy remisie obowiązuje nadal najnowszy wynik (jak dziś).
+„Najmniej pkt w grze” liczy tylko gry, w których gracz ma co najmniej jedną rundę.
 
 ## 5. OGÓLNE (krok 4f)
 

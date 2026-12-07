@@ -364,7 +364,10 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                         aria-label={`Popraw rundę ${r.nr}`}
                         title={`Popraw rundę ${r.nr}`}
                       >
-                        ✎
+                        {/* Ikona jako SVG – znak „✎” jest cienki i w każdej czcionce innej wielkości */}
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+                          <path d="M3 17v4h4L18 10l-4-4zM15.5 4.5l4 4 1.7-1.7a1.4 1.4 0 0 0 0-2l-2-2a1.4 1.4 0 0 0-2 0z" />
+                        </svg>
                       </Przycisk>
                     </td>
                   )}

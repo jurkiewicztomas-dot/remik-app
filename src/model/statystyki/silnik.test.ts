@@ -70,6 +70,8 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       srednia: { wyjscie: 35, bezWyjscia: 300 },
       maxRunda: { punkty: 300, graId: 'ga_3', data: '2024-03-01', lokalizacjaId: 'lk_x' },
       maxGra: { punkty: 300, graId: 'ga_3', data: '2024-03-01', lokalizacjaId: 'lk_x', rundGry: 1 },
+      // Sumy A w grach: −20, −10, 300
+      minGra: { punkty: -20, graId: 'ga_1', data: '2024-01-10', lokalizacjaId: 'lk_x', rundGry: 2 },
       joker: { losowal: 1, wylosowal: 0, udzial: 0 },
     })
   })
@@ -102,6 +104,23 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
     expect(gracz(s, 'c').maxGra).toMatchObject({ punkty: 185, graId: 'ga_1' }) // 185 i −10
   })
 
+  it('najniższa suma w jednej grze', () => {
+    expect(gracz(s, 'b').minGra).toMatchObject({ punkty: -60, graId: 'ga_1', rundGry: 2 }) // −60 i 80
+    expect(gracz(s, 'c').minGra).toMatchObject({ punkty: -10, graId: 'ga_2' }) // 185 i −10
+  })
+
+  it('najniższa suma: remis → najnowsza gra, bez względu na kolejność na wejściu', () => {
+    const rowne = przygotujGry(
+      zbudujDane([
+        { id: 'ga_1', grupa: 'gr_1', data: '2024-01-01', miejsce: 'lk_x', gracze: ['gc_a'], rundy: [[-50]] },
+        { id: 'ga_2', grupa: 'gr_1', data: '2024-02-01', miejsce: 'lk_y', gracze: ['gc_a'], rundy: [[-50]] },
+      ]),
+    )
+    for (const kolejnosc of [rowne, [...rowne].reverse()]) {
+      expect(gracz(policzStatystyki(kolejnosc), 'a').minGra?.graId).toBe('ga_2')
+    }
+  })
+
   it('Gracz C: średnia przy bez wyjścia', () => {
     // Rundy C: 85, 100, −50, 40 → bez wyjścia (85 + 100) / 2
     const c = gracz(s, 'c')
@@ -129,6 +148,7 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       srednia: { wyjscie: null, bezWyjscia: null },
       maxRunda: null,
       maxGra: null,
+      minGra: null,
       joker: { losowal: 0, wylosowal: 0, udzial: null },
     })
   })

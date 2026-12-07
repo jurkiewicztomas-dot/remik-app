@@ -1,4 +1,4 @@
-// Wybór jednej pozycji z listy „chipami” na zielonym tle, np. grupa w WYNIKACH. Chipy zawijają się
+// Wybór jednej pozycji z listy „chipami” na białej pigułce, np. grupa w WYNIKACH. Chipy zawijają się
 // do kolejnych wierszy. (`Chip` to tylko etykieta – te są przyciskami.)
 interface Props {
   /** Nazwa dla czytnika ekranu, np. „Grupa” */

@@ -39,7 +39,7 @@ describe('tabelaGraczy', () => {
       ['Podsumowanie', 5],
       ['Zakończenia rund', 5],
       ['Średnie', 2],
-      ['Rekordy', 2],
+      ['Rekordy', 3],
       ['Joker', 3],
     ])
   })
@@ -64,6 +64,13 @@ describe('tabelaGraczy', () => {
     // Bez rekordu komórka nie ma czego pokazać po dotknięciu
     expect(wiersz('max_gra').komorki[4].tekst).toBe('—')
     expect(wiersz('max_gra').komorki[4].rekord).toBeUndefined()
+  })
+
+  it('najmniej w grze: te same szczegóły; mniej lepiej', () => {
+    // A i D grali tylko 15-rundową grę (600), więc ich minimum to ten sam wynik
+    expect(wiersz('min_gra').komorki[0]).toMatchObject({ tekst: '600', rekord: { rundGry: 15 } })
+    expect(wiersz('min_gra').komorki[2]).toMatchObject({ tekst: '−200', rekord: { rundGry: 2 } }) // Gracz C
+    expect(wiersz('min_gra').komorki[4].rekord).toBeUndefined()
   })
 
   it('wyróżnienia tylko wśród porównywalnych: A i D równi, więc brak, mimo skrajnych szarych kolumn', () => {

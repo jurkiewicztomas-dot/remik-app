@@ -846,22 +846,27 @@
   border-top: 1px solid var(--bialy-60);
 }
 
-/* --- Chipy wyboru na zielonym tle (np. grupa) --- */
+/* --- Chipy wyboru (np. grupa) --- */
 
+/* Kolory jak w przełączniku segmentowym: biała pigułka, wybrana pozycja zielona. Pozycje się zawijają. */
 .w-chipy {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 26px;
+  background: var(--bialy);
 }
 
 .w-chipy button {
+  flex: 1 1 auto;
   min-height: 44px;
   max-width: 100%;
   padding: 6px 16px;
-  border: 2px solid var(--bialy);
+  border: none;
   border-radius: 999px;
   background: transparent;
-  color: var(--bialy);
+  color: var(--zielen-tekst);
   font-family: var(--czcionka-tresc);
   font-size: 15px;
   font-weight: 700;
@@ -871,8 +876,8 @@
 }
 
 .w-chipy button[aria-pressed='true'] {
-  background: var(--bialy);
-  color: var(--zielen-tekst);
+  background: var(--zielen-tekst);
+  color: var(--bialy);
 }
 
 /* --- WYNIKI --- */

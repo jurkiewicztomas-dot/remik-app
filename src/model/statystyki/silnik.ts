@@ -23,7 +23,7 @@ export interface NajwyzszyWynik {
   lokalizacjaId: string | null
 }
 
-export interface NajwyzszaGra extends NajwyzszyWynik {
+export interface RekordGry extends NajwyzszyWynik {
   /** Liczba rund tej gry */
   rundGry: number
 }
@@ -53,7 +53,9 @@ export interface StatystykiGracza {
   /** Najwyższy wynik w jednej rundzie (remis: najnowszy) */
   maxRunda: NajwyzszyWynik | null
   /** Najwyższa suma w jednej grze, tylko gry, w których gracz ma rundy (remis: najnowsza) */
-  maxGra: NajwyzszaGra | null
+  maxGra: RekordGry | null
+  /** Najniższa suma w jednej grze, na tych samych zasadach co `maxGra` */
+  minGra: RekordGry | null
   /**
    * Joker przed rozdaniem: ile razy gracz losował (był przed rozdającym w rundzie ze znanym `joker`)
    * i ile razy wylosował Jokera; udział = wylosował / losował
@@ -79,7 +81,8 @@ interface Licznik {
   punktyWyjscie: number
   punktyBezWyjscia: number
   maxRunda: NajwyzszyWynik | null
-  maxGra: NajwyzszaGra | null
+  maxGra: RekordGry | null
+  minGra: RekordGry | null
   losowal: number
   wylosowal: number
 }
@@ -93,6 +96,7 @@ const nowyLicznik = (): Licznik => ({
   punktyBezWyjscia: 0,
   maxRunda: null,
   maxGra: null,
+  minGra: null,
   losowal: 0,
   wylosowal: 0,
 })
@@ -169,15 +173,15 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
       if (!gra.rundy.some((r) => r.wyniki.has(graczId))) continue
       const l = licznik(graczId)
       const suma = gra.sumy.get(graczId)!
-      if (!l.maxGra || suma > l.maxGra.punkty || (suma === l.maxGra.punkty && nowszy(gra, l.maxGra))) {
-        l.maxGra = {
-          punkty: suma,
-          graId: gra.id,
-          data: gra.data,
-          lokalizacjaId: gra.lokalizacjaId,
-          rundGry: gra.rundy.length,
-        }
+      const wynikGry: RekordGry = {
+        punkty: suma,
+        graId: gra.id,
+        data: gra.data,
+        lokalizacjaId: gra.lokalizacjaId,
+        rundGry: gra.rundy.length,
       }
+      if (!l.maxGra || suma > l.maxGra.punkty || (suma === l.maxGra.punkty && nowszy(gra, l.maxGra))) l.maxGra = wynikGry
+      if (!l.minGra || suma < l.minGra.punkty || (suma === l.minGra.punkty && nowszy(gra, l.minGra))) l.minGra = wynikGry
     }
   }
 
@@ -209,6 +213,7 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
       },
       maxRunda: l.maxRunda,
       maxGra: l.maxGra,
+      minGra: l.minGra,
       joker: { losowal: l.losowal, wylosowal: l.wylosowal, udzial: l.losowal > 0 ? l.wylosowal / l.losowal : null },
     }
   })

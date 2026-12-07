@@ -21,6 +21,7 @@ function gracz(id: string, zmiany: Partial<StatystykiGracza> = {}): StatystykiGr
     srednia: { wyjscie: null, bezWyjscia: null },
     maxRunda: null,
     maxGra: null,
+    minGra: null,
     joker: { losowal: 0, wylosowal: 0, udzial: null },
     ...zmiany,
   }
@@ -51,6 +52,7 @@ describe('OPISY', () => {
       ['srednie', 'srednia_bez_wyjscia', 'mniej_lepiej'],
       ['rekordy', 'max_runda', 'mniej_lepiej'],
       ['rekordy', 'max_gra', 'mniej_lepiej'],
+      ['rekordy', 'min_gra', 'mniej_lepiej'],
       ['joker', 'joker_losowal', 'neutralny'],
       ['joker', 'joker_wylosowal', 'wiecej_lepiej'],
       ['joker', 'joker_procent', 'wiecej_lepiej'],

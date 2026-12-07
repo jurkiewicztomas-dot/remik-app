@@ -245,7 +245,7 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
 - Definicje w skrócie: liczą się tylko gry zakończone i nieusunięte rundy; gry gracza = gry, w których jest
   w `gra_gracze`, rundy = jego wiersze `rundy_wyniki`; pozycja w rankingu = średnia na rundę rosnąco, remis
   1, 1, 3, 4 (we wszystkich widokach); cztery udziały sposobów = 100%, „wygrana” (super win + win) osobno;
-  maksima z datą i miejscem, remis → najnowszy; Joker tylko z rund, gdzie `joker` ≠ null.
+  maksima (i najniższa suma w grze) z datą i miejscem, remis → najnowszy; Joker tylko z rund, gdzie `joker` ≠ null.
 - Decyzje z 07.12.2026 (`docs/wyniki.md`, rozdz. 9):
   - zakładki OGÓLNE | GRACZ | MIEJSCE w Grupowe i Globalne (wcześniej Gracze i Miejsca);
   - każda statystyka liczona raz, z opisem i kierunkiem; GRACZ to tabela porównawcza, OGÓLNE to

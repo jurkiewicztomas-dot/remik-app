@@ -120,6 +120,7 @@ function SzczegolyGracza({ karta: k }: { karta: KartaGracza }) {
         <Wiersz nazwa="Rundy" wartosc={k.rund} />
         <WierszRekordu nazwa="Najwięcej w rundzie" rekord={k.maxRunda} />
         <WierszRekordu nazwa="Najwyższa suma w grze" rekord={k.maxGra} />
+        <WierszRekordu nazwa="Najniższa suma w grze" rekord={k.minGra} />
       </dl>
 
       <table>

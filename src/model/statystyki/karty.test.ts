@@ -69,6 +69,7 @@ describe('kartyGraczy', () => {
       sredniaNaRunde: '10,0',
       maxRunda: { punkty: '90', data: '01.03.2024', miejsce: 'Miejsce X', rundGry: null },
       maxGra: { punkty: '30', data: '01.03.2024', miejsce: 'Miejsce X', rundGry: 3 },
+      minGra: { punkty: '30', data: '01.03.2024', miejsce: 'Miejsce X', rundGry: 3 },
       sposoby: [
         { status: 'super_win', nazwa: 'Super win', liczba: 1, procent: '33,4%' },
         { status: 'win', nazwa: 'Win', liczba: 0, procent: '0,0%' },
@@ -101,6 +102,7 @@ describe('kartyGraczy', () => {
       sredniaNaRunde: '—',
       maxRunda: { punkty: '—', data: null, miejsce: null, rundGry: null },
       maxGra: { punkty: '—', data: null, miejsce: null, rundGry: null },
+      minGra: { punkty: '—', data: null, miejsce: null, rundGry: null },
       wygrana: { liczba: 0, procent: '—' },
       sredniaWyjscie: '—',
     })

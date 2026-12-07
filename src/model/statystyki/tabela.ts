@@ -55,6 +55,7 @@ const KOMORKI: Record<KluczStatystyki, (k: KartaGracza) => Tresc> = {
   srednia_bez_wyjscia: (k) => ({ tekst: k.sredniaBezWyjscia }),
   max_runda: (k) => rekord(k.maxRunda),
   max_gra: (k) => rekord(k.maxGra),
+  min_gra: (k) => rekord(k.minGra),
   joker_losowal: (k) => ({ tekst: k.joker.losowal }),
   joker_wylosowal: (k) => ({ tekst: k.joker.wylosowal }),
   joker_procent: (k) => ({ tekst: k.joker.procent }),

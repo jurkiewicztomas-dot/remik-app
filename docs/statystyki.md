@@ -70,7 +70,8 @@ Dla zbioru gier: **liczba gier** i **liczba rund** (suma rund wszystkich gier) o
 | Średnia przy „wyjściu” | średnia punktów w rundach o statusie `wyjscie` |
 | Średnia przy „bez wyjścia” | średnia punktów w rundach o statusie `bez_wyjscia` |
 | Maksymalna liczba punktów | najwyższy wynik w **jednej rundzie**, z datą i miejscem tej gry; remis → najnowszy |
-| Najwyższa suma w jednej grze | najwyższa suma gracza w jednej grze, z datą i miejscem; remis → najnowsza |
+| Najwyższa suma w jednej grze | najwyższa suma gracza w jednej grze, z datą, miejscem i liczbą rund; remis → najnowsza |
+| Najniższa suma w jednej grze | najniższa suma gracza w jednej grze, na tych samych zasadach; krótka gra łatwiej daje niski wynik |
 | Joker | ile razy gracz losował kartę przed rozdaniem i ile razy wylosował Jokera (+ %) |
 
 Szczegóły:
@@ -78,7 +79,7 @@ Szczegóły:
 - **Gracz bez rund** (jest w składzie, nie ma wyników): gra się liczy, rund 0, suma 0. Udziały, średnie
   i maksima są puste („—”), bo nie ma z czego ich liczyć. Jest poniżej progu, więc nie ma pozycji
   w rankingu.
-- **Najwyższa suma w jednej grze** – tylko gry, w których gracz ma choć jedną rundę.
+- **Najwyższa i najniższa suma w jednej grze** – tylko gry, w których gracz ma choć jedną rundę.
 - **„Najnowszy” przy remisie**: późniejsza gra (data, `utworzono`), a w tej samej grze – późniejsza runda.
   Wynik nie zależy od kolejności gier na wejściu.
 - **Joker** (od wersji 0.8.0, `docs/model-danych.md`, rozdz. 4): losuje gracz siedzący przed rozdającym.
@@ -247,3 +248,4 @@ Uzgodnione założenia:
 | 15 | 2026-12-07 | MIEJSCE | Bez przełącznika „wybrana grupa / wszystkie grupy”; sekcja pozycji w grach: 1., 2., 3., ostatnia. |
 | 16 | 2026-12-07 | Lista dawnego 4f | Usunięte „% rund zakończonych” i „najgorsza gra”; „wyniki w podziale na rok” → etap 6. |
 | 17 | 2026-12-07 | Joker a próg rund | Gracz poniżej progu rund nie jest wyróżniany także w wierszach Jokera. |
+| 18 | 2026-12-07 | Rekordy w GRACZ | Dochodzi „Najmniej pkt w grze”, zasady jak „Najwięcej pkt w grze”. |

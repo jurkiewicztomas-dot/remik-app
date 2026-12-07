@@ -22,6 +22,7 @@ export type KluczStatystyki =
   | 'srednia_bez_wyjscia'
   | 'max_runda'
   | 'max_gra'
+  | 'min_gra'
   | 'joker_losowal'
   | 'joker_wylosowal'
   | 'joker_procent'
@@ -80,6 +81,7 @@ export const OPISY: OpisStatystyki[] = [
 
   opis('max_runda', 'Najwięcej pkt w rundzie', 'rekordy', 'rekord', 'mniej_lepiej', (g) => g.maxRunda?.punkty ?? null),
   opis('max_gra', 'Najwięcej pkt w grze', 'rekordy', 'rekord', 'mniej_lepiej', (g) => g.maxGra?.punkty ?? null),
+  opis('min_gra', 'Najmniej pkt w grze', 'rekordy', 'rekord', 'mniej_lepiej', (g) => g.minGra?.punkty ?? null),
 
   opis('joker_losowal', 'Losował', 'joker', 'liczba', 'neutralny', (g) => zJokera(g, g.joker.losowal)),
   opis('joker_wylosowal', 'Wylosował', 'joker', 'liczba', 'wiecej_lepiej', (g) => zJokera(g, g.joker.wylosowal)),
