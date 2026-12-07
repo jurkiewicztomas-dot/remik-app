@@ -48,8 +48,8 @@ describe('kartyGraczy', () => {
     },
   ]
 
-  it('kolejność wg rankingu sum', () => {
-    expect(karty(gry).map((k) => [k.miejsce, k.imie, k.suma])).toEqual([
+  it('kolejność wg rankingu średnich', () => {
+    expect(karty(gry).map((k) => [k.pozycja, k.imie, k.suma])).toEqual([
       [1, 'Gracz C', '10'],
       [2, 'Gracz B', '20'],
       [3, 'Gracz A', '30'],
@@ -61,13 +61,14 @@ describe('kartyGraczy', () => {
     expect(karty(gry)[2]).toEqual({
       graczId: 'gc_a',
       imie: 'Gracz A',
-      miejsce: 3,
+      pozycja: 3,
+      porownywalny: true,
       suma: '30',
       gier: 1,
       rund: 3,
       sredniaNaRunde: '10,0',
-      maxRunda: { punkty: '90', kiedyGdzie: '01.03.2024 · Miejsce X' },
-      maxGra: { punkty: '30', kiedyGdzie: '01.03.2024 · Miejsce X' },
+      maxRunda: { punkty: '90', data: '01.03.2024', miejsce: 'Miejsce X', rundGry: null },
+      maxGra: { punkty: '30', data: '01.03.2024', miejsce: 'Miejsce X', rundGry: 3 },
       sposoby: [
         { status: 'super_win', nazwa: 'Super win', liczba: 1, procent: '33,4%' },
         { status: 'win', nazwa: 'Win', liczba: 0, procent: '0,0%' },
@@ -77,41 +78,41 @@ describe('kartyGraczy', () => {
       wygrana: { liczba: 1, procent: '33,4%' },
       sredniaWyjscie: '40,0',
       sredniaBezWyjscia: '90,0',
-      joker: { razy: '1 / 0', procent: '0,0%' },
+      joker: { razy: '1 / 0', losowal: '1', wylosowal: '0', procent: '0,0%' },
     })
   })
 
   it('Joker wylosowany', () => {
-    expect(karty(gry)[0].joker).toEqual({ razy: '1 / 1', procent: '100,0%' }) // Gracz C
+    expect(karty(gry)[0].joker).toEqual({ razy: '1 / 1', losowal: '1', wylosowal: '1', procent: '100,0%' }) // Gracz C
   })
 
   it('historia bez miejsca rozgrywek i bez Jokera; gracz bez rund ma same „—”', () => {
-    const [a, f, e] = karty([
+    const [a, e, f] = karty([
       { id: 'ga_2', grupa: 'gr_2', data: '2024-02-05', miejsce: null, gracze: ['gc_a', 'gc_e', 'gc_f'], rundy: [[-50, 300, null]] },
     ])
     expect(a.suma).toBe('−50')
-    expect(a.maxRunda).toEqual({ punkty: '−50', kiedyGdzie: '05.02.2024 · —' })
-    expect(a.joker).toEqual({ razy: '—', procent: '—' })
+    expect(a.maxRunda).toEqual({ punkty: '−50', data: '05.02.2024', miejsce: '—', rundGry: null })
+    expect(a.joker).toEqual({ razy: '—', losowal: '—', wylosowal: '—', procent: '—' })
     expect(e.imie).toBe('Gracz E')
     expect(f).toMatchObject({
       imie: 'Gracz F',
       gier: 1,
       rund: 0,
       sredniaNaRunde: '—',
-      maxRunda: { punkty: '—', kiedyGdzie: null },
-      maxGra: { punkty: '—', kiedyGdzie: null },
+      maxRunda: { punkty: '—', data: null, miejsce: null, rundGry: null },
+      maxGra: { punkty: '—', data: null, miejsce: null, rundGry: null },
       wygrana: { liczba: 0, procent: '—' },
       sredniaWyjscie: '—',
     })
     expect(f.sposoby.map((s) => s.procent)).toEqual(['—', '—', '—', '—'])
   })
 
-  it('remis w rankingu: to samo miejsce, karty alfabetycznie po imieniu', () => {
+  it('remis w rankingu: ta sama pozycja, karty alfabetycznie po imieniu', () => {
     const wynik = karty([
       // D i B po 40, A −50
       { id: 'ga_3', grupa: 'gr_1', data: '2024-01-10', miejsce: 'lk_y', gracze: ['gc_d', 'gc_b', 'gc_a'], rundy: [[40, 40, -50]] },
     ])
-    expect(wynik.map((k) => [k.miejsce, k.imie])).toEqual([[1, 'Gracz A'], [2, 'Gracz B'], [2, 'Gracz D']])
+    expect(wynik.map((k) => [k.pozycja, k.imie])).toEqual([[1, 'Gracz A'], [2, 'Gracz B'], [2, 'Gracz D']])
   })
 
   it('brak gier → brak kart', () => {
@@ -128,7 +129,7 @@ describe('widok grupy: filtr + karty', () => {
   ])
   const widok = (grupaId: string) => {
     const wynik = policzStatystyki(filtrujGry(przygotujGry(dane), { grupaId }))
-    return { gier: wynik.gier, rund: wynik.rund, karty: kartyGraczy(wynik, dane).map((x) => [x.miejsce, x.imie, x.suma]) }
+    return { gier: wynik.gier, rund: wynik.rund, karty: kartyGraczy(wynik, dane).map((x) => [x.pozycja, x.imie, x.suma]) }
   }
 
   it('gość spoza grupy jest na liście; gry innej grupy i w toku się nie liczą', () => {

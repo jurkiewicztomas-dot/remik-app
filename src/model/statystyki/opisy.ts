@@ -1,0 +1,118 @@
+// Opisy statystyk (docs/wyniki.md, rozdz. 2–4): silnik liczy, a opis mówi, czym jest dana liczba –
+// jak się nazywa, w której sekcji stoi i czy lepiej mieć jej mniej, czy więcej. Z opisu korzysta tabela,
+// później zakładka OGÓLNE i kreator statystyk (etap 6).
+import type { StatystykiGracza } from './silnik.ts'
+
+export type Kierunek = 'mniej_lepiej' | 'wiecej_lepiej' | 'neutralny'
+export type Sekcja = 'podsumowanie' | 'zakonczenia' | 'srednie' | 'rekordy' | 'joker'
+export type FormatStatystyki = 'liczba' | 'procent_z_liczba' | 'procent' | 'srednia' | 'rekord'
+
+export type KluczStatystyki =
+  | 'pozycja'
+  | 'srednia'
+  | 'suma'
+  | 'gry'
+  | 'rundy'
+  | 'wygrane'
+  | 'super_win'
+  | 'win'
+  | 'wyjscie'
+  | 'bez_wyjscia'
+  | 'srednia_wyjscie'
+  | 'srednia_bez_wyjscia'
+  | 'max_runda'
+  | 'max_gra'
+  | 'joker_losowal'
+  | 'joker_wylosowal'
+  | 'joker_procent'
+
+export interface OpisStatystyki {
+  klucz: KluczStatystyki
+  etykieta: string
+  sekcja: Sekcja
+  format: FormatStatystyki
+  kierunek: Kierunek
+  /** Który próg decyduje o udziale w porównaniu (próg rund obowiązuje zawsze) */
+  prog: 'rundy' | 'joker'
+  /** Dokładna wartość do porównań (bez zaokrągleń); null = brak danych */
+  wartosc: (g: StatystykiGracza) => number | null
+}
+
+/** Sekcje w kolejności wyświetlania */
+export const SEKCJE: { sekcja: Sekcja; tytul: string }[] = [
+  { sekcja: 'podsumowanie', tytul: 'Podsumowanie' },
+  { sekcja: 'zakonczenia', tytul: 'Zakończenia rund' },
+  { sekcja: 'srednie', tytul: 'Średnie' },
+  { sekcja: 'rekordy', tytul: 'Rekordy' },
+  { sekcja: 'joker', tytul: 'Joker' },
+]
+
+function opis(
+  klucz: KluczStatystyki,
+  etykieta: string,
+  sekcja: Sekcja,
+  format: FormatStatystyki,
+  kierunek: Kierunek,
+  wartosc: OpisStatystyki['wartosc'],
+): OpisStatystyki {
+  return { klucz, etykieta, sekcja, format, kierunek, prog: sekcja === 'joker' ? 'joker' : 'rundy', wartosc }
+}
+
+/** Joker bez ani jednego losowania to brak danych, nie zero */
+const zJokera = (g: StatystykiGracza, n: number) => (g.joker.losowal > 0 ? n : null)
+
+/** Wiersze tabeli GRACZ w kolejności wyświetlania */
+export const OPISY: OpisStatystyki[] = [
+  opis('pozycja', 'Pozycja w rankingu', 'podsumowanie', 'liczba', 'neutralny', (g) => g.pozycja),
+  opis('srednia', 'Średnia na rundę', 'podsumowanie', 'srednia', 'mniej_lepiej', (g) => g.sredniaNaRunde),
+  opis('suma', 'Suma punktów', 'podsumowanie', 'liczba', 'neutralny', (g) => g.suma),
+  opis('gry', 'Gry', 'podsumowanie', 'liczba', 'neutralny', (g) => g.gier),
+  opis('rundy', 'Rundy', 'podsumowanie', 'liczba', 'neutralny', (g) => g.rund),
+
+  opis('wygrane', 'Wygrane (super win + win)', 'zakonczenia', 'procent_z_liczba', 'wiecej_lepiej', (g) => g.wygrana.udzial),
+  opis('super_win', 'Super win', 'zakonczenia', 'procent_z_liczba', 'wiecej_lepiej', (g) => g.sposoby.super_win.udzial),
+  opis('win', 'Win', 'zakonczenia', 'procent_z_liczba', 'wiecej_lepiej', (g) => g.sposoby.win.udzial),
+  opis('wyjscie', 'Wyjście', 'zakonczenia', 'procent_z_liczba', 'neutralny', (g) => g.sposoby.wyjscie.udzial),
+  opis('bez_wyjscia', 'Bez wyjścia', 'zakonczenia', 'procent_z_liczba', 'mniej_lepiej', (g) => g.sposoby.bez_wyjscia.udzial),
+
+  opis('srednia_wyjscie', 'Śr. przy wyjściu', 'srednie', 'srednia', 'mniej_lepiej', (g) => g.srednia.wyjscie),
+  opis('srednia_bez_wyjscia', 'Śr. przy bez wyjściu', 'srednie', 'srednia', 'mniej_lepiej', (g) => g.srednia.bezWyjscia),
+
+  opis('max_runda', 'Najwięcej pkt w rundzie', 'rekordy', 'rekord', 'mniej_lepiej', (g) => g.maxRunda?.punkty ?? null),
+  opis('max_gra', 'Najwięcej pkt w grze', 'rekordy', 'rekord', 'mniej_lepiej', (g) => g.maxGra?.punkty ?? null),
+
+  opis('joker_losowal', 'Losował', 'joker', 'liczba', 'neutralny', (g) => zJokera(g, g.joker.losowal)),
+  opis('joker_wylosowal', 'Wylosował', 'joker', 'liczba', 'wiecej_lepiej', (g) => zJokera(g, g.joker.wylosowal)),
+  opis('joker_procent', '% wylosowań', 'joker', 'procent', 'wiecej_lepiej', (g) => g.joker.udzial),
+]
+
+export type Wyroznienie = 'najlepszy' | 'najgorszy'
+
+/**
+ * Wyróżnienia w jednym wierszu: graczId → najlepszy / najgorszy. Porównujemy tylko graczy porównywalnych
+ * (szara kolumna nigdy nie ma wyróżnień, także w Jokerze), gdy jest ich co najmniej dwóch z wartością
+ * i nie mają wszyscy tej samej. Remis → wyróżnieni wszyscy.
+ */
+export function wyroznienia(gracze: StatystykiGracza[], o: OpisStatystyki): Map<string, Wyroznienie> {
+  const wynik = new Map<string, Wyroznienie>()
+  if (o.kierunek === 'neutralny') return wynik
+
+  const wartosci = gracze
+    .filter((g) => g.porownywalny && (o.prog === 'rundy' || g.porownywalnyJoker))
+    .flatMap((g) => {
+      const wartosc = o.wartosc(g)
+      return wartosc === null ? [] : [{ graczId: g.graczId, wartosc }]
+    })
+  if (wartosci.length < 2) return wynik
+
+  const min = Math.min(...wartosci.map((w) => w.wartosc))
+  const max = Math.max(...wartosci.map((w) => w.wartosc))
+  if (min === max) return wynik
+
+  const [najlepsza, najgorsza] = o.kierunek === 'mniej_lepiej' ? [min, max] : [max, min]
+  for (const w of wartosci) {
+    if (w.wartosc === najlepsza) wynik.set(w.graczId, 'najlepszy')
+    else if (w.wartosc === najgorsza) wynik.set(w.graczId, 'najgorszy')
+  }
+  return wynik
+}

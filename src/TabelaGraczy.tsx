@@ -1,0 +1,188 @@
+// Zakładka GRACZ: tabela porównawcza (docs/wyniki.md, rozdz. 4). Tylko wyświetlanie – wiersze, teksty
+// i wyróżnienia przygotowuje model/statystyki/tabela.ts.
+import { useState } from 'react'
+import { BRAK } from './model/statystyki/karty.ts'
+import type { KartaGracza, Rekordowy } from './model/statystyki/karty.ts'
+import type { Sekcja } from './model/statystyki/opisy.ts'
+import type { Komorka, Tabela } from './model/statystyki/tabela.ts'
+import ChipStatusu from './wyglad/ChipStatusu.tsx'
+import Karta from './wyglad/Karta.tsx'
+import Okno from './wyglad/Okno.tsx'
+
+type Szczegoly =
+  | { rodzaj: 'gracz'; gracz: KartaGracza }
+  | { rodzaj: 'rekord'; tytul: string; imie: string; rekord: Rekordowy }
+
+const nazwa = (g: KartaGracza) => `${g.pozycja === null ? BRAK : `${g.pozycja}.`} ${g.imie}`
+
+/** Mniej punktów = lepiej: granat dla najlepszej wartości, czerwień dla najgorszej, szary poniżej progu */
+const klasa = (g: KartaGracza, k: Komorka) =>
+  !g.porownywalny ? 'w-szary' : k.wyroznienie === 'najlepszy' ? 'w-lider' : k.wyroznienie && 'w-ostatni'
+
+export default function TabelaGraczy({ tabela }: { tabela: Tabela }) {
+  const [zwiniete, setZwiniete] = useState<Sekcja[]>([])
+  const [szczegoly, setSzczegoly] = useState<Szczegoly | null>(null)
+
+  const przelacz = (sekcja: Sekcja) =>
+    setZwiniete((z) => (z.includes(sekcja) ? z.filter((s) => s !== sekcja) : [...z, sekcja]))
+
+  return (
+    <>
+      <Karta className="w-tabela w-tabela--przewijana w-porownanie">
+        <table>
+          <thead>
+            <tr>
+              <th aria-label="Statystyka" />
+              {tabela.gracze.map((g) => (
+                <th key={g.graczId} className={g.porownywalny ? undefined : 'w-szary'}>
+                  <button type="button" onClick={() => setSzczegoly({ rodzaj: 'gracz', gracz: g })}>
+                    {nazwa(g)}
+                  </button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          {tabela.sekcje.map((s) => {
+            const rozwinieta = !zwiniete.includes(s.sekcja)
+            return (
+              <tbody key={s.sekcja}>
+                <tr className="w-sekcja">
+                  <th colSpan={tabela.gracze.length + 1}>
+                    <button type="button" aria-expanded={rozwinieta} onClick={() => przelacz(s.sekcja)}>
+                      <span aria-hidden="true">{rozwinieta ? '▾' : '▸'}</span> {s.tytul}
+                    </button>
+                  </th>
+                </tr>
+                {rozwinieta &&
+                  s.wiersze.map((w) => (
+                    <tr key={w.opis.klucz}>
+                      <th>
+                        <span>{w.opis.etykieta}</span>
+                      </th>
+                      {w.komorki.map((k, i) => {
+                        const g = tabela.gracze[i]
+                        return (
+                          <td key={k.graczId} className={klasa(g, k)}>
+                            {k.rekord ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSzczegoly({ rodzaj: 'rekord', tytul: w.opis.etykieta, imie: g.imie, rekord: k.rekord! })
+                                }
+                              >
+                                {k.tekst}
+                              </button>
+                            ) : (
+                              k.tekst
+                            )}
+                            {k.liczba !== undefined && <small>{k.liczba}</small>}
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  ))}
+              </tbody>
+            )
+          })}
+        </table>
+      </Karta>
+
+      {szczegoly?.rodzaj === 'gracz' && (
+        <Okno tytul={nazwa(szczegoly.gracz)} onZamknij={() => setSzczegoly(null)}>
+          <SzczegolyGracza karta={szczegoly.gracz} />
+        </Okno>
+      )}
+      {szczegoly?.rodzaj === 'rekord' && (
+        <Okno tytul={szczegoly.tytul} onZamknij={() => setSzczegoly(null)}>
+          <dl className="w-szczegoly">
+            <Wiersz nazwa="Gracz" wartosc={szczegoly.imie} />
+            <Wiersz nazwa="Punkty" wartosc={szczegoly.rekord.punkty} />
+            <Wiersz nazwa="Data" wartosc={szczegoly.rekord.data!} />
+            <Wiersz nazwa="Miejsce" wartosc={szczegoly.rekord.miejsce!} />
+            {szczegoly.rekord.rundGry !== null && <Wiersz nazwa="Rundy w grze" wartosc={szczegoly.rekord.rundGry} />}
+          </dl>
+        </Okno>
+      )}
+    </>
+  )
+}
+
+/** Karta szczegółów gracza: wszystko o jednym graczu w jednym miejscu */
+function SzczegolyGracza({ karta: k }: { karta: KartaGracza }) {
+  return (
+    <div className="w-szczegoly">
+      <p>
+        Średnia na rundę: <strong>{k.sredniaNaRunde}</strong> · gier: <strong>{k.gier}</strong>
+      </p>
+
+      <dl>
+        <Wiersz nazwa="Suma punktów" wartosc={k.suma} />
+        <Wiersz nazwa="Rundy" wartosc={k.rund} />
+        <WierszRekordu nazwa="Najwięcej w rundzie" rekord={k.maxRunda} />
+        <WierszRekordu nazwa="Najwyższa suma w grze" rekord={k.maxGra} />
+      </dl>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Zakończenia rund</th>
+            <th>liczba</th>
+            <th>udział</th>
+          </tr>
+        </thead>
+        <tbody>
+          {k.sposoby.map((s) => (
+            <tr key={s.status}>
+              <th>
+                <ChipStatusu status={s.status} />
+              </th>
+              <td>{s.liczba}</td>
+              <td>{s.procent}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th>
+              Wygrana <small>(super win + win)</small>
+            </th>
+            <td>{k.wygrana.liczba}</td>
+            <td>{k.wygrana.procent}</td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <dl>
+        <Wiersz nazwa="Średnio przy „wyjściu”" wartosc={k.sredniaWyjscie} />
+        <Wiersz nazwa="Średnio przy „bez wyjścia”" wartosc={k.sredniaBezWyjscia} />
+        <Wiersz nazwa="Joker: losował / wylosował" wartosc={k.joker.razy} />
+        <Wiersz nazwa="Joker: udział" wartosc={k.joker.procent} />
+      </dl>
+    </div>
+  )
+}
+
+function Wiersz({ nazwa, wartosc }: { nazwa: string; wartosc: string | number }) {
+  return (
+    <div>
+      <dt>{nazwa}</dt>
+      <dd>{wartosc}</dd>
+    </div>
+  )
+}
+
+function WierszRekordu({ nazwa, rekord }: { nazwa: string; rekord: Rekordowy }) {
+  return (
+    <div>
+      <dt>
+        {nazwa}
+        {rekord.data && (
+          <small>
+            {rekord.data} · {rekord.miejsce}
+          </small>
+        )}
+      </dt>
+      <dd>{rekord.punkty}</dd>
+    </div>
+  )
+}

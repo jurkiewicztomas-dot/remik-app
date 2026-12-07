@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { zbudujDane } from './daneTestowe.ts'
 import type { OpisGry } from './daneTestowe.ts'
-import { policzStatystyki } from './silnik.ts'
+import { policzStatystyki, progPorownan } from './silnik.ts'
 import type { StatystykiGracza } from './silnik.ts'
 import { filtrujGry, przygotujGry } from './zbiorGier.ts'
 
@@ -34,7 +34,7 @@ const GRY: OpisGry[] = [
 
 const gry = przygotujGry(zbudujDane(GRY))
 const gracz = (s: { gracze: StatystykiGracza[] }, id: string) => s.gracze.find((g) => g.graczId === `gc_${id}`)!
-const ranking = (s: { gracze: StatystykiGracza[] }) => s.gracze.map((g) => [g.graczId.slice(3), g.miejsce])
+const ranking = (s: { gracze: StatystykiGracza[] }) => s.gracze.map((g) => [g.graczId.slice(3), g.pozycja])
 
 describe('policzStatystyki – wszystkie gry (Globalne)', () => {
   const s = policzStatystyki(gry)
@@ -44,9 +44,9 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
     expect(s.rund).toBe(5) // 2 + 2 + 1
   })
 
-  it('ranking sum: rosnąco; gracz bez rund ma sumę 0', () => {
-    // A 270, B 20, C 175, D 25, E −50, F 0
-    expect(ranking(s)).toEqual([['e', 1], ['f', 2], ['b', 3], ['d', 4], ['c', 5], ['a', 6]])
+  it('ranking wg średniej na rundę; gracz bez rund bez pozycji, na końcu', () => {
+    // E −50/1 = −50, B 20/4 = 5, D 25/2 = 12,5, C 175/4 = 43,75, A 270/5 = 54, F bez rund
+    expect(ranking(s)).toEqual([['e', 1], ['b', 2], ['d', 3], ['c', 4], ['a', 5], ['f', null]])
   })
 
   it('Gracz A (dwie grupy = jeden gracz): komplet statystyk', () => {
@@ -56,7 +56,9 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       gier: 3,
       rund: 5,
       suma: 270,
-      miejsce: 6,
+      pozycja: 5,
+      porownywalny: true,
+      porownywalnyJoker: true,
       sredniaNaRunde: 54,
       sposoby: {
         super_win: { liczba: 0, udzial: 0 },
@@ -67,7 +69,7 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       wygrana: { liczba: 2, udzial: 0.4 },
       srednia: { wyjscie: 35, bezWyjscia: 300 },
       maxRunda: { punkty: 300, graId: 'ga_3', data: '2024-03-01', lokalizacjaId: 'lk_x' },
-      maxGra: { punkty: 300, graId: 'ga_3', data: '2024-03-01', lokalizacjaId: 'lk_x' },
+      maxGra: { punkty: 300, graId: 'ga_3', data: '2024-03-01', lokalizacjaId: 'lk_x', rundGry: 1 },
       joker: { losowal: 1, wylosowal: 0, udzial: 0 },
     })
   })
@@ -96,7 +98,7 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
   })
 
   it('najwyższa suma w jednej grze', () => {
-    expect(gracz(s, 'b').maxGra).toMatchObject({ punkty: 80, graId: 'ga_2' }) // −60 w ga_1, 80 w ga_2
+    expect(gracz(s, 'b').maxGra).toMatchObject({ punkty: 80, graId: 'ga_2', rundGry: 2 }) // −60 w ga_1, 80 w ga_2
     expect(gracz(s, 'c').maxGra).toMatchObject({ punkty: 185, graId: 'ga_1' }) // 185 i −10
   })
 
@@ -113,7 +115,9 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       gier: 1,
       rund: 0,
       suma: 0,
-      miejsce: 2,
+      pozycja: null,
+      porownywalny: false,
+      porownywalnyJoker: false,
       sredniaNaRunde: null,
       sposoby: {
         super_win: { liczba: 0, udzial: null },
@@ -140,7 +144,7 @@ describe('policzStatystyki – wycinki (Grupowe, Miejsca)', () => {
   it('Grupa 1: gra w innym składzie liczy się do grupy; ranking w grupie', () => {
     const s = policzStatystyki(filtrujGry(gry, { grupaId: 'gr_1' }))
     expect([s.gier, s.rund]).toEqual([2, 4])
-    // A −20−10 = −30, B −60+80 = 20, D 25, C 185−10 = 175
+    // Średnie: A (−20−10)/4 = −7,5, B (−60+80)/4 = 5, D 25/2 = 12,5, C (185−10)/4 = 43,75
     expect(ranking(s)).toEqual([['a', 1], ['b', 2], ['d', 3], ['c', 4]])
     expect([gracz(s, 'a').gier, gracz(s, 'd').gier]).toEqual([2, 1]) // D nie grał w ga_2
   })
@@ -148,11 +152,11 @@ describe('policzStatystyki – wycinki (Grupowe, Miejsca)', () => {
   it('Grupa 2: Gracz A liczony tylko z gier tej grupy', () => {
     const s = policzStatystyki(filtrujGry(gry, { grupaId: 'gr_2' }))
     expect([s.gier, s.rund]).toEqual([1, 1])
-    expect(ranking(s)).toEqual([['e', 1], ['f', 2], ['a', 3]])
+    expect(ranking(s)).toEqual([['e', 1], ['a', 2], ['f', null]])
     expect(gracz(s, 'a')).toMatchObject({ gier: 1, rund: 1, suma: 300, sposoby: { bez_wyjscia: { liczba: 1, udzial: 1 } } })
   })
 
-  it('remis w rankingu: Miejsce Y → A i C po −10 na 1. miejscu, B trzeci', () => {
+  it('remis w rankingu: Miejsce Y → A i C po −5 na rundę na 1. pozycji, B trzeci', () => {
     const s = policzStatystyki(filtrujGry(gry, { lokalizacjaId: 'lk_y' }))
     expect(ranking(s)).toEqual([['a', 1], ['c', 1], ['b', 3]])
   })
@@ -167,5 +171,57 @@ describe('policzStatystyki – wycinki (Grupowe, Miejsca)', () => {
 
   it('pusty zbiór gier', () => {
     expect(policzStatystyki([])).toEqual({ gier: 0, rund: 0, gracze: [] })
+  })
+})
+
+describe('ranking według średniej na rundę (4d)', () => {
+  const policz = (opisy: OpisGry[]) => policzStatystyki(przygotujGry(zbudujDane(opisy)))
+  const gra = (id: string, gracze: string[], rundy: (number | null)[][]): OpisGry => ({
+    id, grupa: 'gr_1', data: '2024-05-01', miejsce: 'lk_x', gracze: gracze.map((g) => `gc_${g}`), rundy,
+  })
+
+  it('mniejsza suma, ale gorsza średnia → dalsza pozycja', () => {
+    // A: 60 w 1 rundzie. B: 30 + 30 + 30 = 90 w 3 rundach. C: cztery razy −50
+    const s = policz([
+      gra('ga_1', ['a', 'c'], [[60, -50]]),
+      gra('ga_2', ['b', 'c'], [[30, -50], [30, -50], [30, -50]]),
+    ])
+    expect(gracz(s, 'a').suma).toBeLessThan(gracz(s, 'b').suma)
+    expect(ranking(s)).toEqual([['c', 1], ['b', 2], ['a', 3]])
+  })
+
+  it('remis średnich przy różnej liczbie rund: 1, 1, 3', () => {
+    // A 20/2 = 10, B 40/4 = 10, C 80/2 = 40
+    const s = policz([gra('ga_1', ['a', 'b', 'c'], [[10, 10, 40], [10, 10, 40], [null, 10, null], [null, 10, null]])])
+    expect(ranking(s)).toEqual([['a', 1], ['b', 1], ['c', 3]])
+  })
+
+  it('próg: 20% rund najaktywniejszego, w górę, co najmniej 1', () => {
+    expect([0, 1, 5, 6, 15, 16].map(progPorownan)).toEqual([1, 1, 1, 2, 3, 4])
+  })
+
+  it('poniżej progu: bez pozycji i na końcu (wg średniej), nawet z najlepszą średnią', () => {
+    // A i B po 15 rund → próg 3. C: 3 rundy (równo 20%), D: 1 runda z jednej gry, E: 2 rundy
+    const s = policz([
+      gra('ga_1', ['a', 'b'], Array.from({ length: 15 }, () => [-50, 40])),
+      gra('ga_2', ['c', 'd'], [[-100, 20], [30, null], [30, null]]),
+      gra('ga_3', ['e'], [[-100], [-100]]),
+    ])
+    // Średnie: A −50, C (−100+30+30)/3 = −13,3, B 40; poza progiem E −100, D 20
+    expect(ranking(s)).toEqual([['a', 1], ['c', 2], ['b', 3], ['e', null], ['d', null]])
+    expect(s.gracze.map((g) => g.porownywalny)).toEqual([true, true, true, false, false])
+  })
+
+  it('próg Jokera liczony osobno, od liczby losowań; zero losowań to zawsze poniżej', () => {
+    // ga_1: 3 graczy, 18 rund → każdy losuje 6 razy. ga_2 [d, a], 1 runda → losuje A (7). ga_3 [f, e] → losuje E (1)
+    const aplikacja = (id: string, gracze: string[], rund: number): OpisGry => ({
+      ...gra(id, gracze, Array.from({ length: rund }, () => gracze.map((_, i) => (i === 0 ? -50 : 40)))),
+      przyStole: true,
+    })
+    const s = policz([aplikacja('ga_1', ['a', 'b', 'c'], 18), aplikacja('ga_2', ['d', 'a'], 1), aplikacja('ga_3', ['f', 'e'], 1)])
+    // Próg Jokera: 7 losowań A → 2
+    expect(['a', 'b', 'c', 'd', 'e', 'f'].map((x) => [gracz(s, x).joker.losowal, gracz(s, x).porownywalnyJoker])).toEqual([
+      [7, true], [6, true], [6, true], [0, false], [1, false], [0, false],
+    ])
   })
 })

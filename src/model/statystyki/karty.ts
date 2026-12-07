@@ -1,8 +1,9 @@
-// Karty graczy na ekranie „Statystyki” (docs/statystyki.md, rozdział 4): wynik silnika → gotowe teksty.
+// Karty graczy na ekranie „Wyniki” (docs/statystyki.md, rozdział 4): wynik silnika → gotowe teksty.
+// Z tych samych tekstów korzysta tabela porównawcza (tabela.ts), więc liczby w obu miejscach są identyczne.
 // Silnik liczy (jak formuły w Excelu), ten plik formatuje (jak format komórek), ekran tylko wyświetla.
 import type { DaneRemika, StatusRundy } from '../typy.ts'
-import { STATUSY } from './silnik.ts'
-import type { NajwyzszyWynik, Statystyki, StatystykiGracza } from './silnik.ts'
+import { porownajWRankingu, STATUSY } from './silnik.ts'
+import type { NajwyzszaGra, NajwyzszyWynik, Statystyki, StatystykiGracza } from './silnik.ts'
 
 /** Pokazywane zamiast wartości, której nie ma z czego policzyć */
 export const BRAK = '—'
@@ -50,14 +51,20 @@ export function dziesiateProcenta(liczby: number[]): (number | null)[] {
 
 export interface Rekordowy {
   punkty: string
-  /** „01.03.2024 · Miejsce X”; null, gdy gracz nie ma takiego wyniku */
-  kiedyGdzie: string | null
+  /** „01.03.2024”; null, gdy gracz nie ma takiego wyniku */
+  data: string | null
+  /** Nazwa miejsca rozgrywek albo „—”; null, gdy gracz nie ma takiego wyniku */
+  miejsce: string | null
+  /** Liczba rund gry – tylko w rekordzie gry */
+  rundGry: number | null
 }
 
 export interface KartaGracza {
   graczId: string
   imie: string
-  miejsce: number
+  /** Pozycja w rankingu; null poniżej progu */
+  pozycja: number | null
+  porownywalny: boolean
   suma: string
   gier: number
   rund: number
@@ -68,23 +75,26 @@ export interface KartaGracza {
   wygrana: { liczba: number; procent: string }
   sredniaWyjscie: string
   sredniaBezWyjscia: string
-  /** `razy` = „losował / wylosował”; obie wartości „—”, gdy brak rund z informacją o Jokerze */
-  joker: { razy: string; procent: string }
+  /** `razy` = „losował / wylosował”; wszystko „—”, gdy brak rund z informacją o Jokerze */
+  joker: { razy: string; losowal: string; wylosowal: string; procent: string }
 }
 
-/** Karty w kolejności rankingu; przy remisie miejsc – alfabetycznie po imieniu */
+/** Karty w kolejności rankingu (poniżej progu na końcu); przy remisie – alfabetycznie po imieniu */
 export function kartyGraczy(
   statystyki: Statystyki,
   slowniki: Pick<DaneRemika, 'gracze' | 'lokalizacje'>,
 ): KartaGracza[] {
   const imiona = new Map(slowniki.gracze.map((g) => [g.id, g.imie]))
-  const miejscaGier = new Map(slowniki.lokalizacje.map((l) => [l.id, l.nazwa]))
+  const nazwyMiejsc = new Map(slowniki.lokalizacje.map((l) => [l.id, l.nazwa]))
 
-  const rekordowy = (w: NajwyzszyWynik | null): Rekordowy => {
-    if (!w) return { punkty: BRAK, kiedyGdzie: null }
-    const data = w.data.split('-').reverse().join('.')
-    const gdzie = (w.lokalizacjaId && miejscaGier.get(w.lokalizacjaId)) || BRAK
-    return { punkty: liczbaPL(w.punkty), kiedyGdzie: `${data} · ${gdzie}` }
+  const rekordowy = (w: NajwyzszyWynik | NajwyzszaGra | null): Rekordowy => {
+    if (!w) return { punkty: BRAK, data: null, miejsce: null, rundGry: null }
+    return {
+      punkty: liczbaPL(w.punkty),
+      data: w.data.split('-').reverse().join('.'),
+      miejsce: (w.lokalizacjaId && nazwyMiejsc.get(w.lokalizacjaId)) || BRAK,
+      rundGry: 'rundGry' in w ? w.rundGry : null,
+    }
   }
 
   const karta = (g: StatystykiGracza): KartaGracza => {
@@ -96,7 +106,8 @@ export function kartyGraczy(
     return {
       graczId: g.graczId,
       imie: imiona.get(g.graczId) ?? '?',
-      miejsce: g.miejsce,
+      pozycja: g.pozycja,
+      porownywalny: g.porownywalny,
       suma: liczbaPL(g.suma),
       gier: g.gier,
       rund: g.rund,
@@ -114,10 +125,18 @@ export function kartyGraczy(
       sredniaBezWyjscia: sredniaPL(g.srednia.bezWyjscia),
       joker:
         losowal === 0
-          ? { razy: BRAK, procent: BRAK }
-          : { razy: `${losowal} / ${wylosowal}`, procent: procentPL(Math.round((wylosowal * 1000) / losowal)) },
+          ? { razy: BRAK, losowal: BRAK, wylosowal: BRAK, procent: BRAK }
+          : {
+              razy: `${losowal} / ${wylosowal}`,
+              losowal: String(losowal),
+              wylosowal: String(wylosowal),
+              procent: procentPL(Math.round((wylosowal * 1000) / losowal)),
+            },
     }
   }
 
-  return statystyki.gracze.map(karta).sort((a, b) => a.miejsce - b.miejsce || a.imie.localeCompare(b.imie, 'pl'))
+  const imie = (g: StatystykiGracza) => imiona.get(g.graczId) ?? '?'
+  return [...statystyki.gracze]
+    .sort((a, b) => porownajWRankingu(a, b) || imie(a).localeCompare(imie(b), 'pl'))
+    .map(karta)
 }

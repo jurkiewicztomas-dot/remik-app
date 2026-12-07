@@ -23,6 +23,11 @@ export interface NajwyzszyWynik {
   lokalizacjaId: string | null
 }
 
+export interface NajwyzszaGra extends NajwyzszyWynik {
+  /** Liczba rund tej gry */
+  rundGry: number
+}
+
 export interface StatystykiGracza {
   graczId: string
   /** Rozegrane gry: gry zbioru, w których gracz jest w składzie */
@@ -31,8 +36,12 @@ export interface StatystykiGracza {
   rund: number
   /** Suma punktów ze wszystkich jego rund */
   suma: number
-  /** Miejsce w rankingu sum zbioru: suma rosnąco, remis „1, 1, 3, 4” */
-  miejsce: number
+  /** Pozycja w rankingu: średnia na rundę rosnąco, remis „1, 1, 3, 4”; null poniżej progu */
+  pozycja: number | null
+  /** Ma co najmniej 20% rund najaktywniejszego gracza zbioru (i choć jedną) */
+  porownywalny: boolean
+  /** To samo dla Jokera, liczone od liczby losowań */
+  porownywalnyJoker: boolean
   /** suma / rund; null bez rund */
   sredniaNaRunde: number | null
   /** Sposoby zakończenia rundy – cztery udziały sumują się do 100% */
@@ -44,7 +53,7 @@ export interface StatystykiGracza {
   /** Najwyższy wynik w jednej rundzie (remis: najnowszy) */
   maxRunda: NajwyzszyWynik | null
   /** Najwyższa suma w jednej grze, tylko gry, w których gracz ma rundy (remis: najnowsza) */
-  maxGra: NajwyzszyWynik | null
+  maxGra: NajwyzszaGra | null
   /**
    * Joker przed rozdaniem: ile razy gracz losował (był przed rozdającym w rundzie ze znanym `joker`)
    * i ile razy wylosował Jokera; udział = wylosował / losował
@@ -57,7 +66,7 @@ export interface Statystyki {
   gier: number
   /** Liczba rund w zbiorze (suma rund wszystkich gier) */
   rund: number
-  /** Gracze wg miejsca w rankingu (remis: wg ID – kolejność wyświetlania ustala ekran) */
+  /** Gracze wg `porownajWRankingu` (remis: wg ID – kolejność wyświetlania ustala ekran) */
   gracze: StatystykiGracza[]
 }
 
@@ -70,7 +79,7 @@ interface Licznik {
   punktyWyjscie: number
   punktyBezWyjscia: number
   maxRunda: NajwyzszyWynik | null
-  maxGra: NajwyzszyWynik | null
+  maxGra: NajwyzszaGra | null
   losowal: number
   wylosowal: number
 }
@@ -90,6 +99,24 @@ const nowyLicznik = (): Licznik => ({
 
 const udzial = (liczba: number, z: number): Udzial => ({ liczba, udzial: z > 0 ? liczba / z : null })
 const srednia = (suma: number, liczba: number): number | null => (liczba > 0 ? suma / liczba : null)
+
+/**
+ * Próg porównań: 20% liczby u gracza, który ma jej najwięcej, w górę i co najmniej 1.
+ * Dzielimy przez 5, bo mnożenie przez 0.2 gubi dokładność (15 * 0.2 = 3.0000000000000004 → próg 4).
+ */
+export const progPorownan = (najwiecej: number): number => Math.max(1, Math.ceil(najwiecej / 5))
+
+/** Porównywalni przed resztą, potem średnia na rundę rosnąco (bez średniej na końcu); 0 = remis */
+export function porownajWRankingu(
+  a: Pick<StatystykiGracza, 'porownywalny' | 'sredniaNaRunde'>,
+  b: Pick<StatystykiGracza, 'porownywalny' | 'sredniaNaRunde'>,
+): number {
+  if (a.porownywalny !== b.porownywalny) return a.porownywalny ? -1 : 1
+  if (a.sredniaNaRunde === b.sredniaNaRunde) return 0
+  if (a.sredniaNaRunde === null) return 1
+  if (b.sredniaNaRunde === null) return -1
+  return a.sredniaNaRunde - b.sredniaNaRunde
+}
 
 /**
  * Komplet statystyk graczy dla zbioru gier. Gry mogą przyjść w dowolnej kolejności –
@@ -143,12 +170,23 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
       const l = licznik(graczId)
       const suma = gra.sumy.get(graczId)!
       if (!l.maxGra || suma > l.maxGra.punkty || (suma === l.maxGra.punkty && nowszy(gra, l.maxGra))) {
-        l.maxGra = { punkty: suma, graId: gra.id, data: gra.data, lokalizacjaId: gra.lokalizacjaId }
+        l.maxGra = {
+          punkty: suma,
+          graId: gra.id,
+          data: gra.data,
+          lokalizacjaId: gra.lokalizacjaId,
+          rundGry: gra.rundy.length,
+        }
       }
     }
   }
 
-  const ranking = miejsca(new Map([...liczniki].map(([id, l]) => [id, l.suma])))
+  const progRund = progPorownan(Math.max(0, ...[...liczniki.values()].map((l) => l.rund)))
+  const progJokera = progPorownan(Math.max(0, ...[...liczniki.values()].map((l) => l.losowal)))
+  // Pozycje tylko wśród porównywalnych; `miejsca` to ten sam ranking „1, 1, 3” co w grze, tu dla średnich
+  const ranking = miejsca(
+    new Map([...liczniki].filter(([, l]) => l.rund >= progRund).map(([id, l]) => [id, l.suma / l.rund])),
+  )
   const gracze = [...liczniki].map(([graczId, l]): StatystykiGracza => {
     const wygrane = STATUSY.filter(czyWygrana).reduce((s, st) => s + l.statusy[st], 0)
     return {
@@ -156,7 +194,9 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
       gier: l.gier,
       rund: l.rund,
       suma: l.suma,
-      miejsce: ranking.get(graczId)!,
+      pozycja: ranking.get(graczId) ?? null,
+      porownywalny: l.rund >= progRund,
+      porownywalnyJoker: l.losowal >= progJokera,
       sredniaNaRunde: srednia(l.suma, l.rund),
       sposoby: Object.fromEntries(STATUSY.map((st) => [st, udzial(l.statusy[st], l.rund)])) as Record<
         StatusRundy,
@@ -172,7 +212,7 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
       joker: { losowal: l.losowal, wylosowal: l.wylosowal, udzial: l.losowal > 0 ? l.wylosowal / l.losowal : null },
     }
   })
-  gracze.sort((a, b) => a.miejsce - b.miejsce || a.graczId.localeCompare(b.graczId))
+  gracze.sort((a, b) => porownajWRankingu(a, b) || a.graczId.localeCompare(b.graczId))
 
   return { gier: gry.length, rund, gracze }
 }

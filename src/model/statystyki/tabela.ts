@@ -1,0 +1,80 @@
+// Tabela porównawcza GRACZ (docs/wyniki.md, rozdz. 4): wiersze to statystyki, kolumny to gracze.
+// Nic nie liczy od nowa: teksty bierze z kart (karty.ts), wyróżnienia z opisów (opisy.ts).
+import type { DaneRemika } from '../typy.ts'
+import { BRAK, kartyGraczy, liczbaPL } from './karty.ts'
+import type { KartaGracza, Rekordowy } from './karty.ts'
+import { OPISY, SEKCJE, wyroznienia } from './opisy.ts'
+import type { KluczStatystyki, OpisStatystyki, Sekcja, Wyroznienie } from './opisy.ts'
+import type { Statystyki } from './silnik.ts'
+
+export interface Komorka {
+  graczId: string
+  tekst: string
+  /** Mała liczba pod procentem */
+  liczba?: number
+  /** Rekord ze szczegółami do pokazania po dotknięciu */
+  rekord?: Rekordowy
+  wyroznienie?: Wyroznienie
+}
+
+export interface WierszTabeli {
+  opis: OpisStatystyki
+  /** W tej samej kolejności co `gracze` tabeli */
+  komorki: Komorka[]
+}
+
+export interface Tabela {
+  /** Kolumny: karty graczy w kolejności rankingu */
+  gracze: KartaGracza[]
+  sekcje: { sekcja: Sekcja; tytul: string; wiersze: WierszTabeli[] }[]
+}
+
+type Tresc = Omit<Komorka, 'graczId' | 'wyroznienie'>
+
+const sposob = (k: KartaGracza, status: KluczStatystyki): Tresc => {
+  const s = k.sposoby.find((x) => x.status === status)!
+  return procentZLiczba(s.procent, s.liczba)
+}
+/** Bez rund nie ma procentu – samo „—”, bez zera pod spodem */
+const procentZLiczba = (procent: string, liczba: number): Tresc =>
+  procent === BRAK ? { tekst: BRAK } : { tekst: procent, liczba }
+const rekord = (r: Rekordowy): Tresc => (r.data === null ? { tekst: r.punkty } : { tekst: r.punkty, rekord: r })
+
+const KOMORKI: Record<KluczStatystyki, (k: KartaGracza) => Tresc> = {
+  pozycja: (k) => ({ tekst: k.pozycja === null ? BRAK : String(k.pozycja) }),
+  srednia: (k) => ({ tekst: k.sredniaNaRunde }),
+  suma: (k) => ({ tekst: k.suma }),
+  gry: (k) => ({ tekst: liczbaPL(k.gier) }),
+  rundy: (k) => ({ tekst: liczbaPL(k.rund) }),
+  wygrane: (k) => procentZLiczba(k.wygrana.procent, k.wygrana.liczba),
+  super_win: (k) => sposob(k, 'super_win'),
+  win: (k) => sposob(k, 'win'),
+  wyjscie: (k) => sposob(k, 'wyjscie'),
+  bez_wyjscia: (k) => sposob(k, 'bez_wyjscia'),
+  srednia_wyjscie: (k) => ({ tekst: k.sredniaWyjscie }),
+  srednia_bez_wyjscia: (k) => ({ tekst: k.sredniaBezWyjscia }),
+  max_runda: (k) => rekord(k.maxRunda),
+  max_gra: (k) => rekord(k.maxGra),
+  joker_losowal: (k) => ({ tekst: k.joker.losowal }),
+  joker_wylosowal: (k) => ({ tekst: k.joker.wylosowal }),
+  joker_procent: (k) => ({ tekst: k.joker.procent }),
+}
+
+export function tabelaGraczy(statystyki: Statystyki, slowniki: Pick<DaneRemika, 'gracze' | 'lokalizacje'>): Tabela {
+  const gracze = kartyGraczy(statystyki, slowniki)
+  const wiersz = (o: OpisStatystyki): WierszTabeli => {
+    const wyroznieni = wyroznienia(statystyki.gracze, o)
+    return {
+      opis: o,
+      komorki: gracze.map((k) => ({
+        graczId: k.graczId,
+        ...KOMORKI[o.klucz](k),
+        wyroznienie: wyroznieni.get(k.graczId),
+      })),
+    }
+  }
+  return {
+    gracze,
+    sekcje: SEKCJE.map((s) => ({ ...s, wiersze: OPISY.filter((o) => o.sekcja === s.sekcja).map(wiersz) })),
+  }
+}

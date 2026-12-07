@@ -52,9 +52,10 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
-  `silnik.ts`: `policzStatystyki`, `karty.ts`: teksty kart graczy, `daneTestowe.ts`: fikcyjne gry do testów).
-- `src/Statystyki.tsx` – ekran „Wyniki” (przełącznik Grupowe | Globalne, domyślnie Grupowe; domyślna grupa =
-  grupa ostatniej gry; rozwijana karta na gracza).
+  `silnik.ts`: `policzStatystyki`, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
+  `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
+- `src/Statystyki.tsx` – ekran „Wyniki” (Grupowe | Globalne, chipy grup, zakładki; domyślna grupa = grupa
+  ostatniej gry); `src/TabelaGraczy.tsx` – zakładka GRACZ z kartą gracza i szczegółami rekordu.
 - `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`).
 - `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
   (logika: `src/model/wpisRundy.ts`, `src/model/zmianyGry.ts`).
@@ -87,7 +88,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Specyfikacja: [`docs/design/specyfikacja_wizualna.md`](docs/design/specyfikacja_wizualna.md); jeden motyw.
 - Kolory i czcionki tylko jako zmienne w `src/wyglad/tokeny.css`; style komponentów: `komponenty.css` (klasy `w-`).
 - Komponenty wspólne w `src/wyglad/`: `Ekran` (tło + strefy bezpieczne), `NaglowekPodstrony`,
-  `Przycisk` / `PrzyciskPliku`, `Karta`, `Chip`, `ChipStatusu`, `PrzelacznikSegmentowy`.
+  `Przycisk` / `PrzyciskPliku`, `Karta`, `Chip`, `ChipStatusu`, `ChipyWyboru`, `PrzelacznikSegmentowy`,
+  `Okno` (szczegóły nad ekranem).
 - Nowe ekrany tylko z komponentów wspólnych, bez kolorów na sztywno.
 - **Ustawienia zostają w starym wyglądzie** (decyzja właściciela) – nie przerabiamy ich. Ich style to
   `index.css` (nic tam nie dodajemy) i tokeny „tymczasowe” w `tokeny.css`.
@@ -232,14 +234,31 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 
 ## Statystyki (etap 4)
 
-Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md).
+Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYNIKI (kroki 4d–4h):
+[`docs/wyniki.md`](docs/wyniki.md).
 
+- Struktura WYNIKI: nagłówek, GRUPOWE | GLOBALNE (domyślnie Grupowe, w Grupowe chipy grup), zakładki
+  OGÓLNE | GRACZ | MIEJSCE (stan wewnątrz widoku, nie w `App.tsx`). GRACZ = tabela porównawcza (wiersze
+  to statystyki, kolumny to gracze), OGÓLNE = skrajności i rekordy, MIEJSCE = tabela z filtrem lokalu.
 - Jeden silnik `policzStatystyki(gry)` w `src/model/statystyki/silnik.ts` (bez Reacta – baza pod kreator
   w etapie 6). Widoki różnią się TYLKO zbiorem gier: `filtrujGry(przygotujGry(dane), { grupaId?, lokalizacjaId? })`.
 - Definicje w skrócie: liczą się tylko gry zakończone i nieusunięte rundy; gry gracza = gry, w których jest
-  w `gra_gracze`, rundy = jego wiersze `rundy_wyniki`; ranking = suma rosnąco, remis 1, 1, 3, 4 (we wszystkich
-  widokach); cztery udziały sposobów = 100%, „wygrana” (super win + win) osobno; maksima z datą i miejscem,
-  remis → najnowszy; Joker tylko z rund, gdzie `joker` ≠ null.
+  w `gra_gracze`, rundy = jego wiersze `rundy_wyniki`; pozycja w rankingu = średnia na rundę rosnąco, remis
+  1, 1, 3, 4 (we wszystkich widokach); cztery udziały sposobów = 100%, „wygrana” (super win + win) osobno;
+  maksima z datą i miejscem, remis → najnowszy; Joker tylko z rund, gdzie `joker` ≠ null.
+- Decyzje z 07.12.2026 (`docs/wyniki.md`, rozdz. 9):
+  - zakładki OGÓLNE | GRACZ | MIEJSCE w Grupowe i Globalne (wcześniej Gracze i Miejsca);
+  - każda statystyka liczona raz, z opisem i kierunkiem; GRACZ to tabela porównawcza, OGÓLNE to
+    skrajności i rekordy, MIEJSCE to tabela z filtrem lokalu;
+  - pozycja i kolejność kolumn według średniej na rundę (zamiast sumy);
+  - w OGÓLNE najwięcej / najmniej według udziału w rundach gracza, z liczbą obok; Joker według % wylosowań;
+  - próg porównań: 20% rund najaktywniejszego gracza;
+  - remisy w OGÓLNE: wszyscy ex aequo, do 3 imion, potem „+N”;
+  - „miejsce” = lokal, „pozycja” = lokata w grze lub rankingu;
+  - w MIEJSCE nie ma przełącznika „wybrana grupa / wszystkie grupy”;
+  - MIEJSCE ma sekcję pozycji w grach: 1., 2., 3. i ostatnia;
+  - w OGÓLNE dochodzi rekord „najmniej punktów w jednej grze”;
+  - z dawnego 4f usunięte „% rund zakończonych” i „najgorsza gra”; „wyniki w podziale na rok” → etap 6.
 - Testy statystyk WYŁĄCZNIE na danych fikcyjnych (Gracz A–F, Grupa 1–2, Miejsce X–Y) z ręcznie policzonymi
   wynikami. Sprawdzenie na prawdziwych danych tylko skryptem poza repo; jego wyniki nie trafiają do repo.
 
@@ -299,11 +318,13 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    włączona, test „nowego telefonu” przeszedł)
 4. Statystyki
    Kroki: 4.0 Joker ✅ (0.8.0), 4a silnik ✅ (0.8.1), 4b Globalne ✅ (0.9.0), 4c Grupowe/Gracze ✅
-   (0.10.0) – 4b i 4c sprawdzone na iPhonie; 4d Miejsca, 4e ciekawostki, 4f nowe statystyki.
-   Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), potem 4d–4f.
+   (0.10.0) – 4b i 4c sprawdzone na iPhonie; 4d tabela GRACZ ✅
+   (0.12.0, test na iPhonie czeka), 4e MIEJSCE, 4f OGÓLNE, 4g ciekawostki,
+   4h nowe statystyki (`docs/wyniki.md`, rozdz. 8).
+   Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), potem 4d–4h.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia poza zakresem) – dziennik decyzji
-   w `docs/etap-4w.md`. Następny krok: **4d** (Miejsca).
-   Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
+   w `docs/etap-4w.md`. Następny krok: **4e** (MIEJSCE).
+   Propozycje definicji ciekawostek (4g) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)

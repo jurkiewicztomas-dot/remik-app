@@ -839,6 +839,35 @@
   border-top: 1px solid var(--bialy-60);
 }
 
+/* --- Chipy wyboru na zielonym tle (np. grupa) --- */
+
+.w-chipy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.w-chipy button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 16px;
+  border: 2px solid var(--bialy);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bialy);
+  font-family: var(--czcionka-tresc);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.w-chipy button[aria-pressed='true'] {
+  background: var(--bialy);
+  color: var(--zielen-tekst);
+}
+
 /* --- WYNIKI --- */
 
 .w-wyniki {
@@ -851,70 +880,154 @@
   margin: 0;
 }
 
+/* Dopisek „wkrótce” pod nazwą zakładki */
 .w-segmenty small {
+  display: block;
   font-family: var(--czcionka-tresc);
   font-size: 12px;
   font-weight: 400;
   text-transform: none;
 }
 
-.w-karta.w-statystyki {
-  padding: 0 12px;
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
+/* --- Tabela porównawcza (dokłada się do .w-tabela i .w-tabela--przewijana) --- */
+
+/* Po przewinięciu strony tabela zajmuje cały ekran pod nagłówkiem; reszta przewija się w karcie */
+.w-karta.w-porownanie {
+  max-height: calc(100dvh - env(safe-area-inset-top) - 88px);
+  /* Bez bocznego marginesu karty: przewijane liczby prześwitywałyby w nim obok przyklejonej kolumny */
+  padding: 0 0 4px;
 }
 
-/* Zwinięta karta: strzałka | miejsce | imię | suma, pod imieniem liczba gier */
-.w-statystyki summary {
-  display: grid;
-  grid-template-columns: 0.8em 1.8em 1fr auto;
-  align-items: center;
-  gap: 0 8px;
-  padding: 10px 0;
-  list-style: none;
+.w-porownanie tr > :first-child {
+  padding-left: 12px;
+}
+
+.w-porownanie tr > :last-child {
+  padding-right: 12px;
+}
+
+.w-porownanie th,
+.w-porownanie td {
+  vertical-align: middle;
+}
+
+/* Pierwsza kolumna: stała szerokość, dłuższe nazwy łamią się na dwie linie */
+.w-porownanie tbody th {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.w-porownanie tbody th > span {
+  display: block;
+  width: 7.5em;
+}
+
+.w-porownanie td small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* Imię i rekord są przyciskami; kropkowana linia pokazuje, że można ich dotknąć */
+.w-porownanie thead button,
+.w-porownanie td button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.w-statystyki summary::-webkit-details-marker {
-  display: none;
+/* Nagłówek sekcji na całą szerokość; napis stoi w miejscu przy przewijaniu w bok */
+.w-porownanie .w-sekcja th {
+  padding: 0;
+  border-bottom: 1.5px solid var(--zielen-tekst);
+  background: var(--bialy);
 }
 
-.w-statystyki summary::before {
-  content: '▸';
+.w-porownanie .w-sekcja button {
+  position: sticky;
+  left: 0;
+  min-height: 44px;
+  padding: 8px 12px 2px;
+  border: none;
+  background: transparent;
+  color: var(--zielen-tekst);
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.w-statystyki details[open] summary::before {
-  content: '▾';
+/* Gracz poniżej progu porównań: sam tekst bledszy (opacity wyblakłoby też tło) */
+.w-porownanie .w-szary {
+  color: color-mix(in srgb, var(--zielen-tekst) 55%, transparent);
 }
 
-.w-statystyki summary.w-lider {
-  color: var(--granat);
+/* --- Okno ze szczegółami --- */
+
+.w-okno {
+  width: calc(100% - 32px);
+  max-width: 440px;
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px);
+  padding: 0;
+  border: none;
+  border-radius: var(--promien-karty);
+  background: var(--bialy);
+  overscroll-behavior: contain;
 }
 
-.w-statystyki summary.w-ostatni {
-  color: var(--czerwien);
+.w-okno::backdrop {
+  background: var(--tlo-naglowka);
 }
 
-.w-statystyki-imie {
-  font-weight: 700;
+.w-okno-naglowek {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.w-okno-naglowek h2 {
+  margin: 0;
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: 1.4rem;
+  font-weight: 800;
   overflow-wrap: anywhere;
 }
 
-.w-statystyki-gier {
-  grid-column: 3;
-  font-size: 12px;
+/* --- Szczegóły gracza i rekordu --- */
+
+.w-szczegoly {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 
-.w-statystyki dl,
-.w-statystyki table {
+.w-szczegoly p {
+  margin: 0 0 8px;
+}
+
+dl.w-szczegoly,
+.w-szczegoly dl,
+.w-szczegoly table {
   width: 100%;
   margin: 0;
   padding: 8px 0;
   border-top: 2px solid var(--szary-wiersz);
 }
 
-.w-statystyki dl div {
+.w-szczegoly dl div,
+dl.w-szczegoly div {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -923,50 +1036,52 @@
   border-radius: 6px;
 }
 
-.w-statystyki dl div:nth-child(even),
-.w-statystyki tbody tr:nth-child(even) > * {
+.w-szczegoly dl div:nth-child(even),
+dl.w-szczegoly div:nth-child(even),
+.w-szczegoly tbody tr:nth-child(even) > * {
   background: var(--szary-wiersz);
 }
 
-.w-statystyki dd {
+.w-szczegoly dd {
   margin: 0;
   font-weight: 700;
-  white-space: nowrap;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
-.w-statystyki small {
+.w-szczegoly small {
   font-size: 12px;
 }
 
-.w-statystyki dt small {
+.w-szczegoly dt small {
   display: block;
 }
 
-.w-statystyki table {
+.w-szczegoly table {
   border-collapse: collapse;
 }
 
-.w-statystyki th,
-.w-statystyki td {
+.w-szczegoly th,
+.w-szczegoly td {
   padding: 4px 6px;
   text-align: right;
   font-weight: 400;
 }
 
-.w-statystyki th:first-child {
+.w-szczegoly th:first-child {
   text-align: left;
 }
 
-.w-statystyki thead th {
+.w-szczegoly thead th {
   font-weight: 700;
 }
 
-.w-statystyki td {
+.w-szczegoly td {
   width: 4.5em;
 }
 
-.w-statystyki tfoot th,
-.w-statystyki tfoot td {
+.w-szczegoly tfoot th,
+.w-szczegoly tfoot td {
   padding-top: 8px;
   color: var(--granat);
   font-weight: 700;

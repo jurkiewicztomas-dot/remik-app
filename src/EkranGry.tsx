@@ -290,7 +290,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
           </thead>
           <tbody>
             <tr>
-              <th>Miejsce</th>
+              <th>Pozycja</th>
               {widok.gracze.map((g) => (
                 <td key={g.graczId} className={klasaMiejsca(g.miejsce)}>
                   {g.miejsce}.
