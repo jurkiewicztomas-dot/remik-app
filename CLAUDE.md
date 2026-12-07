@@ -43,7 +43,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 ## Struktura plików
 
 - `src/` – kod aplikacji (`main.tsx` start, `App.tsx` przełącznik widoków i dane, `index.css` style
-  widoków sprzed 4W).
+  Ustawień, sprzed 4W).
 - `src/EkranGlowny.tsx` – ekran główny (zębatka, logo, NOWA GRA / WRÓĆ DO GRY, WYNIKI, HISTORIA, stopka;
   logika: `src/model/graDoPowrotu.ts`, `src/sync/stopka.ts`).
 - `src/Historia.tsx` – lista gier, filtr grupy, „Aktualizuj” (pobranie z arkusza) i import.
@@ -87,10 +87,10 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Komponenty wspólne w `src/wyglad/`: `Ekran` (tło + strefy bezpieczne), `NaglowekPodstrony`,
   `Przycisk` / `PrzyciskPliku`, `Karta`, `Chip`, `ChipStatusu`, `PrzelacznikSegmentowy`.
 - Nowe ekrany tylko z komponentów wspólnych, bez kolorów na sztywno.
-- `index.css` to style widoków sprzed 4W – nic tam nie dodajemy, kasujemy przy przerabianiu widoków.
+- **Ustawienia zostają w starym wyglądzie** (decyzja właściciela) – nie przerabiamy ich. Ich style to
+  `index.css` (nic tam nie dodajemy) i tokeny „tymczasowe” w `tokeny.css`.
 - Zasady „kolory tylko w `tokeny.css`” i „nowe ekrany z komponentów wspólnych” będą w pełni spełnione
-  dopiero po W3–W5: dziś `index.html` i `vite.config.ts` mają kolory na sztywno, a pozostałe widoki
-  (Ustawienia) stare style.
+  dopiero po W5: dziś `index.html` i `vite.config.ts` mają kolory na sztywno. Wyjątek: Ustawienia.
 - Świadome odstępstwa od specyfikacji: [`docs/etap-4w.md`](docs/etap-4w.md), rozdz. 9.
 - W 4W przełączanie widoków (`widok` w `App.tsx`) zostaje – przed zmianą nawigacji pytaj.
 
@@ -304,7 +304,8 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), potem 4d–4f.
    Etap 4W: W1 fundament ✅ (0.10.1); W2 ekran główny ✅ (0.10.2, poprawki 0.10.3);
    W3 HISTORIA ✅ (0.10.4); W4: Nowa gra ✅ (0.10.5), ekran gry ✅ (0.10.6),
-   WYNIKI wdrożone (0.10.7), **czekają na „OK”**, dalej ustawienia – szczegóły i postęp w `docs/etap-4w.md`.
+   WYNIKI ✅ (0.10.7), Ustawienia poza zakresem;
+   następny **W5** (ikona i kolory PWA) – szczegóły i postęp w `docs/etap-4w.md`.
    Propozycje definicji ciekawostek (4e) czekają na potwierdzenie: `docs/statystyki.md`, rozdz. 5.
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)

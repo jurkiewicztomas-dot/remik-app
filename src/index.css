@@ -1,4 +1,4 @@
-/* Style widoków sprzed etapu 4W – znikają stopniowo w W2–W4. Kolory: src/wyglad/tokeny.css. */
+/* Style Ustawień (wygląd sprzed etapu 4W, zostaje bez zmian). Kolory: src/wyglad/tokeny.css. */
 :root {
   color-scheme: light; /* jeden motyw – ciemny tryb systemu ignorujemy */
   font-family: var(--czcionka-tresc);

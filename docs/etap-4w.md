@@ -15,7 +15,7 @@ wygląd, rozmieszczenie i nawigację.
 | W1 | fundament: tokeny, czcionki, tło, komponenty wspólne | ✅ 0.10.1 – przetestowany na iPhonie i zaakceptowany |
 | W2 | ekran główny | ✅ 0.10.2, poprawki 0.10.3 – przetestowany na iPhonie i zaakceptowany |
 | W3 | widok HISTORIA | ✅ 0.10.4 – przetestowany na iPhonie i zaakceptowany |
-| W4 | restyling pozostałych widoków | Nowa gra ✅ (0.10.5); ekran gry ✅ (0.10.6); WYNIKI wdrożone w 0.10.7 – czekają na „OK”; dalej: ustawienia |
+| W4 | restyling pozostałych widoków | ✅ Nowa gra (0.10.5), ekran gry (0.10.6), WYNIKI (0.10.7) – zaakceptowane; Ustawienia poza zakresem |
 | W5 | PWA: ikona i kolory | |
 
 Kolejność prac: 4.0, 4a, 4b, 4c, W1, W2, W3–W5, potem 4d–4f.
@@ -112,7 +112,8 @@ WRÓĆ DO GRY, stopka. Bez przewijania na iPhone SE i Pro Max.
 *Sprawdzenie:* lista jak wcześniej (gry z importu i z aplikacji), import działa z nowego miejsca.
 
 **W4. Restyling pozostałych widoków, jeden widok na commit:** nowa gra, gra na żywo i wpis rundy
-(z „R”, „J” i przełącznikiem Jokera), WYNIKI, ustawienia. Tylko wygląd i rozmieszczenie według
+(z „R”, „J” i przełącznikiem Jokera), WYNIKI. **Ustawienia zostają bez zmian** (decyzja właściciela
+z 07.12.2026). Tylko wygląd i rozmieszczenie według
 specyfikacji (hierarchia przycisków, karty, tabele z przyklejoną pierwszą kolumną, chipy statusów,
 pola 16 px).
 *Sprawdzenie:* po każdym widoku krótka lista rzeczy do kliknięcia.
@@ -127,7 +128,7 @@ kolor paska statusu i to, że historia wróciła.
 - Ekran główny zgodny ze wzorem, z wersją w stopce.
 - Wszystkie dotychczasowe funkcje działają (nowa gra, wpis rundy, Joker, poprawka i cofnięcie
   rundy, synchronizacja, import, statystyki, ustawienia), także offline.
-- Wszystkie widoki zbudowane z komponentów wspólnych.
+- Wszystkie widoki poza Ustawieniami zbudowane z komponentów wspólnych.
 - CLAUDE.md: etap 4W ✅, następny krok **4d** (4c jest już zrobione).
 - Na koniec podsumowanie do dziennika decyzji (założenia, np. wybrane czcionki).
 
@@ -245,6 +246,9 @@ Dokumenty do poprawienia razem ze zmianą kodu (dziś opisują stary ekran):
   - Jedna biała karta na gracza; lider granatem, ostatnie miejsce czerwienią.
   - Zakończenia rund jako chipy statusów; wiersz „Wygrana” granatem.
   - Lokalny komponent `Karta` w `Statystyki.tsx` przemianowany na `KartaStatystyk`.
+- 07.12.2026: WYNIKI zaakceptowane. Właściciel usunął restyling Ustawień z W4 i z planu – ekran
+  zostaje w starym wyglądzie, razem z jego stylami w `index.css` i tokenami „tymczasowymi”
+  w `tokeny.css`. W4 zakończony; następny W5 (w nowym czacie).
 
 ## 9. Świadome odstępstwa od specyfikacji wyglądu
 
@@ -256,5 +260,6 @@ Obowiązuje stan z kodu; powody w dzienniku decyzji (rozdz. 8).
 | Marginesy boczne | `clamp(16px, 8vw, 40px)` | w widokach z danymi 16 px; ze specyfikacji tylko ekran główny |
 | Logo | krój (Anton / Archivo Black) zamieniony na ścieżki | ścieżki obrysowane wprost ze wzoru |
 | Błąd formularza | komunikat pod polem | w „Nowej grze” jedna lista błędów nad przyciskiem |
+| Ustawienia | nagłówek podstrony, karty, hierarchia przycisków | bez zmian (stary wygląd) |
 | Import pliku | przycisk-pigułka | dodatkowy komponent `PrzyciskPliku` |
 | Zębatka | ok. 28 px | ikona 32 px (strefa dotyku 48 px) |

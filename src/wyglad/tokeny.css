@@ -28,8 +28,7 @@
   --czcionka-wyswietlacz: 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
   --czcionka-tresc: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
 
-  /* TYMCZASOWE – dla widoków jeszcze nieprzerobionych (index.css).
-     Znikają w kroku W4, gdy widoki przejdą na białe karty. */
+  /* „Tymczasowe” – już tylko dla Ustawień (index.css), które zostają w starym wyglądzie. */
   --panel: rgba(255, 255, 255, 0.09);
   --zloty: #ffd866;
   --zloty-tlo: rgba(255, 216, 102, 0.18);
