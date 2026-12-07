@@ -1,7 +1,7 @@
 # Projekt WYNIKI, wersja 2
 
 Pulpit i ekrany szczegółów zamiast zakładek OGÓLNE | GRACZ | MIEJSCE. Wdrażamy w krokach 4P-1…4P-4
-(rozdz. 9), potem 4h. Od 4P-2 (0.15.1) działa pulpit (układ z 0.15.0 i poprzednia wersja tego pliku są
+(rozdz. 9), potem 4h. Układ jest gotowy od 4P-4 (0.16.0); pulpit działa od 0.15.1 (układ z 0.15.0 i poprzednia wersja tego pliku są
 w historii gita). Definicje statystyk: [`statystyki.md`](statystyki.md).
 
 Rozdziały 2 i 3 są przeniesione bez zmian, więc używają dawnych nazw: **GRACZ** = Porównanie, **OGÓLNE** =
@@ -127,6 +127,9 @@ Porównanie graczy, Rekordy i passy, Pojedynki (nieaktywny, z dopiskiem „wkró
   wątpliwości – zapytać).
 - Dotknięcie rekordu → szczegóły (gra, data, lokal); pozycji w grach → lista gier na tej pozycji (jak
   dziś).
+- Zrobione w 4P-4: bez gestu przesunięcia (tylko ‹ ›, na końcach rankingu wyłączone, bez zawijania);
+  zmiana gracza nie przewija ekranu; ‹ w nagłówku zawsze wraca na pulpit (także po wejściu z Porównania);
+  gracz bez gier w nowym zakresie → komunikat zamiast Karty.
 - Od 4h karta dostaje: formę, trend, średnią pozycję, regularność, sekcję Przy stole, bilans z rywalami,
   comeback.
 
@@ -178,8 +181,8 @@ Trzy sekcje z nagłówkami (bez zwijania; do decyzji po 4h):
   dotknięcie wiersza rankingu otwiera dotychczasowe okno gracza.
 - **4P-3.** ✅ Porównanie ze zwiniętymi sekcjami; Rekordy i passy z sekcjami Rekordy / Liderzy / Najdłuższe
   passy. Wersja 0.15.2.
-- **4P-4.** Karta gracza z pozycjami i ‹ ›; sprzątanie starych komponentów i stylów (`index.css`, jeśli nic
-  innego ich nie używa); dokumentacja. Wersja 0.16.0.
+- **4P-4.** ✅ Karta gracza z pozycjami i ‹ ›; sprzątanie starych komponentów i stylów (`index.css`, jeśli nic
+  innego ich nie używa); dokumentacja. Wersja 0.16.0. (`index.css` bez zmian – służy tylko Ustawieniom.)
 - **4h.** Nowe statystyki według rozdz. 8.
 
 **Kryterium 4P:**

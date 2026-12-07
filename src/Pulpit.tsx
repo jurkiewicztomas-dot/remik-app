@@ -1,15 +1,11 @@
 // Pulpit ekranu „Wyniki” (docs/wyniki.md, rozdz. 4): ranking z formą, kafelki i linki do szczegółów.
 // Tylko wyświetlanie – liczby przygotowuje model/statystyki/ (tabela.ts, forma.ts, pulpit.ts).
-import { useState } from 'react'
 import type { Forma } from './model/statystyki/forma.ts'
-import { nazwaZPozycja } from './model/statystyki/karty.ts'
 import type { KartaGracza } from './model/statystyki/karty.ts'
 import type { Skrocona } from './model/statystyki/ogolne.ts'
 import type { Ciekawostka, GraczKafelka, NajlepszaForma, NajwiecejWygranych, OstatniaGra } from './model/statystyki/pulpit.ts'
 import type { LokataWGrze } from './model/statystyki/zbiorGier.ts'
-import { SzczegolyGracza } from './TabelaGraczy.tsx'
 import Karta from './wyglad/Karta.tsx'
-import Okno from './wyglad/Okno.tsx'
 import { Przycisk } from './wyglad/Przycisk.tsx'
 
 interface Props {
@@ -20,6 +16,7 @@ interface Props {
   najlepsza: NajlepszaForma | null
   wygrane: NajwiecejWygranych | null
   ciekawostka: Ciekawostka | null
+  onGracz: (graczId: string) => void
   onPorownanie: () => void
   onRekordy: () => void
 }
@@ -29,8 +26,6 @@ const imiona = ({ lista, reszta }: Skrocona<GraczKafelka>) =>
 
 export default function Pulpit(props: Props) {
   const { gracze, forma, ostatnia, najlepsza, wygrane, ciekawostka } = props
-  const [wybrany, setWybrany] = useState<KartaGracza | null>(null)
-
   return (
     <>
       <Karta className="w-tabela w-ranking">
@@ -46,7 +41,7 @@ export default function Pulpit(props: Props) {
           </thead>
           <tbody>
             {gracze.map((g) => (
-              <tr key={g.graczId} className={g.porownywalny ? undefined : 'w-szary'} onClick={() => setWybrany(g)}>
+              <tr key={g.graczId} className={g.porownywalny ? undefined : 'w-szary'} onClick={() => props.onGracz(g.graczId)}>
                 <td>{g.pozycja === null ? '—' : `${g.pozycja}.`}</td>
                 <th>
                   <button type="button">{g.imie}</button>
@@ -124,12 +119,6 @@ export default function Pulpit(props: Props) {
           Pojedynki <small>wkrótce</small>
         </Przycisk>
       </div>
-
-      {wybrany && (
-        <Okno tytul={nazwaZPozycja(wybrany)} onZamknij={() => setWybrany(null)}>
-          <SzczegolyGracza karta={wybrany} />
-        </Okno>
-      )}
     </>
   )
 }

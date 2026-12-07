@@ -12,6 +12,7 @@ import { opisZbioru, przelaczGrupe, wybierzCiekawostke } from './model/statystyk
 import type { Zakres } from './model/statystyki/zakres.ts'
 import { filtrujGry, przygotujGry } from './model/statystyki/zbiorGier.ts'
 import type { DaneRemika } from './model/typy.ts'
+import KartaGracza from './KartaGracza.tsx'
 import Ogolne from './Ogolne.tsx'
 import Pulpit from './Pulpit.tsx'
 import TabelaGraczy from './TabelaGraczy.tsx'
@@ -20,13 +21,15 @@ import Ekran from './wyglad/Ekran.tsx'
 import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
 import PigulkaWyboru from './wyglad/PigulkaWyboru.tsx'
 
-type Podekran = 'pulpit' | 'porownanie' | 'rekordy'
+type Podekran = 'pulpit' | 'karta' | 'porownanie' | 'rekordy'
 
 const TYTULY = { porownanie: 'Porównanie', rekordy: 'Rekordy i passy' }
 
 function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) {
   const [podekran, setPodekran] = useState<Podekran>('pulpit')
   const [wybrany, setWybrany] = useState<Zakres | null>(null)
+  // Czyja Karta jest otwarta
+  const [graczId, setGraczId] = useState('')
   // Losowane raz, przy otwarciu ekranu – ciekawostka nie przeskakuje przy każdym odrysowaniu
   const [los] = useState(Math.random)
 
@@ -69,6 +72,11 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
     setPodekran(nowy)
     window.scrollTo(0, 0)
   }
+  const otworzKarte = (id: string) => {
+    setGraczId(id)
+    otworz('karta')
+  }
+  const tabela = bezPassow ? bezSekcji(wyniki.tabela, 'passy') : wyniki.tabela
 
   return (
     <Ekran>
@@ -97,7 +105,7 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
             ) : (
               <>
                 <p className="w-podpis">{opisZbioru(gry)}</p>
-                {podekran !== 'pulpit' && <h2 className="w-podtytul">{TYTULY[podekran]}</h2>}
+                {(podekran === 'porownanie' || podekran === 'rekordy') && <h2 className="w-podtytul">{TYTULY[podekran]}</h2>}
 
                 {podekran === 'pulpit' ? (
                   <Pulpit
@@ -107,14 +115,19 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
                     najlepsza={wyniki.najlepsza}
                     wygrane={wyniki.wygrane}
                     ciekawostka={wybierzCiekawostke(wyniki.ciekawostki, los, bezPassow)}
+                    onGracz={otworzKarte}
                     onPorownanie={() => otworz('porownanie')}
                     onRekordy={() => otworz('rekordy')}
                   />
+                ) : podekran === 'karta' ? (
+                  // Zmiana gracza nie przewija ekranu – można porównać tę samą sekcję u kolejnych osób
+                  <KartaGracza tabela={tabela} graczId={graczId} onGracz={setGraczId} />
                 ) : podekran === 'porownanie' ? (
                   // key: po zmianie zbioru gier tabela powstaje od nowa (od lewej, otwarte tylko Podsumowanie)
                   <TabelaGraczy
                     key={`${klucz}|${lokalId}`}
-                    tabela={bezPassow ? bezSekcji(wyniki.tabela, 'passy') : wyniki.tabela}
+                    tabela={tabela}
+                    onGracz={otworzKarte}
                   />
                 ) : (
                   <Ogolne zestawienie={wyniki.ogolne} bezPassow={bezPassow} />

@@ -1133,6 +1133,112 @@
   color: color-mix(in srgb, var(--zielen-tekst) 55%, transparent);
 }
 
+/* --- Karta gracza --- */
+
+/* ‹ imię › */
+.w-karta.w-gracz-naglowek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  text-align: center;
+}
+
+.w-gracz-naglowek > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.w-gracz-naglowek > button {
+  font-size: 1.8rem;
+}
+
+.w-gracz-naglowek > button:disabled {
+  opacity: 0.25;
+}
+
+.w-gracz-naglowek h2 {
+  margin: 0;
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.w-gracz-naglowek p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.w-gracz-sekcja h3 {
+  margin: 0 0 4px;
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.w-gracz-sekcja dl {
+  margin: 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nazwa, wartość, „k z n” – stałe szerokości, żeby liczby stały w kolumnach */
+.w-gracz-sekcja dl > div {
+  display: grid;
+  grid-template-columns: 1fr 5.5em 3.5em;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.w-gracz-sekcja dl > div:nth-child(even) {
+  background: var(--szary-wiersz);
+}
+
+.w-gracz-sekcja dd {
+  margin: 0;
+  text-align: right;
+}
+
+.w-gracz-sekcja dd:last-child {
+  font-size: 13px;
+}
+
+.w-gracz-sekcja dd small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.w-gracz-sekcja dd button {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.w-gracz-sekcja .w-lider {
+  color: var(--granat);
+  font-weight: 700;
+}
+
+.w-gracz-sekcja .w-ostatni {
+  color: var(--czerwien);
+}
+
 /* --- Rekordy i passy: karty rekordów oraz „najwięcej / najmniej” --- */
 
 .w-wyniki .w-podtytul {
@@ -1272,7 +1378,7 @@
   overflow-wrap: anywhere;
 }
 
-/* --- Szczegóły gracza i rekordu --- */
+/* --- Szczegóły rekordu, passy i gier na pozycji --- */
 
 .w-szczegoly {
   font-size: 15px;
@@ -1284,7 +1390,6 @@
 }
 
 dl.w-szczegoly,
-.w-szczegoly dl,
 .w-szczegoly table {
   width: 100%;
   margin: 0;
@@ -1292,7 +1397,6 @@ dl.w-szczegoly,
   border-top: 2px solid var(--szary-wiersz);
 }
 
-.w-szczegoly dl div,
 dl.w-szczegoly div {
   display: flex;
   align-items: baseline;
@@ -1302,7 +1406,6 @@ dl.w-szczegoly div {
   border-radius: 6px;
 }
 
-.w-szczegoly dl div:nth-child(even),
 dl.w-szczegoly div:nth-child(even),
 .w-szczegoly tbody tr:nth-child(even) > * {
   background: var(--szary-wiersz);
@@ -1313,14 +1416,6 @@ dl.w-szczegoly div:nth-child(even),
   font-weight: 700;
   text-align: right;
   overflow-wrap: anywhere;
-}
-
-.w-szczegoly small {
-  font-size: 12px;
-}
-
-.w-szczegoly dt small {
-  display: block;
 }
 
 .w-szczegoly table {
@@ -1344,13 +1439,6 @@ dl.w-szczegoly div:nth-child(even),
 
 .w-szczegoly td {
   width: 4.5em;
-}
-
-.w-szczegoly tfoot th,
-.w-szczegoly tfoot td {
-  padding-top: 8px;
-  color: var(--granat);
-  font-weight: 700;
 }
 
 /* Lista gier na danej pozycji: data w jednej linii, nazwa lokalu może się łamać */

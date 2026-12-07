@@ -96,3 +96,16 @@ describe('tabelaGraczy', () => {
     expect(wiersz('joker_losowal').komorki.map((k) => k.tekst)).toEqual(Array(5).fill('—'))
   })
 })
+
+describe('„k z n” na Karcie gracza', () => {
+  const kZN = (klucz: KluczStatystyki) =>
+    wiersz(klucz).komorki.map((k) => (k.ranking ? `${k.ranking.pozycja} z ${k.ranking.z}` : null))
+
+  it('porównywalni mają pozycję (remis wspólna), poniżej progu bez pozycji', () => {
+    expect(kZN('srednia')).toEqual(['1 z 2', '1 z 2', null, null, null])
+  })
+
+  it('statystyka neutralna bez pozycji', () => {
+    expect(kZN('suma')).toEqual([null, null, null, null, null])
+  })
+})

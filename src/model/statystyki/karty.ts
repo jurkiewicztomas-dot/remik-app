@@ -108,8 +108,8 @@ export interface KartaGracza {
   pozycje: Record<RodzajPozycji, PozycjaNaKarcie>
   /** null, gdy gracz nie miał ani jednej takiej rundy / gry */
   passy: Record<RodzajPassy, PassaNaKarcie | null>
-  /** `razy` = „losował / wylosował”; wszystko „—”, gdy brak rund z informacją o Jokerze */
-  joker: { razy: string; losowal: string; wylosowal: string; procent: string }
+  /** Wszystko „—”, gdy brak rund z informacją o Jokerze */
+  joker: { losowal: string; wylosowal: string; procent: string }
 }
 
 /** „1. Gracz A”; poniżej progu „— Gracz A” */
@@ -188,9 +188,8 @@ export function kartyGraczy(
       >,
       joker:
         losowal === 0
-          ? { razy: BRAK, losowal: BRAK, wylosowal: BRAK, procent: BRAK }
+          ? { losowal: BRAK, wylosowal: BRAK, procent: BRAK }
           : {
-              razy: `${losowal} / ${wylosowal}`,
               losowal: String(losowal),
               wylosowal: String(wylosowal),
               procent: procentPL(Math.round((wylosowal * 1000) / losowal)),

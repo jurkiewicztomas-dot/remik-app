@@ -230,7 +230,7 @@ Pełny projekt ekranu: [`wyniki.md`](wyniki.md). Ekrany (wersja 2):
 | **Pojedynki** | bilans każdy z każdym (od 4h) |
 
 Zrobione w układzie z zakładkami OGÓLNE | GRACZ | MIEJSCE: **4b–4g** ✅ (0.9.0–0.15.0), sprawdzone na
-iPhonie. Teraz przebudowa układu (**4P**; 4P-1, 4P-2 i 4P-3 zrobione), potem **4h**.
+iPhonie. Teraz przebudowa układu (**4P**, 4P-1…4P-4 zrobione), potem **4h**.
 
 | Krok | Zakres | Wersja |
 |---|---|---|
@@ -241,7 +241,7 @@ iPhonie. Teraz przebudowa układu (**4P**; 4P-1, 4P-2 i 4P-3 zrobione), potem **
 | **4h** | nowe statystyki (rozdz. 6) | |
 
 **Wyświetlanie** (`karty.ts` i `tabela.ts` – wynik silnika → teksty; ekrany `src/Statystyki.tsx`,
-`src/Pulpit.tsx`, `src/TabelaGraczy.tsx` i `src/Ogolne.tsx`):
+`src/Pulpit.tsx`, `src/KartaGracza.tsx`, `src/TabelaGraczy.tsx` i `src/Ogolne.tsx`):
 
 - Gracze w kolejności pozycji; przy remisie – alfabetycznie po imieniu; poniżej progu na końcu.
 - Liczby po polsku: przecinek, minus „−”. Średnie i procenty z jednym miejscem po przecinku.

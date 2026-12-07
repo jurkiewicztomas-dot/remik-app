@@ -56,8 +56,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
 - `src/Statystyki.tsx` – ekran „Wyniki” (chipy grup, pigułka „Miejsce”, przełączanie podekranów; domyślna
   grupa = grupa ostatniej gry); `src/Pulpit.tsx` – ranking z formą, kafelki, linki; `src/TabelaGraczy.tsx` –
-  ekran Porównanie z oknem gracza i szczegółami rekordu oraz gier na pozycji; `src/Ogolne.tsx` – ekran
-  Rekordy i passy.
+  ekran Porównanie; `src/KartaGracza.tsx` – Karta gracza; `src/SzczegolyStatystyki.tsx` – okno szczegółów
+  rekordu, passy i gier na pozycji (wspólne dla obu); `src/Ogolne.tsx` – ekran Rekordy i passy.
 - `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`).
 - `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
   (logika: `src/model/wpisRundy.ts`, `src/model/zmianyGry.ts`).
@@ -239,13 +239,13 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYNIKI, wersja 2 (kroki 4P i 4h):
 [`docs/wyniki.md`](docs/wyniki.md).
 
-- **WYNIKI v2 (w budowie, krok 4P; pulpit działa od 0.15.1):** pulpit (chipy grup z wielokrotnym wyborem, filtr „Miejsce”, ranking
+- **WYNIKI v2 (układ gotowy od 0.16.0):** pulpit (chipy grup z wielokrotnym wyborem, filtr „Miejsce”, ranking
   z formą, kafelki) i ekrany szczegółów: Karta gracza, Porównanie, Rekordy i passy, Pojedynki (od 4h).
   Chipy grup i „Miejsce” są na każdym
   podekranie. Podekran, zakres i miejsce to stan wewnątrz widoku `statystyki` – przełączanie widoków w `App.tsx` bez
   zmian.
 - Kroki: 4P-1 silnik ✅ (bez zmian widocznych, wersja zostaje 0.15.0), 4P-2 Pulpit ✅ (0.15.1), 4P-3 Porównanie
-  oraz Rekordy i passy ✅ (0.15.2), 4P-4 Karta gracza (zamknięcie 4P = 0.16.0), potem 4h. Każdy krok zlecany
+  oraz Rekordy i passy ✅ (0.15.2), 4P-4 Karta gracza ✅ (0.16.0, 4P zamknięte), potem 4h. Każdy krok zlecany
   osobno, po „OK” właściciela.
 - Decyzje z 07.12.2026 o v2 (`docs/wyniki.md`, rozdz. 10):
   - D1: pulpit + 4 ekrany szczegółów zamiast zakładek; OGÓLNE znika;
@@ -257,10 +257,9 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   - D6: Karta gracza z pozycją przy statystyce i ‹ ›;
   - D7: Porównanie zwinięte poza Podsumowaniem; 8 par → Liderzy;
   - D8: najpierw układ (4P), potem 4h.
-- **Układ w kodzie dziś (0.15.2):** pulpit, Porównanie (dawna tabela GRACZ: wiersze to statystyki, kolumny
+- **Układ w kodzie dziś (0.16.0):** pulpit, Karta gracza (wiersz rankingu lub imię w Porównaniu), Porównanie (dawna tabela GRACZ: wiersze to statystyki, kolumny
   to gracze; na starcie otwarte tylko Podsumowanie) i Rekordy i passy (dawne OGÓLNE; sekcje Rekordy, Liderzy,
-  Najdłuższe passy). Karty
-  gracza jako ekranu jeszcze nie ma (wiersz rankingu otwiera okno). Niżej nazwy zakładek w opisach 4d–4g
+  Najdłuższe passy). Niżej nazwy zakładek w opisach 4d–4g
   to układ z 0.15.0.
 - Jeden silnik `policzStatystyki(gry)` w `src/model/statystyki/silnik.ts` (bez Reacta – baza pod kreator
   w etapie 6). Widoki różnią się TYLKO zbiorem gier: `filtrujGry(przygotujGry(dane), filtr)`
@@ -364,7 +363,7 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    4h nowe statystyki (`docs/wyniki.md`, rozdz. 8).
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), 4d–4g, 4P, 4h.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
-   w `docs/etap-4w.md`. Następny krok: **4P-4** (Karta gracza), potem **4h** (`docs/statystyki.md`, rozdz. 6).
+   w `docs/etap-4w.md`. Następny krok: **4h** (`docs/statystyki.md`, rozdz. 6).
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)

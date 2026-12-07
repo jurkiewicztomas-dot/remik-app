@@ -3,8 +3,8 @@
 import type { DaneRemika } from '../typy.ts'
 import { BRAK, kartyGraczy, liczbaPL } from './karty.ts'
 import type { KartaGracza, PassaNaKarcie, PozycjaNaKarcie, Rekordowy } from './karty.ts'
-import { OPISY, SEKCJE, wyroznienia } from './opisy.ts'
-import type { KluczStatystyki, OpisStatystyki, Sekcja, Wyroznienie } from './opisy.ts'
+import { OPISY, pozycjePrzyStatystyce, SEKCJE, wyroznienia } from './opisy.ts'
+import type { KluczStatystyki, OpisStatystyki, PozycjaPrzyStatystyce, Sekcja, Wyroznienie } from './opisy.ts'
 import type { RodzajPassy, Statystyki } from './silnik.ts'
 
 export interface Komorka {
@@ -19,6 +19,8 @@ export interface Komorka {
   /** Daty passy do pokazania po dotknięciu */
   passa?: PassaNaKarcie
   wyroznienie?: Wyroznienie
+  /** „k z n” na Karcie gracza; brak przy statystykach neutralnych i poniżej progu */
+  ranking?: PozycjaPrzyStatystyce
 }
 
 export interface WierszTabeli {
@@ -33,7 +35,7 @@ export interface Tabela {
   sekcje: { sekcja: Sekcja; tytul: string; wiersze: WierszTabeli[] }[]
 }
 
-type Tresc = Omit<Komorka, 'graczId' | 'wyroznienie'>
+type Tresc = Omit<Komorka, 'graczId' | 'wyroznienie' | 'ranking'>
 
 const sposob = (k: KartaGracza, status: KluczStatystyki): Tresc => {
   const s = k.sposoby.find((x) => x.status === status)!
@@ -88,7 +90,7 @@ const KOMORKI: Record<KluczStatystyki, (k: KartaGracza) => Tresc> = {
   joker_procent: (k) => ({ tekst: k.joker.procent }),
 }
 
-/** Tabela bez jednej sekcji – zakładka MIEJSCE nie pokazuje pass (docs/wyniki.md, rozdz. 1) */
+/** Tabela bez jednej sekcji – przy filtrze lokalu nie pokazujemy pass (docs/wyniki.md, rozdz. 1) */
 export const bezSekcji = (tabela: Tabela, sekcja: Sekcja): Tabela => ({
   ...tabela,
   sekcje: tabela.sekcje.filter((s) => s.sekcja !== sekcja),
@@ -98,12 +100,14 @@ export function tabelaGraczy(statystyki: Statystyki, slowniki: Pick<DaneRemika, 
   const gracze = kartyGraczy(statystyki, slowniki)
   const wiersz = (o: OpisStatystyki): WierszTabeli => {
     const wyroznieni = wyroznienia(statystyki.gracze, o)
+    const ranking = pozycjePrzyStatystyce(statystyki.gracze, o)
     return {
       opis: o,
       komorki: gracze.map((k) => ({
         graczId: k.graczId,
         ...KOMORKI[o.klucz](k),
         wyroznienie: wyroznieni.get(k.graczId),
+        ranking: ranking.get(k.graczId),
       })),
     }
   }

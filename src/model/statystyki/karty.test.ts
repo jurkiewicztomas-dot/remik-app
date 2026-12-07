@@ -98,12 +98,12 @@ describe('kartyGraczy', () => {
         trzecia: JEDNA,
         ostatnia: JEDNA,
       },
-      joker: { razy: '1 / 0', losowal: '1', wylosowal: '0', procent: '0,0%' },
+      joker: { losowal: '1', wylosowal: '0', procent: '0,0%' },
     })
   })
 
   it('Joker wylosowany', () => {
-    expect(karty(gry)[0].joker).toEqual({ razy: '1 / 1', losowal: '1', wylosowal: '1', procent: '100,0%' }) // Gracz C
+    expect(karty(gry)[0].joker).toEqual({ losowal: '1', wylosowal: '1', procent: '100,0%' }) // Gracz C
   })
 
   it('historia bez miejsca rozgrywek i bez Jokera; gracz bez rund ma same „—”', () => {
@@ -112,7 +112,7 @@ describe('kartyGraczy', () => {
     ])
     expect(a.suma).toBe('−50')
     expect(a.maxRunda).toEqual({ punkty: '−50', data: '05.02.2024', miejsce: '—', rundGry: null })
-    expect(a.joker).toEqual({ razy: '—', losowal: '—', wylosowal: '—', procent: '—' })
+    expect(a.joker).toEqual({ losowal: '—', wylosowal: '—', procent: '—' })
     expect(e.imie).toBe('Gracz E')
     expect(f).toMatchObject({
       imie: 'Gracz F',
