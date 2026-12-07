@@ -109,6 +109,13 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       comebacki: 1,
       // Tylko ga_1 ma rozdającego; A rozdaje w rundzie 1: wygrywa A (−50), najwięcej ma C (85)
       gdyRozdawal: { rund: 1, wygrywa: { liczba: 1, graczIds: ['gc_a'] }, najwiecejPunktow: { liczba: 1, graczIds: ['gc_c'] } },
+      // ga_1: B wyżej, A nad C i D; ga_2: A nad B, remis z C; ga_3: E wyżej, F bez rund (nie jest rywalem)
+      rywale: [
+        { rywalId: 'gc_b', wyzej: 1, nizej: 1, remisy: 0 },
+        { rywalId: 'gc_c', wyzej: 1, nizej: 0, remisy: 1 },
+        { rywalId: 'gc_d', wyzej: 1, nizej: 0, remisy: 0 },
+        { rywalId: 'gc_e', wyzej: 0, nizej: 1, remisy: 0 },
+      ],
     })
   })
 
@@ -169,6 +176,7 @@ describe('policzStatystyki – wszystkie gry (Globalne)', () => {
       graczId: 'gc_f',
       gier: 1,
       rund: 0,
+      rywale: [],
       forma: {
         graczId: 'gc_f',
         pozycje: [null, null, null],

@@ -1066,12 +1066,6 @@
   gap: 8px;
 }
 
-.w-linki small {
-  font-size: 12px;
-  font-weight: 400;
-  text-transform: none;
-}
-
 /* --- Tabela porównawcza (dokłada się do .w-tabela i .w-tabela--przewijana) --- */
 
 /* Po przewinięciu strony tabela zajmuje cały ekran pod nagłówkiem; reszta przewija się w karcie */
@@ -1256,6 +1250,74 @@
 
 .w-gracz-sekcja .w-ostatni {
   color: var(--czerwien);
+}
+
+/* --- Bilans z rywalami (Pojedynki i Karta gracza) --- */
+
+.w-pojedynki h3 {
+  margin: 0;
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.w-pojedynki p {
+  margin: 2px 0 8px;
+  font-size: 13px;
+}
+
+.w-rywale {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.w-rywale li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.w-rywale li:nth-child(even) {
+  background: var(--szary-wiersz);
+}
+
+.w-rywale li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.w-rywale small {
+  display: block;
+  font-size: 12px;
+}
+
+.w-rywale strong {
+  flex: none;
+  font-size: 1.15rem;
+}
+
+.w-rywale .w-lider {
+  color: var(--granat);
+}
+
+.w-rywale .w-ostatni {
+  color: var(--czerwien);
+}
+
+.w-rywale .w-szary {
+  color: color-mix(in srgb, var(--zielen-tekst) 55%, transparent);
+}
+
+.w-pojedynki .w-rywale-uwaga {
+  margin: 8px 0 0;
+  font-size: 12px;
 }
 
 /* --- Rekordy i passy: karty rekordów oraz „najwięcej / najmniej” --- */

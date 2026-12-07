@@ -9,6 +9,8 @@ import { comebacki } from './comeback.ts'
 import type { Comeback } from './comeback.ts'
 import { policzForme, policzTrend } from './forma.ts'
 import type { FormaGracza, Trend } from './forma.ts'
+import { pojedynki } from './pojedynki.ts'
+import type { Bilans } from './pojedynki.ts'
 import { rekordyGier } from './rekordyGier.ts'
 import type { RekordyGier } from './rekordyGier.ts'
 import { gdyRozdawal, nieRozdawal } from './rozdawanie.ts'
@@ -122,6 +124,8 @@ export interface StatystykiGracza {
   comebacki: number
   /** Kto wygrywał i kto miał najwięcej punktów, gdy ten gracz rozdawał (rozdawanie.ts) */
   gdyRozdawal: GdyRozdawal
+  /** Bilans z każdym, z kim miał wspólną grę (pojedynki.ts) */
+  rywale: Bilans[]
 }
 
 export interface Statystyki {
@@ -307,6 +311,7 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
   const powroty = comebacki(gry)
   const forma = policzForme(gry)
   const rozdania = gdyRozdawal(gry)
+  const bilanse = pojedynki(gry)
   const gracze = [...liczniki].map(([graczId, l]): StatystykiGracza => {
     const wygrane = STATUSY.filter(czyWygrana).reduce((s, st) => s + l.statusy[st], 0)
     return {
@@ -350,6 +355,7 @@ export function policzStatystyki(gry: GraDoStatystyk[]): Statystyki {
       regularnosc: odchylenie(l.rund, l.suma, l.sumaKwadratow),
       comebacki: powroty.filter((c) => c.graczId === graczId).length,
       gdyRozdawal: rozdania.get(graczId) ?? nieRozdawal(),
+      rywale: bilanse.get(graczId) ?? [],
     }
   })
   gracze.sort((a, b) => porownajWRankingu(a, b) || a.graczId.localeCompare(b.graczId))

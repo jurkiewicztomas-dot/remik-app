@@ -3,6 +3,8 @@
 // Silnik liczy (jak formuły w Excelu), ten plik formatuje (jak format komórek), ekran tylko wyświetla.
 import type { DaneRemika, StatusRundy } from '../typy.ts'
 import type { Trend } from './forma.ts'
+import { MIN_WSPOLNYCH } from './pojedynki.ts'
+import type { Bilans } from './pojedynki.ts'
 import type { Najczesciej } from './rozdawanie.ts'
 import { PASSY, porownajWRankingu, POZYCJE, STATUSY } from './silnik.ts'
 import type {
@@ -115,6 +117,21 @@ export interface NajczesciejNaKarcie {
   liczba: number
 }
 
+/** Bilans z jednym rywalem, od strony gracza z karty */
+export interface RywalNaKarcie {
+  graczId: string
+  imie: string
+  wyzej: number
+  nizej: number
+  remisy: number
+  /** Wspólne gry */
+  gier: number
+  /** Mniej niż 5 wspólnych gier – za mało, żeby oceniać */
+  maloGier: boolean
+  /** Kto prowadzi; null przy równym bilansie i przy `maloGier` */
+  ocena: 'lepiej' | 'gorzej' | null
+}
+
 export interface KartaGracza {
   graczId: string
   imie: string
@@ -145,6 +162,8 @@ export interface KartaGracza {
   comebacki: string
   /** null, gdy gracz nie rozdawał w żadnej rundzie ze znanym rozdającym */
   gdyRozdawal: { rund: number; wygrywa: NajczesciejNaKarcie | null; najwiecejPunktow: NajczesciejNaKarcie | null } | null
+  /** Rywale w kolejności rankingu, ci z `maloGier` na końcu */
+  rywale: RywalNaKarcie[]
 }
 
 const ZNAKI_TRENDU = { lepiej: '▲', gorzej: '▼', bez_zmian: '=' } as const
@@ -194,6 +213,26 @@ export function kartyGraczy(
       n.graczIds.map((id) => imiona.get(id) ?? '?').sort((a, b) => a.localeCompare(b, 'pl')),
     )
     return { imiona: [...lista, ...(reszta ? [`+${reszta}`] : [])].join('\n'), liczba: n.liczba }
+  }
+
+  const imie = (g: StatystykiGracza) => imiona.get(g.graczId) ?? '?'
+  const ranking = [...statystyki.gracze].sort(
+    (a, b) => porownajWRankingu(a, b) || imie(a).localeCompare(imie(b), 'pl'),
+  )
+  const kolejnosc = new Map(ranking.map((g, i) => [g.graczId, i]))
+  const rywal = ({ rywalId, wyzej, nizej, remisy }: Bilans): RywalNaKarcie => {
+    const gier = wyzej + nizej + remisy
+    const maloGier = gier < MIN_WSPOLNYCH
+    return {
+      graczId: rywalId,
+      imie: imiona.get(rywalId) ?? '?',
+      wyzej,
+      nizej,
+      remisy,
+      gier,
+      maloGier,
+      ocena: maloGier || wyzej === nizej ? null : wyzej > nizej ? 'lepiej' : 'gorzej',
+    }
   }
 
   const karta = (g: StatystykiGracza): KartaGracza => {
@@ -263,11 +302,13 @@ export function kartyGraczy(
               wygrywa: najczesciej(g.gdyRozdawal.wygrywa),
               najwiecejPunktow: najczesciej(g.gdyRozdawal.najwiecejPunktow),
             },
+      rywale: g.rywale
+        .map(rywal)
+        .sort(
+          (a, b) => Number(a.maloGier) - Number(b.maloGier) || kolejnosc.get(a.graczId)! - kolejnosc.get(b.graczId)!,
+        ),
     }
   }
 
-  const imie = (g: StatystykiGracza) => imiona.get(g.graczId) ?? '?'
-  return [...statystyki.gracze]
-    .sort((a, b) => porownajWRankingu(a, b) || imie(a).localeCompare(imie(b), 'pl'))
-    .map(karta)
+  return ranking.map(karta)
 }

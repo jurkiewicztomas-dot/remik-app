@@ -231,7 +231,7 @@ Pełny projekt ekranu: [`wyniki.md`](wyniki.md). Ekrany (wersja 2):
 | **Karta gracza** | wszystkie statystyki jednego gracza, z pozycją „k z n” |
 | **Porównanie** | tabela porównawcza (dawna zakładka GRACZ) |
 | **Rekordy i passy** | rekordy, Liderzy i najdłuższe passy (dawna zakładka OGÓLNE) |
-| **Pojedynki** | bilans każdy z każdym (od 4h) |
+| **Pojedynki** | bilans każdy z każdym |
 
 Zrobione w układzie z zakładkami OGÓLNE | GRACZ | MIEJSCE: **4b–4g** ✅ (0.9.0–0.15.0), sprawdzone na
 iPhonie. Teraz przebudowa układu (**4P**, 4P-1…4P-4 zrobione), potem **4h**.
@@ -244,7 +244,7 @@ iPhonie. Teraz przebudowa układu (**4P**, 4P-1…4P-4 zrobione), potem **4h**.
 | **4P-4** | Karta gracza, sprzątanie, dokumentacja | 0.16.0 |
 | **4h-1** | nowe statystyki w silniku (rozdz. 6) ✅, sprawdzone na iPhonie | bez zmian (0.16.0) |
 | **4h-2** | nowe statystyki w Porównaniu, Karcie gracza, rankingu i Rekordach i passach ✅ | 0.16.1 |
-| **4h-3** | ekran Pojedynki | |
+| **4h-3** | ekran Pojedynki i bilans z rywalami na Karcie gracza ✅ | 0.17.0 |
 
 **Wyświetlanie** (`karty.ts` i `tabela.ts` – wynik silnika → teksty; ekrany `src/Statystyki.tsx`,
 `src/Pulpit.tsx`, `src/KartaGracza.tsx`, `src/TabelaGraczy.tsx` i `src/Ogolne.tsx`):
@@ -324,7 +324,7 @@ Tylko w OGÓLNE, w części „Rekordy” (po trzech kartach z 4f). Kod: `src/mo
 ## 6. Nowe statystyki (krok 4h)
 
 Podkroki: **4h-1** silnik i testy ✅ (bez zmian widocznych, sprawdzone na iPhonie); **4h-2** widoki ✅ (0.16.1);
-**4h-3** ekran Pojedynki.
+**4h-3** ekran Pojedynki ✅ (0.17.0).
 Przydział statystyk do ekranów ([`wyniki.md`](wyniki.md), rozdz. 8):
 
 | Statystyka | Pulpit | Karta gracza | Porównanie | Rekordy i passy | Pojedynki |
@@ -405,7 +405,17 @@ jedną rundą). Remis → wszystkie takie gry od najnowszej (na ekranie do 3, po
   więc przy „1,8 / 1,8” może stać strzałka.
 - **Gdy rozdawał:** do 3 imion (alfabetycznie), potem „+N”, pod nimi liczba rund („4×”).
 
-**Bilans każdy z każdym** (definicja w 4h-3): w ilu wspólnych grach który z dwóch graczy był wyżej.
+### Bilans każdy z każdym (4h-3)
+
+W ilu wspólnych grach który z dwóch graczy był wyżej. Kod: `src/model/statystyki/pojedynki.ts`.
+
+- **Wspólna gra** = obaj mają w niej co najmniej jedną rundę (gry 3- i więcej osobowe liczą się dla każdej pary).
+- **Wyżej** = mniejsza suma punktów w grze. Ta sama suma = **remis**, liczony osobno:
+  wyżej + niżej + remisy = wspólne gry.
+- Pary bez wspólnej gry nie ma na liście.
+- **Poniżej 5 wspólnych gier** para nie jest oceniana: szara, bez koloru, na końcu. Próg porównań (20% rund)
+  tu nie działa – liczy się tylko liczba wspólnych gier pary.
+- Chipy grup i filtr „Miejsce” działają jak wszędzie.
 
 ### Przeniesione albo usunięte z dawnej listy
 
@@ -462,3 +472,6 @@ jedną rundą). Remis → wszystkie takie gry od najnowszej (na ekranie do 3, po
 | 39 | 2026-12-07 | Comeback przy remisie | Gdy po połowie wszyscy mają tę samą sumę, comebacku nie ma. |
 | 40 | 2026-12-07 | Długość gry a ciekawostka | Najdłuższa i najkrótsza gra nie wchodzą do losowej ciekawostki. |
 | 41 | 2026-12-07 | Lista comebacków | Na ekranie 3 najnowsze, reszta po „Pokaż wszystkie”. |
+| 42 | 2026-12-07 | Pojedynki: układ | Wybrany gracz (chipy) i lista jego rywali; ta sama lista na Karcie gracza. |
+| 43 | 2026-12-07 | Pojedynki: remis | Liczony osobno („12 : 8, remisy 1”). |
+| 44 | 2026-12-07 | Pojedynki: mało gier | Poniżej 5 wspólnych gier szaro, bez koloru, na końcu. |

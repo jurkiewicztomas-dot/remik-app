@@ -1,6 +1,7 @@
 // Karta gracza (docs/wyniki.md, rozdz. 5): jeden gracz, wszystkie sekcje pionowo, przy statystyce pozycja
 // „k z n”. Tylko wyświetlanie – bierze jedną kolumnę tabeli porównawczej (model/statystyki/tabela.ts).
 import { useState } from 'react'
+import ListaRywali from './ListaRywali.tsx'
 import { nazwaZPozycja } from './model/statystyki/karty.ts'
 import type { Tabela } from './model/statystyki/tabela.ts'
 import { OknoSzczegolow, Wartosc } from './SzczegolyStatystyki.tsx'
@@ -80,6 +81,12 @@ export default function KartaGracza({ tabela, graczId, onGracz }: Props) {
           </dl>
         </Karta>
       ))}
+
+      <Karta className="w-pojedynki">
+        <h3>Bilans z rywalami</h3>
+        <p>Wspólne gry: ile razy wyżej od rywala : ile razy niżej.</p>
+        <ListaRywali rywale={gracz.rywale} />
+      </Karta>
 
       {szczegoly && <OknoSzczegolow szczegoly={szczegoly} onZamknij={() => setSzczegoly(null)} />}
     </>

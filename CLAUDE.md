@@ -52,11 +52,12 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
-  `silnik.ts`: `policzStatystyki`, `skrot.ts`: remis „+N”, `forma.ts`: forma z 3 gier i trend, `rozdawanie.ts`: „gdy rozdawał”, `comeback.ts`: comebacki, `pulpit.ts`: dane kafelków pulpitu, `zakres.ts`: chipy grup, linia o zbiorze i losowanie ciekawostki, `rekordyGier.ts`: rekordy jednej gry (w tym długość), `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale filtra „Miejsce”, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
+  `silnik.ts`: `policzStatystyki`, `skrot.ts`: remis „+N”, `forma.ts`: forma z 3 gier i trend, `rozdawanie.ts`: „gdy rozdawał”, `comeback.ts`: comebacki, `pojedynki.ts`: bilans każdy z każdym, `pulpit.ts`: dane kafelków pulpitu, `zakres.ts`: chipy grup, linia o zbiorze i losowanie ciekawostki, `rekordyGier.ts`: rekordy jednej gry (w tym długość), `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale filtra „Miejsce”, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
   `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
 - `src/Statystyki.tsx` – ekran „Wyniki” (chipy grup, pigułka „Miejsce”, przełączanie podekranów; domyślna
   grupa = grupa ostatniej gry); `src/Pulpit.tsx` – ranking z formą, kafelki, linki; `src/TabelaGraczy.tsx` –
-  ekran Porównanie; `src/KartaGracza.tsx` – Karta gracza; `src/SzczegolyStatystyki.tsx` – okno szczegółów
+  ekran Porównanie; `src/KartaGracza.tsx` – Karta gracza;
+  `src/Pojedynki.tsx` – ekran Pojedynki, `src/ListaRywali.tsx` – bilans z rywalami (Pojedynki i Karta); `src/SzczegolyStatystyki.tsx` – okno szczegółów
   rekordu, passy i gier na pozycji (wspólne dla obu); `src/KropkiFormy.tsx` – kropki formy; `src/Ogolne.tsx` – ekran Rekordy i passy.
 - `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`).
 - `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
@@ -266,7 +267,9 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   w połowie się nie liczy), najdłuższa i najkrótsza gra, super win / win w formie.
   Definicje: `docs/statystyki.md`, rozdz. 6. Sprawdzony na iPhonie.
 - 4h-2 (0.16.1): sekcje Forma i Przy stole (dawna Joker) w Porównaniu i Karcie, trend ▲▼ w rankingu pulpitu,
-  najdłuższa i najkrótsza gra oraz comebacki w Rekordach i passach. Dalej: 4h-3 Pojedynki.
+  najdłuższa i najkrótsza gra oraz comebacki w Rekordach i passach.
+- 4h-3 (0.17.0): ekran Pojedynki (wybrany gracz i bilans „wyżej : niżej” z każdym rywalem) i ta sama lista na
+  Karcie gracza. Remisy osobno; poniżej 5 wspólnych gier szaro na końcu (`docs/statystyki.md`, rozdz. 6).
 - Jeden silnik `policzStatystyki(gry)` w `src/model/statystyki/silnik.ts` (bez Reacta – baza pod kreator
   w etapie 6). Widoki różnią się TYLKO zbiorem gier: `filtrujGry(przygotujGry(dane), filtr)`
   – od 4P-1 filtr to `{ grupaIds?, lokalizacjaId? }` (brak `grupaIds` = wszystkie, pusta lista = brak gier).
@@ -366,10 +369,10 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    (0.12.0), 4e MIEJSCE i pozycje w grach ✅ (0.13.0), 4f OGÓLNE ✅ (0.14.0, sprawdzony na iPhonie), 4g ciekawostki ✅
    (4g-1 passy 0.14.1, 4g-2 rekordy jednej gry 0.15.0; sprawdzone na iPhonie),
    4P przebudowa WYNIKI: pulpit i ekrany szczegółów (4P-1…4P-4, `docs/wyniki.md`, rozdz. 9),
-   4h nowe statystyki (`docs/wyniki.md`, rozdz. 8): 4h-1 silnik ✅, 4h-2 widoki ✅ (0.16.1), 4h-3 Pojedynki.
+   4h nowe statystyki (`docs/wyniki.md`, rozdz. 8): 4h-1 silnik ✅, 4h-2 widoki ✅ (0.16.1), 4h-3 Pojedynki ✅ (0.17.0).
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), 4d–4g, 4P, 4h.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
-   w `docs/etap-4w.md`. Następny krok: **4h-3** (Pojedynki), po teście 4h-2 na iPhonie.
+   w `docs/etap-4w.md`. Następny krok: test 4h-3 na iPhonie (zamyka etap 4), potem etap 5.
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)

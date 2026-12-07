@@ -33,6 +33,7 @@ function gracz(id: string, zmiany: Partial<StatystykiGracza> = {}): StatystykiGr
     trend: null,
     regularnosc: null,
     comebacki: 0,
+    rywale: [],
     gdyRozdawal: { rund: 0, wygrywa: { liczba: 0, graczIds: [] }, najwiecejPunktow: { liczba: 0, graczIds: [] } },
     forma: { graczId: id, pozycje: [], wygraneRundy: 0, superWin: 0, win: 0, suma: 0, gier: 0, sredniaPozycja: null },
     ...zmiany,

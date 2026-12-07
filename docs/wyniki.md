@@ -113,7 +113,7 @@ Karta, gracze w wierszach (2–8 wierszy, bez przewijania w bok):
 
 ### Linki
 
-Porównanie graczy, Rekordy i passy, Pojedynki (nieaktywny, z dopiskiem „wkrótce”, do 4h).
+Porównanie graczy, Rekordy i passy, Pojedynki.
 
 ## 5. Karta gracza
 
@@ -132,7 +132,7 @@ Porównanie graczy, Rekordy i passy, Pojedynki (nieaktywny, z dopiskiem „wkró
   zmiana gracza nie przewija ekranu; ‹ w nagłówku zawsze wraca na pulpit (także po wejściu z Porównania);
   gracz bez gier w nowym zakresie → komunikat zamiast Karty.
 - Od 4h-2 karta ma: formę, trend, średnią pozycję, regularność, sekcję Przy stole i liczbę comebacków.
-  Od 4h-3 dojdzie bilans z rywalami.
+  Od 4h-3 na końcu karta „Bilans z rywalami” (jak w Pojedynkach, rozdz. 7a).
 
 ## 6. Porównanie (dawna tabela GRACZ)
 
@@ -156,6 +156,15 @@ Trzy sekcje z nagłówkami (bez zwijania; do decyzji po 4h):
   super win; win; bez wyjścia; śr. przy bez wyjściu; wyjście; śr. przy wyjściu; Joker). Zasady:
   [`statystyki.md`](statystyki.md), rozdz. 3.
 - **Najdłuższe passy:** karta jak w 0.15.0; ukryta przy filtrze lokalu.
+
+## 7a. Pojedynki (4h-3)
+
+- Chipy z imionami (kolejność rankingu), jeden wybrany. Domyślnie pierwszy z rankingu; wybór jest wspólny
+  z Kartą gracza (po wyjściu z czyjejś Karty Pojedynki pokazują tę samą osobę).
+- Pod chipami karta „… kontra”: wiersz na rywala – imię, liczba wspólnych gier, remisy (gdy są) i bilans
+  „wyżej : niżej”. Granat, gdy wybrany gracz prowadzi, czerwień, gdy przegrywa, bez koloru przy równym.
+- Rywale w kolejności rankingu; pary poniżej 5 wspólnych gier szare, bez kolorów, na końcu, z dopiskiem.
+- Definicja liczenia: [`statystyki.md`](statystyki.md), rozdz. 6.
 
 ## 8. Przydział statystyk
 
@@ -187,7 +196,7 @@ Trzy sekcje z nagłówkami (bez zwijania; do decyzji po 4h):
 - **4h.** Nowe statystyki według rozdz. 8:
   - **4h-1.** ✅ Silnik i testy (definicje: [`statystyki.md`](statystyki.md), rozdz. 6). Bez zmian widocznych.
   - **4h-2.** ✅ Porównanie, Karta gracza, trend w rankingu, Rekordy i passy. Wersja 0.16.1.
-  - **4h-3.** Pojedynki.
+  - **4h-3.** ✅ Pojedynki i bilans z rywalami na Karcie gracza. Wersja 0.17.0.
 
 **Kryterium 4P:**
 

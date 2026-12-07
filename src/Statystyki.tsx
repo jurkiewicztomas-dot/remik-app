@@ -14,6 +14,7 @@ import { filtrujGry, przygotujGry } from './model/statystyki/zbiorGier.ts'
 import type { DaneRemika } from './model/typy.ts'
 import KartaGracza from './KartaGracza.tsx'
 import Ogolne from './Ogolne.tsx'
+import Pojedynki from './Pojedynki.tsx'
 import Pulpit from './Pulpit.tsx'
 import TabelaGraczy from './TabelaGraczy.tsx'
 import ChipyWyboru from './wyglad/ChipyWyboru.tsx'
@@ -21,14 +22,14 @@ import Ekran from './wyglad/Ekran.tsx'
 import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
 import PigulkaWyboru from './wyglad/PigulkaWyboru.tsx'
 
-type Podekran = 'pulpit' | 'karta' | 'porownanie' | 'rekordy'
+type Podekran = 'pulpit' | 'karta' | 'porownanie' | 'rekordy' | 'pojedynki'
 
-const TYTULY = { porownanie: 'Porównanie', rekordy: 'Rekordy i passy' }
+const TYTULY = { porownanie: 'Porównanie', rekordy: 'Rekordy i passy', pojedynki: 'Pojedynki' }
 
 function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) {
   const [podekran, setPodekran] = useState<Podekran>('pulpit')
   const [wybrany, setWybrany] = useState<Zakres | null>(null)
-  // Czyja Karta jest otwarta
+  // Czyja Karta jest otwarta; ten sam gracz jest wybrany w Pojedynkach
   const [graczId, setGraczId] = useState('')
   // Losowane raz, przy otwarciu ekranu – ciekawostka nie przeskakuje przy każdym odrysowaniu
   const [los] = useState(Math.random)
@@ -105,7 +106,7 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
             ) : (
               <>
                 <p className="w-podpis">{opisZbioru(gry)}</p>
-                {(podekran === 'porownanie' || podekran === 'rekordy') && <h2 className="w-podtytul">{TYTULY[podekran]}</h2>}
+                {podekran !== 'pulpit' && podekran !== 'karta' && <h2 className="w-podtytul">{TYTULY[podekran]}</h2>}
 
                 {podekran === 'pulpit' ? (
                   <Pulpit
@@ -118,6 +119,7 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
                     onGracz={otworzKarte}
                     onPorownanie={() => otworz('porownanie')}
                     onRekordy={() => otworz('rekordy')}
+                    onPojedynki={() => otworz('pojedynki')}
                   />
                 ) : podekran === 'karta' ? (
                   // Zmiana gracza nie przewija ekranu – można porównać tę samą sekcję u kolejnych osób
@@ -129,6 +131,8 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
                     tabela={tabela}
                     onGracz={otworzKarte}
                   />
+                ) : podekran === 'pojedynki' ? (
+                  <Pojedynki gracze={tabela.gracze} graczId={graczId} onGracz={setGraczId} />
                 ) : (
                   <Ogolne zestawienie={wyniki.ogolne} bezPassow={bezPassow} />
                 )}

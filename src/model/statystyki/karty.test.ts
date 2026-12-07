@@ -110,6 +110,11 @@ describe('kartyGraczy', () => {
         wygrywa: { imiona: 'Gracz A', liczba: 1 },
         najwiecejPunktow: { imiona: 'Gracz C', liczba: 1 },
       },
+      // Sumy C 10, B 20, A 30 → obaj byli wyżej; kolejność jak w rankingu, jedna gra to za mało na ocenę
+      rywale: [
+        { graczId: 'gc_c', imie: 'Gracz C', wyzej: 0, nizej: 1, remisy: 0, gier: 1, maloGier: true, ocena: null },
+        { graczId: 'gc_b', imie: 'Gracz B', wyzej: 0, nizej: 1, remisy: 0, gier: 1, maloGier: true, ocena: null },
+      ],
     })
   })
 
