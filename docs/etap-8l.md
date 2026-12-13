@@ -9,8 +9,8 @@ Logika aplikacji (dane, synchronizacja, import, statystyki, nawigacja, treści) 
 |---|---|---|
 | L1 | Tablica ekranów (`#lab`) | ✅ sprawdzony przez właściciela (komputer i iPhone) |
 | L2 | Panel tokenów (+ nowe tokeny rozmiarów i odstępów) | ✅ sprawdzony przez właściciela |
-| L3 | Inspektor elementów (+ klasy ekranów `w-ekran-…`) | zrobiony, czeka na sprawdzenie przez właściciela |
-| L4 | Porządki pod edytor (m.in. Ustawienia na klasy `w-`) | – |
+| L3 | Inspektor elementów (+ klasy ekranów `w-ekran-…`) | ✅ sprawdzony przez właściciela |
+| L4 | Porządki pod edytor (m.in. Ustawienia na klasy `w-`) | zrobiony, czeka na sprawdzenie przez właściciela |
 
 ## 2. Decyzje (z polecenia i z inwentaryzacji)
 
@@ -87,13 +87,26 @@ Logika aplikacji (dane, synchronizacja, import, statystyki, nawigacja, treści) 
 - **Czego edytor nie dosięgnie:** Ustawienia, PasekStanu i StrefaRyzyka (klasy bez `w-` z `index.css`) – dopiero L4; style
   w regułach `@media`; pseudoelementy (`::after`); stany `:hover`/`:disabled`.
 
-## 6. Scenariusze (29)
+## 6. Porządki pod edytor (L4)
+
+- Inwentaryzacja (L0) pokazała: 0 stylów inline i 0 kolorów na sztywno poza tokenami, więc cały zakres to **styl Ustawień**:
+  ok. 57 użyć klas bez `w-` (`.przycisk`, `.pole`, `.pasek`…) z `index.css` w `Ustawienia`, `PasekStanu`, `StrefaRyzyka`.
+- Przeniesione do `komponenty.css` (sekcja na końcu) z nazwami `w-us-…`; modyfikatory jako `--`: `w-us-przycisk--drugi`,
+  `--niebezpieczny`, `w-us-wynik--ok/--uwaga/--blad`, `w-us-pasek--ostrzezenie/--blad`. Powtarzane `gap: 8px/12px` i `font-size: 16px`
+  zamienione na tokeny. `index.css` zostaje z resetem, tłem i globalnymi `h1`/`h2` (dzielone z innymi ekranami).
+- Wygląd bez zmian: porównanie 32 scenariuszy (dodane 3 nowe: błąd synchronizacji, Strefa ryzyka: potwierdzenie i blokada) przed i
+  po – identyczne piksel po pikselu; jedyne różnice to losowy identyfikator urządzenia w Ustawieniach i szum podpikselowy ekranu
+  gry (występuje też na kodzie sprzed zmiany).
+- Nie ruszone (świadomie): SVG zębatki i logo (grafika, nie style), `h1`/`h2` globalne, restyling Ustawień w nowym wyglądzie
+  (zostaje w etapie 8 – zmieści się po L4 jako zwykła praca w edytorze).
+
+## 7. Scenariusze (32)
 
 Start ×7 (stany stopki, „dane się wczytują”), Historia ×3, Nowa gra ×3, Gra ×6 (w toku, poprawka, potwierdzenia
 zakończenia / cofnięcia / usunięcia, zakończona), Wyniki ×7 (pulpit, Karta gracza, Porównanie, Rekordy i passy,
-Pojedynki, okno szczegółów, brak gier), Ustawienia ×3. Nowy scenariusz = jeden wpis w `src/lab/scenariusze.ts`.
+Pojedynki, okno szczegółów, brak gier), Ustawienia ×6. Nowy scenariusz = jeden wpis w `src/lab/scenariusze.ts`.
 
-## 7. Dziennik
+## 8. Dziennik
 
 - 12.12.2026: L1 zrobiony. Wszystkie 29 scenariuszy sprawdzone Playwrightem (bez błędów w konsoli, kroki
   skryptów działają); zmiana telefonu (iPhone / SE / Pro Max) aktualizuje ramki; zwykła aplikacja bez `#lab`
@@ -111,3 +124,6 @@ Pojedynki, okno szczegółów, brak gier), Ustawienia ×3. Nowy scenariusz = jed
   (minimalny diff), zapis nowej reguły na końcu pliku (podgląd po HMR zgodny z plikiem), notatka. Błędy znalezione i
   poprawione w trakcie: cofanie przez `removeProperty` niszczyło skrót z `var()`; wyrejestrowanie ramek przy każdym renderze.
   Build, lint, 460 testów bez błędów; w `dist/` brak śladów laboratorium (są tylko 5 klas `w-ekran-…`, bo to klasy aplikacji).
+- 13.12.2026: L3 sprawdzony przez właściciela.
+- 13.12.2026: L4 zrobiony (patrz rozdz. 6). Inspektor widzi teraz Ustawienia (klasy `w-us-…`). **Etap 8L zamknięty**:
+  `CLAUDE.md` zaktualizowany (sekcja „Wygląd”, struktura plików, etapy).

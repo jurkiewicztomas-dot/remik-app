@@ -43,12 +43,13 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 
 ## Struktura plików
 
-- `src/` – kod aplikacji (`main.tsx` start, `App.tsx` przełącznik widoków i dane, `index.css` style
-  Ustawień, sprzed 4W).
+- `src/` – kod aplikacji (`main.tsx` start, `App.tsx` przełącznik widoków i dane, `index.css` tylko style
+  bazowe: reset, tło, h1/h2).
 - `src/EkranGlowny.tsx` – ekran główny (zębatka, logo, NOWA GRA / WRÓĆ DO GRY, WYNIKI, HISTORIA, stopka;
   logika: `src/model/graDoPowrotu.ts`, `src/sync/stopka.ts`).
 - `src/Historia.tsx` – lista gier, filtr grupy, „Aktualizuj” (pobranie z arkusza) i import.
 - `src/wyglad/` – tokeny, czcionki, tło i komponenty wspólne (patrz „Wygląd”).
+- `src/lab/` + `scripts/lab-*.ts` – Laboratorium wyglądu (etap 8L, patrz „Wygląd”); tylko `npm run lab`, poza buildem.
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
@@ -82,6 +83,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `.github/workflows/deploy.yml` – publikacja na GitHub Pages.
 - `docs/` – dokumentacja projektowa (`model-danych.md`, `synchronizacja.md`, `statystyki.md`) i lista kontrolna
   pełnego testu (`test-3.7.md`).
+- `docs/etap-8l.md` – etap 8L (Laboratorium wyglądu): decyzje, jak uruchomić, dziennik;
+  `docs/design/prosby-ukladu.md` – prośby o zmiany układu dopisywane przyciskiem „Notatka do elementu” (powstaje przy pierwszej).
 - `docs/etap-4w.md` – etap 4W: pełne polecenie, ustalenia, kroki W1–W5, postęp i dziennik decyzji.
 - `docs/design/` – materiały do etapu 4W (nowy wygląd): `specyfikacja_wizualna.md`
   i wzór ekranu głównego `wzor-ekran-glowny.jpeg`.
@@ -94,10 +97,22 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   `Przycisk` / `PrzyciskPliku`, `Karta`, `Chip`, `ChipStatusu`, `ChipyWyboru`, `PrzelacznikSegmentowy`,
   `PigulkaWyboru` (pigułka z listą rozwijaną), `Okno` (szczegóły nad ekranem).
 - Nowe ekrany tylko z komponentów wspólnych, bez kolorów na sztywno.
-- **Ustawienia zostają w starym wyglądzie** (decyzja właściciela) – ich restyling dopiero w etapie 8. Ich style to
-  `index.css` (nic tam nie dodajemy) i tokeny „tymczasowe” w `tokeny.css`.
-- Manifest i `index.html` (`%KOLOR_PWA%`) dostają kolor `--tlo-brzeg` z tokenów podczas builda.
-  Wyjątek od obu zasad powyżej: Ustawienia.
+- **Ustawienia zostają w starym wyglądzie** (decyzja właściciela) – ich restyling dopiero w etapie 8. Od 8L (krok L4)
+  ich style (klasy `w-us-…`: Ustawienia, Pasek stanu, Strefa ryzyka) są w `komponenty.css` (sekcja na końcu pliku),
+  na tokenach, więc Laboratorium może je edytować. `index.css` ma tylko style bazowe (reset, tło, `h1`/`h2`) – nic tam nie dodajemy.
+- Rozmiary tekstu, odstępy, wysokości i zaokrąglenia powtarzane w wielu klasach to tokeny w `tokeny.css`
+  (`--rozmiar-…`, `--odstep…`, `--wysokosc-…`, `--promien-…`); nowy token trzeba opisać w `src/lab/tokenyMeta.ts` (pilnuje tego test).
+- Każdy ekran ma klasę na korzeniu (`w-start`, `w-ekran-historia`, `-nowa-gra`, `-gra`, `-wyniki`, `-ustawienia`) – na niej opiera
+  się zakres „tylko na tym ekranie” w Laboratorium. Nowy ekran dostaje taką klasę w `<Ekran klasa="…">`.
+- Manifest i `index.html` (`%KOLOR_PWA%`) dostają kolor `--tlo-brzeg` z tokenów podczas builda. Logo i ikona to pliki
+  generowane z kolorów tokenów: po zmianie `czerwien`, `granat`, `bialy`, `tlo-*` uruchom `npm run logo` i `npm run ikony`.
+- **Laboratorium wyglądu (etap 8L):** `npm run lab` (to `vite --host`), adres `http://localhost:5173/remik-app/#lab`
+  (z iPhone'a: adres `Network` z terminala + `#lab`; Windows pyta o zaporę dla Node.js – „Sieci prywatne”). Działa tylko lokalnie
+  (kod pod `import.meta.env.DEV`, nie trafia do buildu) i **wyłącznie na fikcyjnych danych** (`src/lab/daneLab.ts`, baza w pamięci,
+  synchronizacja wyłączona, żadnych prawdziwych danych). Trzy zakładki: **Ekrany** (29+ scenariuszy w ramkach telefonu, lista w
+  `src/lab/scenariusze.ts`), **Tokeny** (zapis do `tokeny.css`), **Inspektor** (wskazanie elementu, edycja klasy `w-…` „wszędzie”
+  albo „tylko na tym ekranie”, zapis do `komponenty.css`; „Notatka do elementu” dla zmian struktury). Zapis tylko z `localhost`,
+  zawsze z listą zmian; cofanie = `git checkout`. Kolory w inspektorze tylko z tokenów. Szczegóły: [`docs/etap-8l.md`](docs/etap-8l.md).
 - Świadome odstępstwa od specyfikacji: [`docs/etap-4w.md`](docs/etap-4w.md), rozdz. 9.
 - Widoki przełącza `widok` w `App.tsx` – przed zmianą nawigacji pytaj.
 
@@ -378,3 +393,5 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
 6. Kreator statystyk (w tym filtr po okresie)
 7. Gra na wielu telefonach (role Admin / Gracz) + eksport CSV/JSON
 8. Dopieszczenie (wykresy, „Pobierz kopię”, poprawki wyglądu, w tym Ustawienia w nowym stylu)
+8L. Laboratorium wyglądu ✅ (L1 tablica ekranów, L2 panel tokenów, L3 inspektor, L4 porządki; `docs/etap-8l.md`) –
+   narzędzie do zmian wyglądu przez właściciela; robione przed etapem 5.

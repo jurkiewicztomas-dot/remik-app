@@ -120,17 +120,17 @@ export default function Ustawienia({ onWroc }: Props) {
 
   return (
     <Ekran klasa="w-ekran-ustawienia">
-      <header className="naglowek">
+      <header className="w-us-naglowek">
         <h1>Ustawienia</h1>
-        <button type="button" className="przycisk" onClick={onWroc}>
+        <button type="button" className="w-us-przycisk" onClick={onWroc}>
           Wróć
         </button>
       </header>
 
-      <form className="formularz" onSubmit={onZapisz}>
+      <form className="w-us-formularz" onSubmit={onZapisz}>
         <h2>Połączenie z arkuszem</h2>
 
-        <label className="pole" htmlFor="adres-api">
+        <label className="w-us-pole" htmlFor="adres-api">
           Adres API
         </label>
         <input
@@ -146,17 +146,17 @@ export default function Ustawienia({ onWroc }: Props) {
           spellCheck={false}
           disabled={!wczytano}
         />
-        {uwaga && <p className="wynik uwaga">⚠️ {uwaga}</p>}
+        {uwaga && <p className="w-us-wynik w-us-wynik--uwaga">⚠️ {uwaga}</p>}
 
-        <label className="pole" htmlFor="klucz-api">
+        <label className="w-us-pole" htmlFor="klucz-api">
           Klucz
         </label>
-        <div className="pole-z-przyciskiem">
+        <div className="w-us-pole-z-przyciskiem">
           {/* type="text" + maskowanie w CSS: iPhone nie proponuje zapisania „hasła” w pęku kluczy */}
           <input
             id="klucz-api"
             type="text"
-            className={pokazKlucz ? undefined : 'zamaskowane'}
+            className={pokazKlucz ? undefined : 'w-us-zamaskowane'}
             value={klucz}
             onChange={(e) => setKlucz(e.target.value)}
             autoComplete="off"
@@ -165,37 +165,37 @@ export default function Ustawienia({ onWroc }: Props) {
             spellCheck={false}
             disabled={!wczytano}
           />
-          <button type="button" className="przycisk drugi" onClick={() => setPokazKlucz((p) => !p)}>
+          <button type="button" className="w-us-przycisk w-us-przycisk--drugi" onClick={() => setPokazKlucz((p) => !p)}>
             {pokazKlucz ? 'Ukryj' : 'Pokaż'}
           </button>
         </div>
 
-        <div className="przyciski">
-          <button type="submit" className="przycisk" disabled={!wczytano || trwa}>
+        <div className="w-us-przyciski">
+          <button type="submit" className="w-us-przycisk" disabled={!wczytano || trwa}>
             Zapisz
           </button>
           <button
             type="button"
-            className="przycisk drugi"
+            className="w-us-przycisk w-us-przycisk--drugi"
             onClick={sprawdz}
             disabled={!wczytano || trwa || !adres.trim() || !klucz.trim()}
           >
             {trwa ? 'Łączę…' : 'Sprawdź połączenie'}
           </button>
         </div>
-        <p className="podpowiedz">„Sprawdź połączenie” najpierw zapisuje wpisane dane.</p>
+        <p className="w-us-podpowiedz">„Sprawdź połączenie” najpierw zapisuje wpisane dane.</p>
 
-        {komunikat && <p className="komunikat">{komunikat}</p>}
+        {komunikat && <p className="w-us-komunikat">{komunikat}</p>}
 
         {polaczenie.rodzaj === 'ok' && (
           <>
-            <p className="wynik ok">
+            <p className="w-us-wynik w-us-wynik--ok">
               ✅ Połączono z arkuszem „{polaczenie.wynik.arkusz}”.
               <br />
               Różnica zegarów: {czasTrwania(polaczenie.wynik.roznicaZegarowMs)}.
             </p>
             {czyOstrzecOZegarze(polaczenie.wynik.roznicaZegarowMs) && (
-              <p className="wynik uwaga">
+              <p className="w-us-wynik w-us-wynik--uwaga">
                 ⚠️ Zegar telefonu {kierunek(polaczenie.wynik.roznicaZegarowMs)} o{' '}
                 {czasTrwania(polaczenie.wynik.roznicaZegarowMs)} względem serwera. Włącz w telefonie
                 Ustawienia → Ogólne → Data i czas → Ustaw automatycznie.
@@ -203,35 +203,35 @@ export default function Ustawienia({ onWroc }: Props) {
             )}
           </>
         )}
-        {polaczenie.rodzaj === 'blad' && <p className="wynik blad">❌ {polaczenie.komunikat}</p>}
+        {polaczenie.rodzaj === 'blad' && <p className="w-us-wynik w-us-wynik--blad">❌ {polaczenie.komunikat}</p>}
       </form>
 
-      <section className="formularz">
+      <section className="w-us-formularz">
         <h2>Synchronizacja</h2>
         <PasekStanu />
-        <div className="przyciski">
-          <button type="button" className="przycisk drugi" onClick={() => void wyslijTeraz()} disabled={sync.wysylanie}>
+        <div className="w-us-przyciski">
+          <button type="button" className="w-us-przycisk w-us-przycisk--drugi" onClick={() => void wyslijTeraz()} disabled={sync.wysylanie}>
             {sync.wysylanie ? 'Wysyłam…' : 'Wyślij teraz'}
           </button>
           <button
             type="button"
-            className="przycisk drugi"
+            className="w-us-przycisk w-us-przycisk--drugi"
             onClick={() => void pobierzZArkusza()}
             disabled={sync.pobieranie || !sync.skonfigurowano}
           >
             {sync.pobieranie ? 'Pobieram…' : 'Pobierz z arkusza'}
           </button>
           {sync.bledow > 0 && (
-            <button type="button" className="przycisk drugi" onClick={() => void ponowBledne()}>
+            <button type="button" className="w-us-przycisk w-us-przycisk--drugi" onClick={() => void ponowBledne()}>
               Ponów błędne ({sync.bledow})
             </button>
           )}
         </div>
         {sync.bledne.length > 0 && (
-          <ul className="bledy-kolejki">
+          <ul className="w-us-bledy-kolejki">
             {sync.bledne.map((w) => (
               <li key={w.seq}>
-                <span className="kod">
+                <span className="w-us-kod">
                   {w.tabela} · {w.rekordId}
                 </span>
                 <br />
@@ -242,20 +242,20 @@ export default function Ustawienia({ onWroc }: Props) {
           </ul>
         )}
         {sync.ostatniePobranie && (
-          <p className="podpowiedz">
+          <p className="w-us-podpowiedz">
             Ostatnie pobranie ({dataICzas(sync.ostatniePobranie.czas)}): nowe {sync.ostatniePobranie.nowe},
             zaktualizowane {sync.ostatniePobranie.zaktualizowane}, bez zmian {sync.ostatniePobranie.bezZmian}.
           </p>
         )}
         {sync.ostatniePobranie && sync.ostatniePobranie.pominiete.length > 0 && (
-          <ul className="bledy-kolejki">
+          <ul className="w-us-bledy-kolejki">
             <li>
               Pominięto {sync.ostatniePobranie.pominiete.length} wierszy z arkusza, których nie da się bezpiecznie
               odczytać:
             </li>
             {sync.ostatniePobranie.pominiete.slice(0, 5).map((w, i) => (
               <li key={i}>
-                <span className="kod">
+                <span className="w-us-kod">
                   {w.tabela} · {w.id}
                 </span>
                 <br />
@@ -264,15 +264,15 @@ export default function Ustawienia({ onWroc }: Props) {
             ))}
           </ul>
         )}
-        <p className="podpowiedz">
+        <p className="w-us-podpowiedz">
           Zmiany wysyłają się same: po zapisie, po powrocie internetu i po powrocie do aplikacji. Nowy, pusty
           telefon pobiera dane z arkusza sam, po wpisaniu adresu i klucza.
         </p>
       </section>
 
-      <section className="formularz">
+      <section className="w-us-formularz">
         <h2>To urządzenie</h2>
-        <dl className="informacje">
+        <dl className="w-us-informacje">
           <dt>Ostatnie połączenie</dt>
           <dd>{ostatni ? `„${ostatni.arkusz}”, ${dataICzas(ostatni.czas)}` : 'jeszcze nie było'}</dd>
           <dt>Pamięć trwała</dt>
@@ -286,7 +286,7 @@ export default function Ustawienia({ onWroc }: Props) {
                   : 'nieobsługiwana przez przeglądarkę'}
           </dd>
           <dt>ID urządzenia</dt>
-          <dd className="kod">{urzadzenie ?? '…'}</dd>
+          <dd className="w-us-kod">{urzadzenie ?? '…'}</dd>
         </dl>
       </section>
 
@@ -300,7 +300,7 @@ export default function Ustawienia({ onWroc }: Props) {
         }}
       />
 
-      <footer className="wersja">
+      <footer className="w-us-wersja">
         wersja {__APP_VERSION__} · {__APP_COMMIT__}
       </footer>
     </Ekran>

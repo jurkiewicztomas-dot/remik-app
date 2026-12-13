@@ -15,7 +15,7 @@ export default function PasekStanu() {
 
   if (!stan.skonfigurowano) {
     return (
-      <div className="pasek ostrzezenie">
+      <div className="w-us-pasek w-us-pasek--ostrzezenie">
         <span>
           Nie połączono z arkuszem
           {stan.czeka > 0 ? ` – zmiany czekają: ${stan.czeka}` : ''}.
@@ -27,8 +27,8 @@ export default function PasekStanu() {
   const problem = stan.bledow > 0 || stan.ostatniBlad !== null || stan.bladPobierania !== null
   const wszystkoWyslane = stan.czeka === 0 && stan.bledow === 0
   return (
-    <div className={`pasek${problem ? ' blad' : ''}`}>
-      <div className="pasek-linia">
+    <div className={`w-us-pasek${problem ? ' w-us-pasek--blad' : ''}`}>
+      <div className="w-us-pasek-linia">
         <span>Arkusz: {stan.arkusz ? `„${stan.arkusz}”` : '—'}</span>
         <span>
           {stan.wysylanie ? 'wysyłam… ' : ''}
@@ -37,9 +37,9 @@ export default function PasekStanu() {
         </span>
         {stan.bledow > 0 && <span>błędy: {stan.bledow}</span>}
       </div>
-      {stan.pobieranie && <div className="pasek-linia">Pobieram dane z arkusza…</div>}
-      {stan.ostatniBlad && <div className="pasek-blad">⚠️ {stan.ostatniBlad}</div>}
-      {stan.bladPobierania && <div className="pasek-blad">⚠️ Pobieranie: {stan.bladPobierania}</div>}
+      {stan.pobieranie && <div className="w-us-pasek-linia">Pobieram dane z arkusza…</div>}
+      {stan.ostatniBlad && <div className="w-us-pasek-blad">⚠️ {stan.ostatniBlad}</div>}
+      {stan.bladPobierania && <div className="w-us-pasek-blad">⚠️ Pobieranie: {stan.bladPobierania}</div>}
     </div>
   )
 }

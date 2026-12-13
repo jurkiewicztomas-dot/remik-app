@@ -177,6 +177,27 @@ export const SCENARIUSZE: Scenariusz[] = [
   // --- Ustawienia ---
   { id: 'ustawienia', ekran: 'Ustawienia', tytul: 'Skonfigurowane', widok: 'ustawienia', dane: WTOKU, sync: 'kolejka' },
   { id: 'ustawienia-bledy', ekran: 'Ustawienia', tytul: 'Błędy w kolejce', widok: 'ustawienia', dane: WTOKU, sync: 'bledy' },
+  { id: 'ustawienia-blad-sync', ekran: 'Ustawienia', tytul: 'Błąd synchronizacji', widok: 'ustawienia', dane: WTOKU, sync: 'blad' },
+  {
+    id: 'ustawienia-strefa',
+    ekran: 'Ustawienia',
+    tytul: 'Strefa ryzyka: potwierdzenie',
+    widok: 'ustawienia',
+    dane: WTOKU,
+    sync: 'ok',
+    kroki: [{ tekst: 'Wyczyść dane z telefonu' }],
+    przewinNaDol: true,
+  },
+  {
+    id: 'ustawienia-strefa-blokada',
+    ekran: 'Ustawienia',
+    tytul: 'Strefa ryzyka: blokada (niewysłane zmiany)',
+    widok: 'ustawienia',
+    dane: WTOKU,
+    sync: 'kolejka',
+    kroki: [{ tekst: 'Wyczyść dane z telefonu' }],
+    przewinNaDol: true,
+  },
   { id: 'ustawienia-nie-polaczono', ekran: 'Ustawienia', tytul: 'Nie połączono', widok: 'ustawienia', dane: WTOKU, sync: 'nieskonfigurowane' },
 ]
 

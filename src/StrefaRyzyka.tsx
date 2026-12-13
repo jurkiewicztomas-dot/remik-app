@@ -49,35 +49,35 @@ export default function StrefaRyzyka({ onWyczyszczono }: Props) {
   const anuluj = () => setEtap({ r: 'spoczynek' })
 
   return (
-    <section className="formularz strefa-ryzyka">
+    <section className="w-us-formularz w-us-strefa-ryzyka">
       <h2>Strefa ryzyka</h2>
 
       {etap.r === 'spoczynek' && (
         <>
-          <p className="podpowiedz">
+          <p className="w-us-podpowiedz">
             Usuwa z telefonu gry, graczy i kolejkę oraz adres API i klucz. Dane w arkuszu zostają nietknięte.
           </p>
-          <div className="przyciski">
-            <button type="button" className="przycisk niebezpieczny" onClick={zacznij}>
+          <div className="w-us-przyciski">
+            <button type="button" className="w-us-przycisk w-us-przycisk--niebezpieczny" onClick={zacznij}>
               Wyczyść dane z telefonu…
             </button>
           </div>
         </>
       )}
 
-      {etap.r === 'sprawdzam' && <p className="komunikat">Wysyłam zmiany do arkusza i sprawdzam kolejkę…</p>}
+      {etap.r === 'sprawdzam' && <p className="w-us-komunikat">Wysyłam zmiany do arkusza i sprawdzam kolejkę…</p>}
 
       {etap.r === 'potwierdz' && (
         <>
-          <p className="komunikat">
+          <p className="w-us-komunikat">
             Wszystkie zmiany dotarły do arkusza. Usunąć dane z telefonu oraz adres API i klucz? Dane z arkusza
             odzyskasz, wpisując adres i klucz ponownie.
           </p>
-          <div className="przyciski">
-            <button type="button" className="przycisk niebezpieczny" onClick={() => wyczysc(false)}>
+          <div className="w-us-przyciski">
+            <button type="button" className="w-us-przycisk w-us-przycisk--niebezpieczny" onClick={() => wyczysc(false)}>
               Tak, wyczyść
             </button>
-            <button type="button" className="przycisk drugi" onClick={anuluj}>
+            <button type="button" className="w-us-przycisk w-us-przycisk--drugi" onClick={anuluj}>
               Anuluj
             </button>
           </div>
@@ -86,11 +86,11 @@ export default function StrefaRyzyka({ onWyczyszczono }: Props) {
 
       {etap.r === 'zablokowane' && (
         <>
-          <p className="wynik blad">
+          <p className="w-us-wynik w-us-wynik--blad">
             ⛔ W kolejce jest {etap.wKolejce} niewysłanych zmian. Nie dotarły do arkusza i po wyczyszczeniu
             przepadną. Najpierw spróbuj je wysłać („Wyślij teraz”, „Ponów błędne”) i sprawdź połączenie.
           </p>
-          <label className="pole" htmlFor="slowo-usun">
+          <label className="w-us-pole" htmlFor="slowo-usun">
             Jeśli mimo to chcesz je utracić, wpisz {SLOWO_POTWIERDZENIA}:
           </label>
           <input
@@ -103,31 +103,31 @@ export default function StrefaRyzyka({ onWyczyszczono }: Props) {
             autoCorrect="off"
             spellCheck={false}
           />
-          <div className="przyciski">
+          <div className="w-us-przyciski">
             <button
               type="button"
-              className="przycisk niebezpieczny"
+              className="w-us-przycisk w-us-przycisk--niebezpieczny"
               disabled={!czyPotwierdzenieUsuniecia(slowo)}
               onClick={() => wyczysc(true)}
             >
               Wyczyść mimo to
             </button>
-            <button type="button" className="przycisk drugi" onClick={anuluj}>
+            <button type="button" className="w-us-przycisk w-us-przycisk--drugi" onClick={anuluj}>
               Anuluj
             </button>
           </div>
         </>
       )}
 
-      {etap.r === 'czyszcze' && <p className="komunikat">Czyszczę…</p>}
+      {etap.r === 'czyszcze' && <p className="w-us-komunikat">Czyszczę…</p>}
 
       {etap.r === 'gotowe' && (
         <>
-          <p className="wynik ok">
+          <p className="w-us-wynik w-us-wynik--ok">
             ✅ Wyczyszczono. Telefon jest jak nowy – wpisz adres API i klucz, żeby pobrać dane z arkusza.
           </p>
-          <div className="przyciski">
-            <button type="button" className="przycisk drugi" onClick={anuluj}>
+          <div className="w-us-przyciski">
+            <button type="button" className="w-us-przycisk w-us-przycisk--drugi" onClick={anuluj}>
               OK
             </button>
           </div>
@@ -136,9 +136,9 @@ export default function StrefaRyzyka({ onWyczyszczono }: Props) {
 
       {etap.r === 'blad' && (
         <>
-          <p className="wynik blad">❌ {etap.komunikat}</p>
-          <div className="przyciski">
-            <button type="button" className="przycisk drugi" onClick={anuluj}>
+          <p className="w-us-wynik w-us-wynik--blad">❌ {etap.komunikat}</p>
+          <div className="w-us-przyciski">
+            <button type="button" className="w-us-przycisk w-us-przycisk--drugi" onClick={anuluj}>
               OK
             </button>
           </div>
