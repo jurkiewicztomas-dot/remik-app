@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { FIGURY, oznaczDuplikaty, policzKarty, wartoscFigury } from './punktyKart.ts'
+import {
+  FIGURY,
+  czyMoznaZatwierdzic,
+  dodajKarte,
+  oznaczDuplikaty,
+  policzKarty,
+  potwierdzKarte,
+  usunKarte,
+  wartoscFigury,
+  zmienFigure,
+} from './punktyKart.ts'
 import type { Figura, Karta, Kolor } from './punktyKart.ts'
 
 const karta = (figura: Figura, kolor?: Kolor, niepewna = false): Karta => ({ figura, kolor, niepewna })
@@ -91,5 +101,36 @@ describe('duplikaty', () => {
 
   it('karta niepewna też może być oznaczona', () => {
     expect(oznaczDuplikaty([karta('6', 'karo'), karta('6', 'karo', true)])).toEqual([true, true])
+  })
+})
+
+describe('poprawianie listy', () => {
+  const start: Karta[] = [karta('6', 'pik', true), karta('K', 'kier')]
+
+  it('zmiana figury zdejmuje „?” i zostawia kolor; stara lista bez zmian', () => {
+    const nowa = zmienFigure(start, 0, '9')
+    expect(nowa[0]).toEqual({ figura: '9', kolor: 'pik', niepewna: false })
+    expect(nowa[1]).toBe(start[1])
+    expect(start[0].niepewna).toBe(true)
+  })
+
+  it('oznaczenie Jokera zdejmuje kolor', () => {
+    expect(zmienFigure(start, 1, 'JOKER')[1]).toEqual({ figura: 'JOKER', kolor: 'brak', niepewna: false })
+  })
+
+  it('potwierdzenie zdejmuje „?” i uwagę, figura zostaje', () => {
+    const zUwaga: Karta[] = [{ figura: '6', kolor: 'pik', niepewna: true, uwaga: '6 albo 9' }]
+    expect(potwierdzKarte(zUwaga, 0)).toEqual([{ figura: '6', kolor: 'pik', niepewna: false }])
+  })
+
+  it('usuwanie i dodawanie', () => {
+    expect(usunKarte(start, 0)).toEqual([start[1]])
+    expect(dodajKarte(start, 'A')[2]).toEqual({ figura: 'A', kolor: 'brak', niepewna: false })
+  })
+
+  it('zatwierdzić można tylko niepustą listę bez kart „?”', () => {
+    expect(czyMoznaZatwierdzic([])).toBe(false)
+    expect(czyMoznaZatwierdzic(start)).toBe(false)
+    expect(czyMoznaZatwierdzic(potwierdzKarte(start, 0))).toBe(true)
   })
 })

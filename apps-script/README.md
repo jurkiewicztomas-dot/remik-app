@@ -440,3 +440,13 @@ by została.
 
 Typowe błędy: „Nieznana akcja: karty” – brak nowej wersji (I3); „brak zgody” – I2; „HTTP 400 … credit
 balance” – brak środków na koncie Anthropic.
+
+### I5. Właściwy arkusz „Remik”
+
+Gdy próby na arkuszu TEST przejdą, powtórz **I1, I2 i I3** w arkuszu **Remik** (nie TEST). Bez tego
+przycisk 📷 na telefonie pokaże „Serwer: Nieznana akcja: karty”. Adres i klucz w telefonie się nie
+zmieniają. Kod do schowka (PowerShell w folderze projektu):
+
+```powershell
+Get-Content apps-script\remik-api.gs -Raw -Encoding utf8 | Set-Clipboard
+```

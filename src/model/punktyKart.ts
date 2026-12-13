@@ -13,6 +13,8 @@ export interface Karta {
   kolor?: Kolor
   /** Odczyt do sprawdzenia („?”) – nie wlicza się do sumy, dopóki użytkownik go nie poprawi */
   niepewna: boolean
+  /** Krótkie wyjaśnienie przy karcie niepewnej, np. „6 albo 9” */
+  uwaga?: string
 }
 
 /** Od tylu kart na liście doliczana jest dopłata */
@@ -81,3 +83,29 @@ export function oznaczDuplikaty(karty: Karta[]): boolean[] {
     return klucz !== null && liczby.get(klucz)! > 1
   })
 }
+
+// --- poprawianie listy przez użytkownika (okno „Karty do poprawy”) ---------------------------------
+// Każda funkcja zwraca nową listę – starej nie zmienia.
+
+const podmien = (karty: Karta[], nr: number, zmien: (k: Karta) => Karta) => karty.map((k, i) => (i === nr ? zmien(k) : k))
+
+/** Wybór figury (także Joker) to poprawka użytkownika – karta przestaje być niepewna. Joker nie ma koloru. */
+export function zmienFigure(karty: Karta[], nr: number, figura: Figura): Karta[] {
+  return podmien(karty, nr, (k) => ({ figura, kolor: figura === 'JOKER' ? 'brak' : k.kolor, niepewna: false }))
+}
+
+/** „Dobrze” przy karcie niepewnej: odczyt się zgadza */
+export function potwierdzKarte(karty: Karta[], nr: number): Karta[] {
+  return podmien(karty, nr, (k) => ({ figura: k.figura, kolor: k.kolor, niepewna: false }))
+}
+
+export const usunKarte = (karty: Karta[], nr: number): Karta[] => karty.filter((_, i) => i !== nr)
+
+/** Karta dodana ręcznie: bez koloru, więc nie jest oznaczana jako duplikat (poza Jokerem) */
+export const dodajKarte = (karty: Karta[], figura: Figura): Karta[] => [
+  ...karty,
+  { figura, kolor: 'brak', niepewna: false },
+]
+
+/** ZATWIERDŹ: lista niepusta i bez kart „?” (inaczej suma byłaby zaniżona) */
+export const czyMoznaZatwierdzic = (karty: Karta[]): boolean => karty.length > 0 && karty.every((k) => !k.niepewna)

@@ -107,8 +107,11 @@ Zasady serwera przy `zapisz`:
   wyjątków sieci (mogłyby zawierać klucz). Zdjęcie dostaje Anthropic i przetwarza według własnych zasad.
 - Błąd po odpowiedzi modelu (odmowa, ucięcie, zły format, brak kart) też ma `zuzycie` – takie zapytanie
   kosztuje.
-- Do czasu przycisku w aplikacji (4K-3): próba z komputera `npm run test-karty`
-  (`apps-script/README.md`, sekcja I).
+- Aplikacja: przed wysłaniem zmniejsza zdjęcie (dłuższy bok 1600 px, JPEG), czeka na odpowiedź do 90 s,
+  a odpowiedź o innym kształcie niż wyżej traktuje jako błąd. Zapytanie nie idzie przez kolejkę –
+  bez sieci przycisk 📷 jest nieaktywny. „Spróbuj ponownie” wysyła to samo zdjęcie jeszcze raz
+  (liczy się do limitu).
+- Próba z komputera: `npm run test-karty` (`apps-script/README.md`, sekcja I).
 
 ### Jak aplikacja ocenia odpowiedź
 

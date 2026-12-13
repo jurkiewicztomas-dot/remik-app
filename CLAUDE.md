@@ -58,7 +58,10 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
   `silnik.ts`: `policzStatystyki`, `skrot.ts`: remis „+N”, `forma.ts`: forma z 3 gier i trend, `rozdawanie.ts`: „gdy rozdawał”, `comeback.ts`: comebacki, `pojedynki.ts`: bilans każdy z każdym, `pulpit.ts`: dane kafelków pulpitu, `zakres.ts`: chipy grup, linia o zbiorze i losowanie ciekawostki, `rekordyGier.ts`: rekordy jednej gry (w tym długość), `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale filtra „Miejsce”, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
   `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
-- `src/model/punktyKart.ts` – punkty karne z listy kart: suma, dopłata od 13 kart, duplikaty (etap 4K).
+- `src/model/punktyKart.ts` – punkty karne z listy kart: suma, dopłata od 13 kart, duplikaty i poprawianie
+  listy (etap 4K).
+- `src/KartyZeZdjecia.tsx` – okno „Karty do poprawy” nad ekranem gry; `src/zdjecie.ts` – zmniejszanie
+  zdjęcia; `src/useInternet.ts` – czy jest sieć (przycisk 📷).
 - `src/Statystyki.tsx` – ekran „Wyniki” (chipy grup, pigułka „Miejsce”, przełączanie podekranów; domyślna
   grupa = grupa ostatniej gry); `src/Pulpit.tsx` – ranking z formą, kafelki, linki; `src/TabelaGraczy.tsx` –
   ekran Porównanie; `src/KartaGracza.tsx` – Karta gracza;
@@ -348,19 +351,23 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
 
 ## Liczenie punktów ze zdjęcia kart (etap 4K)
 
-Cel: zdjęcie wachlarza → lista kart → poprawka → suma w polu punktów gracza. Gotowe: tylko logika
-(4K-1, `src/model/punktyKart.ts`) i akcja API `karty` (4K-2); interfejsu jeszcze nie ma.
+Cel: zdjęcie wachlarza → lista kart → poprawka → suma w polu punktów gracza. Gotowe: logika (4K-1),
+akcja API `karty` (4K-2) i interfejs (4K-3, 0.17.1); zostało sprawdzenie na iPhonie i zamknięcie (4K-4).
 
 - Punkty kart: 2–10 wg figury, J / Q / K = 10, As = 11, Joker = 30.
 - Co najmniej 13 kart na zatwierdzonej liście: suma = punkty z kart + 50.
 - Status rundy wynika wyłącznie z liczby punktów (`statusZPunktow`) – przy statusie nic się nie dolicza.
 - Sumę i dopłatę liczy **kod aplikacji**, nie model.
 - Karta niepewna („?”) nie wlicza się do sumy, dopóki użytkownik jej nie poprawi; liczy się do 13 kart.
-  Dopóki na liście jest karta „?”, ZATWIERDŹ jest zablokowane (do zrobienia w 4K-3).
+  Dopóki na liście jest karta „?”, ZATWIERDŹ jest zablokowane. „?” znika po zmianie figury, „Joker” albo
+  „Dobrze”.
 - Duplikaty (ta sama figura i kolor) tylko oznaczamy, nigdy nie usuwamy – w grze są powtarzające się
   karty. Dwa Jokery też są oznaczane; zwykła karta bez znanego koloru nie.
 - Zdjęć nie zapisujemy (aplikacja, Apps Script, logi). Ręczne wpisywanie punktów zostaje i działa
   offline; przycisk 📷 jest nieaktywny bez sieci.
+- Interfejs: 📷 przy polu punktów (nowa runda i poprawka) → telefon zmniejsza zdjęcie (dłuższy bok
+  1600 px, JPEG) → okno (`Okno`, bez zmiany widoku w `App.tsx`; dotknięcie tła go nie zamyka). ZATWIERDŹ
+  tylko wpisuje sumę do pola – rundę nadal zapisuje „Zapisz”.
 - Apps Script, akcja `karty`: `claude-sonnet-5-5`, effort medium, prompt zatwierdzony przez właściciela
   (nie zmieniać bez uzgodnienia), **bez modelu zapasowego**, JPEG do 2 MB, limit **30 zdjęć dziennie**.
   Klucz Claude tylko we właściwości skryptu `ANTHROPIC_API_KEY`. Szczegóły: `docs/synchronizacja.md`,
@@ -407,8 +414,9 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    w `docs/etap-4w.md`. Po nim etap 4K, potem **etap 5** (zarządzanie grupami).
 
 4K. Punkty karne ze zdjęcia kart (w toku). Kroki: 4K-1 logika punktacji ✅ (bez zmian widocznych),
-   4K-2 Apps Script (API Claude) ✅ (próba na
-   arkuszu TEST przeszła; w arkuszu „Remik” jeszcze niewdrożone), 4K-3 interfejs, 4K-4 zamknięcie. Każdy krok po „OK” właściciela.
+   4K-2 Apps Script (API Claude) ✅ (próba na arkuszu TEST przeszła), 4K-3 interfejs ✅ (0.17.1; czeka na
+   sprawdzenie na iPhonie, w arkuszu „Remik” trzeba wdrożyć skrypt – `apps-script/README.md`, I5),
+   4K-4 zamknięcie. Każdy krok po „OK” właściciela.
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)
