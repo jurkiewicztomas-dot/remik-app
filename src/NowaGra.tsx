@@ -95,7 +95,7 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
   }
 
   return (
-    <Ekran>
+    <Ekran klasa="w-ekran-nowa-gra">
       <NaglowekPodstrony tytul="Nowa gra" onWroc={onWroc} wsteczWylaczony={zapisuje} />
 
       {grupy.length === 0 ? (

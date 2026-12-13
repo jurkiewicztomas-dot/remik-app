@@ -80,7 +80,7 @@ function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) 
   const tabela = bezPassow ? bezSekcji(wyniki.tabela, 'passy') : wyniki.tabela
 
   return (
-    <Ekran>
+    <Ekran klasa="w-ekran-wyniki">
       <NaglowekPodstrony tytul="Wyniki" onWroc={podekran === 'pulpit' ? onWroc : () => otworz('pulpit')} />
 
       <div className="w-wyniki">

@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NAZWA_KANALU } from './kanal.ts'
 import type { Wiadomosc } from './kanal.ts'
+import Inspektor from './Inspektor.tsx'
 import PanelTokenow from './PanelTokenow.tsx'
 import { DOMYSLNE, SCENARIUSZE } from './scenariusze.ts'
 import type { Scenariusz } from './scenariusze.ts'
+import { useInspektor } from './useInspektor.ts'
 import { URZADZENIA, adresRamki, znajdzUrzadzenie } from './urzadzenia.ts'
 import type { Urzadzenie } from './urzadzenia.ts'
 
@@ -28,8 +30,19 @@ function odczytaj(): Ustawienia {
 }
 
 /** Jedna ramka: telefon z ekranem w środku, przeskalowany do wygodnego rozmiaru */
-function Ramka({ sc, u, skala, strefy }: { sc: Scenariusz; u: Urzadzenie; skala: number; strefy: boolean }) {
+interface RamkaProps {
+  sc: Scenariusz
+  u: Urzadzenie
+  skala: number
+  strefy: boolean
+  onZaladowano: (id: string, iframe: HTMLIFrameElement) => void
+  onUsunieto: (id: string) => void
+}
+
+function Ramka({ sc, u, skala, strefy, onZaladowano, onUsunieto }: RamkaProps) {
   const [odswiezenie, setOdswiezenie] = useState(0)
+  // Wyrejestrowanie dopiero przy zniknięciu ramki z tablicy; ↻ wymienia tylko iframe (onLoad podpina nowy dokument)
+  useEffect(() => () => onUsunieto(sc.id), [onUsunieto, sc.id])
   return (
     <figure className="lab-ramka">
       <figcaption>
@@ -48,6 +61,7 @@ function Ramka({ sc, u, skala, strefy }: { sc: Scenariusz; u: Urzadzenie; skala:
         >
           <iframe
             key={odswiezenie}
+            onLoad={(e) => onZaladowano(sc.id, e.currentTarget)}
             title={`${sc.ekran}: ${sc.tytul}`}
             src={adresRamki(sc.id, u)}
             width={u.szer}
@@ -100,7 +114,8 @@ export default function Tablica() {
 function TablicaKomputer() {
   const [ust, setUst] = useState(odczytaj)
   const u = znajdzUrzadzenie(ust.urzadzenie)
-  const [zakladka, setZakladka] = useState<'ekrany' | 'tokeny'>('ekrany')
+  const [zakladka, setZakladka] = useState<'ekrany' | 'tokeny' | 'inspektor'>('ekrany')
+  const inspektor = useInspektor()
   const [nadpisania, setNadpisania] = useState<Record<string, string>>({})
 
   // Niezapisane wartości tokenów jadą do wszystkich ramek (i okien ↗); ramka dopiero co załadowana prosi o aktualny stan
@@ -180,8 +195,12 @@ function TablicaKomputer() {
             <button type="button" role="tab" aria-selected={zakladka === 'tokeny'} onClick={() => setZakladka('tokeny')}>
               Tokeny{Object.keys(nadpisania).length > 0 && <span className="lab-kropka" title="Są niezapisane zmiany" />}
             </button>
+            <button type="button" role="tab" aria-selected={zakladka === 'inspektor'} onClick={() => setZakladka('inspektor')}>
+              Inspektor{inspektor.edycje.length > 0 && <span className="lab-kropka" title="Są niezapisane zmiany" />}
+            </button>
           </div>
           {zakladka === 'tokeny' && <PanelTokenow nadpisania={nadpisania} onNadpisania={setNadpisania} />}
+          {zakladka === 'inspektor' && <Inspektor key={inspektor.wybor?.numer ?? 0} stan={inspektor} />}
           {zakladka === 'ekrany' && grupy.map(([ekran, lista]) => {
             const ids = lista.map((s) => s.id)
             const wszystkie = ids.every((id) => ust.wybrane.includes(id))
@@ -206,7 +225,7 @@ function TablicaKomputer() {
         <main className="lab-ramki">
           {widoczne.length === 0 && <p>Zaznacz ekrany na liście po lewej.</p>}
           {widoczne.map((s) => (
-            <Ramka key={s.id} sc={s} u={u} skala={ust.skala} strefy={ust.strefy} />
+            <Ramka key={s.id} sc={s} u={u} skala={ust.skala} strefy={ust.strefy} onZaladowano={inspektor.naZaladowano} onUsunieto={inspektor.naUsunieto} />
           ))}
         </main>
       </div>

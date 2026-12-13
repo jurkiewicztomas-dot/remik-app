@@ -72,7 +72,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
 
   if ('blad' in widok) {
     return (
-      <Ekran>
+      <Ekran klasa="w-ekran-gra">
         <NaglowekPodstrony tytul="Gra" onWroc={onWroc} />
         <p className="w-pusto">{widok.blad}</p>
       </Ekran>
@@ -174,7 +174,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
   }
 
   return (
-    <Ekran>
+    <Ekran klasa="w-ekran-gra">
       <NaglowekPodstrony
         tytul={[dataPL(widok.gra.data), widok.lokalizacja].filter(Boolean).join(' · ')}
         onWroc={onWroc}

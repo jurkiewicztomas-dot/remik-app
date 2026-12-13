@@ -48,7 +48,7 @@ export default function Historia({
   const grupy = dane ? [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')) : []
 
   return (
-    <Ekran>
+    <Ekran klasa="w-ekran-historia">
       <NaglowekPodstrony
         tytul="Historia"
         onWroc={onWroc}

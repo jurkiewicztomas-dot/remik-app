@@ -119,7 +119,7 @@ export default function Ustawienia({ onWroc }: Props) {
   const trwa = polaczenie.rodzaj === 'trwa'
 
   return (
-    <Ekran>
+    <Ekran klasa="w-ekran-ustawienia">
       <header className="naglowek">
         <h1>Ustawienia</h1>
         <button type="button" className="przycisk" onClick={onWroc}>

@@ -360,3 +360,109 @@ body.lab-body {
 .lab-blad {
   color: #ff8a80;
 }
+
+/* Inspektor */
+.lab-panel .lab-aktywny {
+  background: #b36b00;
+  border-color: #ffb020;
+}
+
+.lab-podpis {
+  margin: 6px 0;
+  color: #c4c7cc;
+}
+
+.lab-sciezka {
+  margin: 6px 0 10px;
+  padding: 0;
+  font-size: 12px;
+  list-style: none;
+}
+
+.lab-sciezka li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.lab-sciezka--biezacy {
+  background: #26303d;
+}
+
+.lab-tag {
+  color: #8a9099;
+}
+
+.lab-brak {
+  color: #6b7078;
+  font-style: italic;
+}
+
+.lab-panel .lab-klasa {
+  padding: 1px 6px;
+  font: 11px ui-monospace, Consolas, monospace;
+  border-radius: 10px;
+}
+
+.lab-panel .lab-klasa--wybrana {
+  background: #3b6ea8;
+  border-color: #5b8fcb;
+}
+
+.lab-zakres {
+  margin: 8px 0;
+  padding: 6px 8px;
+  border: 1px solid #333;
+  border-radius: 6px;
+}
+
+.lab-zakres label {
+  display: block;
+  padding: 2px 0;
+}
+
+.lab-probka {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background-image: conic-gradient(#555 25%, #888 0 50%, #555 0 75%, #888 0);
+  background-size: 8px 8px;
+  border: 1px solid #666;
+  border-radius: 4px;
+}
+
+.lab-pole-wiersz select,
+.lab-pole-kolumna select {
+  flex: 1;
+  min-width: 0;
+}
+
+.lab-panel .lab-pole-wiersz select.lab-jednostka {
+  flex: none;
+  width: 62px;
+  margin-top: 0;
+}
+
+.lab-panel .lab-pole-wiersz input.lab-liczba {
+  flex: none;
+  width: 70px;
+}
+
+.lab-token .lab-przeslonieta {
+  color: #ffb020;
+}
+
+.lab-notatka {
+  width: 100%;
+  margin: 6px 0;
+  padding: 6px;
+  color: inherit;
+  font: inherit;
+  background: #101114;
+  border: 1px solid #444;
+  border-radius: 4px;
+  resize: vertical;
+}

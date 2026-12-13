@@ -8,8 +8,8 @@ Logika aplikacji (dane, synchronizacja, import, statystyki, nawigacja, treści) 
 | Krok | Zakres | Stan |
 |---|---|---|
 | L1 | Tablica ekranów (`#lab`) | ✅ sprawdzony przez właściciela (komputer i iPhone) |
-| L2 | Panel tokenów (+ nowe tokeny rozmiarów i odstępów) | zrobiony, czeka na sprawdzenie przez właściciela |
-| L3 | Inspektor elementów (+ klasy ekranów `w-ekran-…`) | – |
+| L2 | Panel tokenów (+ nowe tokeny rozmiarów i odstępów) | ✅ sprawdzony przez właściciela |
+| L3 | Inspektor elementów (+ klasy ekranów `w-ekran-…`) | zrobiony, czeka na sprawdzenie przez właściciela |
 | L4 | Porządki pod edytor (m.in. Ustawienia na klasy `w-`) | – |
 
 ## 2. Decyzje (z polecenia i z inwentaryzacji)
@@ -61,13 +61,39 @@ Logika aplikacji (dane, synchronizacja, import, statystyki, nawigacja, treści) 
   ekranu głównego, marginesy) zostają dla inspektora (L3).
 - Zależność dev: `postcss` (zapis tokenów).
 
-## 5. Scenariusze (29)
+## 5. Inspektor elementów (L3)
+
+- Zakładka „Inspektor”: **◎ Wskaż element** → klik w dowolną ramkę (w tym czasie ramki nie reagują na dotyk; jedno
+  wskazanie = jeden wybór). Panel pokazuje łańcuch elementów od `main.ekran` do klikniętego, a przy każdym jego klasy `w-…`
+  jako przyciski. Wybór klasy = „edytuję regułę `.klasa`”.
+- **Zakres:** „wszędzie (ta klasa)” = reguła `.klasa`; „tylko na tym ekranie” = `.w-ekran-NAZWA .klasa` (klasa ekranu
+  z korzenia ścieżki: `w-start`, `w-ekran-historia`, `-nowa-gra`, `-gra`, `-wyniki`, `-ustawienia`; dodane w 6 miejscach TSX).
+- **Właściwości (30):** kolor tekstu / tła / obwódki, grubość i styl obwódki, zaokrąglenie, cień, czcionka, rozmiar i
+  grubość tekstu, wyrównanie, padding i margin (4 strony), szerokość, wysokość, wysokość minimalna, gap, kierunek flex,
+  rozmieszczenie i wyrównanie, `order`. **Kolory tylko z tokenów** (zasada „bez kolorów na sztywno”; nowy kolor dodaje się
+  w zakładce Tokeny). Długości: własna wartość (px/rem/%/em) albo token (`--odstep`, `--rozmiar-…`, `--promien-…`).
+- **Podgląd na żywo** zmienia te same reguły, co zapis (CSSOM w każdej ramce, także załadowanej później). Cofanie przywraca
+  cały tekst reguły (`removeProperty` psuje skróty z `var()`, np. `background: var(--bialy)`).
+- **„Ustala ta / inna reguła”:** przy każdej właściwości panel pokazuje, która reguła naprawdę ją ustala (kaskada: `!important`,
+  specyficzność, kolejność). Gdy wygrywa inna, np. `.w-karta.w-kafelek`, jest przycisk „edytuj tę regułę”.
+- **Zapis:** „Zapisz…” → lista zmian (stara → nowa) → `komponenty.css`. Istniejąca deklaracja zmieniana w miejscu, brakująca
+  dopisywana na końcu reguły, brakująca reguła na końcu pliku pod nagłówkiem „Zmiany z Laboratorium wyglądu”.
+  Wybór reguły: ostatnia o tym selektorze, która ustawia właściwość, inaczej ostatnia (ta sama logika w przeglądarce i na
+  serwerze: `src/lab/wlasciwosci.ts`). Zapis „wszystko albo nic”; selektor tylko z `.w-…`/`.ekran`; właściwości i wartości z listy.
+  Logika: `scripts/lab-style.ts` (testy), endpoint `__lab/style` (te same zabezpieczenia co L2).
+- **Notatka do elementu:** dla zmian struktury (przeniesienie, nowy element). Dopisuje wpis (ekran, klasa ekranu, element,
+  napis, treść) do `docs/design/prosby-ukladu.md` (tworzony przy pierwszej notatce); `scripts/lab-notatka.ts`.
+- **Zmiana kolejności** to `order` (tylko dla dzieci kontenera flex/grid); przeniesienie do innego kontenera = notatka.
+- **Czego edytor nie dosięgnie:** Ustawienia, PasekStanu i StrefaRyzyka (klasy bez `w-` z `index.css`) – dopiero L4; style
+  w regułach `@media`; pseudoelementy (`::after`); stany `:hover`/`:disabled`.
+
+## 6. Scenariusze (29)
 
 Start ×7 (stany stopki, „dane się wczytują”), Historia ×3, Nowa gra ×3, Gra ×6 (w toku, poprawka, potwierdzenia
 zakończenia / cofnięcia / usunięcia, zakończona), Wyniki ×7 (pulpit, Karta gracza, Porównanie, Rekordy i passy,
 Pojedynki, okno szczegółów, brak gier), Ustawienia ×3. Nowy scenariusz = jeden wpis w `src/lab/scenariusze.ts`.
 
-## 6. Dziennik
+## 7. Dziennik
 
 - 12.12.2026: L1 zrobiony. Wszystkie 29 scenariuszy sprawdzone Playwrightem (bez błędów w konsoli, kroki
   skryptów działają); zmiana telefonu (iPhone / SE / Pro Max) aktualizuje ramki; zwykła aplikacja bez `#lab`
@@ -78,3 +104,10 @@ Pojedynki, okno szczegółów, brak gier), Ustawienia ×3. Nowy scenariusz = jed
   zachowaniem komentarzy; „Odrzuć”; zabezpieczenia endpointu (403 bez nagłówka, z obcego `Origin` i z adresu
   sieciowego; 400 dla niebezpiecznej wartości i nieznanego tokenu). Build, lint, 434 testy bez błędów; w `dist/` brak
   śladów laboratorium.
+- 13.12.2026: L2 sprawdzony przez właściciela.
+- 13.12.2026: L3 zrobiony. Sprawdzone Playwrightem: wskazanie elementu w ramce, wybór klasy, zmiana „wszędzie” widoczna w
+  innych ramkach, zakres „tylko ten ekran” (zmiana tylko w jednej ramce), wykrycie przesłaniającej reguły, odtworzenie
+  edycji po ↻ ramki, „Odrzuć” przywraca ramkę identycznie (porównanie obrazów), zapis zmiany i dopisania deklaracji
+  (minimalny diff), zapis nowej reguły na końcu pliku (podgląd po HMR zgodny z plikiem), notatka. Błędy znalezione i
+  poprawione w trakcie: cofanie przez `removeProperty` niszczyło skrót z `var()`; wyrejestrowanie ramek przy każdym renderze.
+  Build, lint, 460 testów bez błędów; w `dist/` brak śladów laboratorium (są tylko 5 klas `w-ekran-…`, bo to klasy aplikacji).
