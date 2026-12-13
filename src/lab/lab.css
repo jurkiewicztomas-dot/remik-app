@@ -1,0 +1,184 @@
+/* Style samego Laboratorium (narzędzie deweloperskie, nie część aplikacji) – dlatego tu wolno mieć kolory na sztywno.
+   Klasy z przedrostkiem „lab-”, żeby nie mieszały się ze stylami aplikacji. */
+body.lab-body {
+  background: #1d1f23;
+}
+
+.lab-tablica {
+  min-height: 100vh;
+  color: #e6e6e6;
+  font: 14px/1.4 system-ui, 'Segoe UI', sans-serif;
+}
+
+.lab-pasek {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 10px 16px;
+  background: #101114;
+  border-bottom: 1px solid #333;
+}
+
+.lab-uwaga {
+  margin-left: auto;
+  color: #9aa0a6;
+}
+
+.lab-uklad {
+  display: flex;
+  align-items: flex-start;
+}
+
+.lab-lista {
+  position: sticky;
+  top: 49px;
+  flex: 0 0 250px;
+  max-height: calc(100vh - 49px);
+  overflow-y: auto;
+  padding: 12px 16px;
+  border-right: 1px solid #333;
+}
+
+.lab-lista fieldset {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.lab-lista legend {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.lab-scenariusz {
+  display: block;
+  padding: 2px 0 2px 18px;
+  color: #c4c7cc;
+}
+
+.lab-ramki {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 16px;
+}
+
+.lab-ramka {
+  margin: 0;
+}
+
+.lab-ramka figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  max-width: 340px;
+}
+
+.lab-mini {
+  margin-left: auto;
+  padding: 0 8px;
+  color: inherit;
+  background: #2a2d33;
+  border: 1px solid #444;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Obudowa telefonu; skalowane jest wnętrze, a zewnętrzny div ma już przeskalowany rozmiar */
+.lab-telefon {
+  overflow: hidden;
+  border-radius: 30px;
+}
+
+.lab-telefon-wnetrze {
+  position: relative;
+  padding: 10px;
+  background: #000;
+  border-radius: 46px;
+  transform-origin: top left;
+}
+
+.lab-telefon iframe {
+  display: block;
+  border: 0;
+  border-radius: 36px;
+  background: #fff;
+}
+
+/* Uproszczone strefy bezpieczne: półprzezroczysty pas (tu iPhone zasłania treść) + wyspa i pasek „home” */
+.lab-strefy {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 36px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lab-strefa {
+  position: relative;
+  background: rgba(255, 60, 60, 0.22);
+}
+
+.lab-wyspa {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 120px;
+  height: 34px;
+  background: #000;
+  border-radius: 20px;
+  transform: translateX(-50%);
+}
+
+.lab-home {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 134px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 3px;
+  transform: translateX(-50%);
+}
+
+/* Błąd skryptu scenariusza widoczny w ramce */
+.lab-blad-kroku {
+  position: fixed;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  z-index: 100;
+  padding: 6px 8px;
+  color: #fff;
+  font: 12px system-ui, sans-serif;
+  background: #b81d18;
+  border-radius: 6px;
+}
+
+/* Widok listy na telefonie */
+.lab-telefon-lista {
+  padding: 16px;
+}
+
+.lab-telefon-lista a {
+  display: block;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  color: #e6e6e6;
+  text-decoration: none;
+  background: #2a2d33;
+  border-radius: 10px;
+}
+
+.lab-mini {
+  text-decoration: none;
+}
