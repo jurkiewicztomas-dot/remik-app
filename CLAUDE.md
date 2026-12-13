@@ -58,6 +58,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
   `silnik.ts`: `policzStatystyki`, `skrot.ts`: remis „+N”, `forma.ts`: forma z 3 gier i trend, `rozdawanie.ts`: „gdy rozdawał”, `comeback.ts`: comebacki, `pojedynki.ts`: bilans każdy z każdym, `pulpit.ts`: dane kafelków pulpitu, `zakres.ts`: chipy grup, linia o zbiorze i losowanie ciekawostki, `rekordyGier.ts`: rekordy jednej gry (w tym długość), `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale filtra „Miejsce”, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
   `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
+- `src/model/punktyKart.ts` – punkty karne z listy kart: suma, dopłata od 13 kart, duplikaty (etap 4K).
 - `src/Statystyki.tsx` – ekran „Wyniki” (chipy grup, pigułka „Miejsce”, przełączanie podekranów; domyślna
   grupa = grupa ostatniej gry); `src/Pulpit.tsx` – ranking z formą, kafelki, linki; `src/TabelaGraczy.tsx` –
   ekran Porównanie; `src/KartaGracza.tsx` – Karta gracza;
@@ -342,6 +343,22 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
 - Wpisywanie rundy: przyciski SUPER WIN / WIN przy graczach, reszcie wpisuje się punkty,
   „Zapisz” aktywne tylko dla poprawnej rundy.
 
+## Liczenie punktów ze zdjęcia kart (etap 4K)
+
+Cel: zdjęcie wachlarza → lista kart → poprawka → suma w polu punktów gracza. Gotowe: tylko logika
+(4K-1, `src/model/punktyKart.ts`); Apps Script i interfejsu jeszcze nie ma.
+
+- Punkty kart: 2–10 wg figury, J / Q / K = 10, As = 11, Joker = 30.
+- Co najmniej 13 kart na zatwierdzonej liście: suma = punkty z kart + 50.
+- Status rundy wynika wyłącznie z liczby punktów (`statusZPunktow`) – przy statusie nic się nie dolicza.
+- Sumę i dopłatę liczy **kod aplikacji**, nie model.
+- Karta niepewna („?”) nie wlicza się do sumy, dopóki użytkownik jej nie poprawi; liczy się do 13 kart.
+  Dopóki na liście jest karta „?”, ZATWIERDŹ jest zablokowane (do zrobienia w 4K-3).
+- Duplikaty (ta sama figura i kolor) tylko oznaczamy, nigdy nie usuwamy – w grze są powtarzające się
+  karty. Dwa Jokery też są oznaczane; zwykła karta bez znanego koloru nie.
+- Zdjęć nie zapisujemy (aplikacja, Apps Script, logi). Ręczne wpisywanie punktów zostaje i działa
+  offline; przycisk 📷 jest nieaktywny bez sieci.
+
 ## Role: Admin i Gracz (PLAN – etap 7, niezaimplementowane)
 
 Dziś w kodzie: jeden klucz bez ról, konflikt rozstrzyga nowszy `zmieniono`, `pobierz` zwraca wszystko.
@@ -380,7 +397,10 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    4h nowe statystyki (`docs/wyniki.md`, rozdz. 8): 4h-1 silnik ✅, 4h-2 widoki ✅ (0.16.1), 4h-3 Pojedynki ✅ (0.17.0).
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), 4d–4g, 4P, 4h.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
-   w `docs/etap-4w.md`. Następny krok: **etap 5** (zarządzanie grupami).
+   w `docs/etap-4w.md`. Po nim etap 4K, potem **etap 5** (zarządzanie grupami).
+
+4K. Punkty karne ze zdjęcia kart (w toku). Kroki: 4K-1 logika punktacji ✅ (bez zmian widocznych),
+   4K-2 Apps Script (API Claude), 4K-3 interfejs, 4K-4 zamknięcie. Każdy krok po „OK” właściciela.
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)
