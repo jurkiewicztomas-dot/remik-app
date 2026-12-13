@@ -20,12 +20,14 @@ import {
   zbudujPoprawkeRundy,
 } from './model/zmianyGry.ts'
 import type { DaneRemika } from './model/typy.ts'
+import KartyZeZdjecia from './KartyZeZdjecia.tsx'
+import { useInternet } from './useInternet.ts'
 import Chip from './wyglad/Chip.tsx'
 import ChipStatusu from './wyglad/ChipStatusu.tsx'
 import Ekran from './wyglad/Ekran.tsx'
 import Karta from './wyglad/Karta.tsx'
 import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
-import { Przycisk } from './wyglad/Przycisk.tsx'
+import { Przycisk, PrzyciskPliku } from './wyglad/Przycisk.tsx'
 
 /** "2024-03-01" → "01.03.2024" */
 const dataPL = (data: string) => data.split('-').reverse().join('.')
@@ -62,6 +64,9 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
   const [blad, setBlad] = useState<{ gdzie: 'formularz' | 'akcje'; tekst: string } | null>(null)
   const wToku = useRef(false) // zabezpieczenie przed podwójnym dotknięciem
   const formularz = useRef<HTMLFormElement>(null)
+  const internet = useInternet() // 📷 działa tylko z siecią; punkty zawsze można wpisać ręcznie
+  // Zdjęcie kart wybrane przy graczu – dopóki jest, otwarte jest okno „Karty do poprawy”
+  const [zdjecie, setZdjecie] = useState<{ graczId: string; plik: File } | null>(null)
   // Czas otwarcia ekranu – tylko do pokazania „Wznów grę”; wznowGre sprawdza okno 24 h z aktualnym czasem
   const [otwarto] = useState(() => new Date())
 
@@ -242,12 +247,28 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                         onChange={(e) => setTeksty((t) => ({ ...t, [g.graczId]: e.target.value }))}
                         autoComplete="off"
                       />
+                      <PrzyciskPliku
+                        className="w-wygrana w-aparat"
+                        accept="image/*"
+                        disabled={!internet || zapisuje}
+                        onChange={(e) => {
+                          const plik = e.target.files?.[0]
+                          e.target.value = '' // pozwala wybrać to samo zdjęcie jeszcze raz
+                          if (plik) setZdjecie({ graczId: g.graczId, plik })
+                        }}
+                      >
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" role="img">
+                          <title>{`Policz punkty ze zdjęcia: ${g.imie}`}</title>
+                          <path d="M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4zm3 5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" />
+                        </svg>
+                      </PrzyciskPliku>
                     </div>
                   </Karta>
                 </li>
               )
             })}
           </ul>
+          {!internet && <p className="w-podpowiedz">Bez internetu nie można użyć aparatu – wpisz punkty ręcznie.</p>}
 
           {/* Przed rozdaniem gracz siedzący przed rozdającym losuje jedną kartę – Joker zostaje u niego */}
           <Karta className="w-joker">
@@ -275,6 +296,18 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
             </Przycisk>
           )}
         </form>
+      )}
+
+      {wTrakcie && zdjecie && (
+        <KartyZeZdjecia
+          imie={widok.gracze.find((g) => g.graczId === zdjecie.graczId)?.imie ?? '?'}
+          plik={zdjecie.plik}
+          onZamknij={() => setZdjecie(null)}
+          onZatwierdz={(suma) => {
+            setTeksty((t) => ({ ...t, [zdjecie.graczId]: String(suma) }))
+            setZdjecie(null)
+          }}
+        />
       )}
 
       <h2 className="w-podtytul w-odstep">Podsumowanie</h2>

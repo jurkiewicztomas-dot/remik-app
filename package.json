@@ -1,7 +1,7 @@
 {
   "name": "remik-app",
   "private": true,
-  "version": "0.17.0",
+  "version": "0.18.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
     "ikony": "pwa-assets-generator",
     "test": "vitest run",
     "import": "node scripts/import-historii.ts",
+    "test-karty": "node scripts/test-karty.ts",
     "logo": "node scripts/generuj-logo.ts"
   },
   "dependencies": {

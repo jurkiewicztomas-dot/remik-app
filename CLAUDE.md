@@ -11,6 +11,10 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Pracuj małymi krokami.
 - Przy każdej zmianie wyjaśniaj CO robisz, JAK i DLACZEGO.
 - Przy niejasnościach pytaj, zamiast zgadywać.
+- Po każdym kroku: build bez błędów, testy przechodzą; po publikacji podaj listę, **co sprawdzić na
+  iPhonie**. Następny krok dopiero po „OK” właściciela.
+- Zmiany wyglądu sprawdzaj na zrzutach z przeglądarki wbudowanej: 390×844 i 375×667 (iPhone SE).
+  Zrzutów nie commituj; strefy bezpieczne da się sprawdzić tylko na iPhonie.
 
 ## Architektura
 
@@ -55,6 +59,10 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
   `silnik.ts`: `policzStatystyki`, `skrot.ts`: remis „+N”, `forma.ts`: forma z 3 gier i trend, `rozdawanie.ts`: „gdy rozdawał”, `comeback.ts`: comebacki, `pojedynki.ts`: bilans każdy z każdym, `pulpit.ts`: dane kafelków pulpitu, `zakres.ts`: chipy grup, linia o zbiorze i losowanie ciekawostki, `rekordyGier.ts`: rekordy jednej gry (w tym długość), `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale filtra „Miejsce”, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
   `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
+- `src/model/punktyKart.ts` – punkty karne z listy kart: suma, dopłata od 13 kart, duplikaty i poprawianie
+  listy (etap 4K).
+- `src/KartyZeZdjecia.tsx` – okno „Karty do poprawy” nad ekranem gry; `src/zdjecie.ts` – zmniejszanie
+  zdjęcia; `src/useInternet.ts` – czy jest sieć (przycisk 📷).
 - `src/Statystyki.tsx` – ekran „Wyniki” (chipy grup, pigułka „Miejsce”, przełączanie podekranów; domyślna
   grupa = grupa ostatniej gry); `src/Pulpit.tsx` – ranking z formą, kafelki, linki; `src/TabelaGraczy.tsx` –
   ekran Porównanie; `src/KartaGracza.tsx` – Karta gracza;
@@ -76,6 +84,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   `remik-kopie.gs` – codzienna kopia arkusza (osobny projekt Apps Script, test `remik-kopie.test.ts`).
 - `scripts/` – import historii: `import-historii.ts` (odczyt xlsx, zapis), `import-logika.ts`
   (budowa rekordów, testowana na fikcyjnych wierszach), `import-config.example.json`.
+  `test-karty.ts` – próba odczytu kart na arkuszu TEST (adres i klucz w
+  `C:\Projekty\remik-dane\test-api.json`); wypisuje karty, sumę, tokeny i koszt.
   `generuj-logo.ts` – tworzy `src/wyglad/logo.svg` i `public/favicon.svg` (`npm run logo`; tych SVG nie
   edytujemy ręcznie). `token.ts` – odczyt koloru z `tokeny.css` dla skryptu i plików konfiguracji.
 - `public/` – pliki kopiowane bez zmian (ikony, favicon).
@@ -86,6 +96,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `docs/etap-8l.md` – etap 8L (Laboratorium wyglądu): decyzje, jak uruchomić, dziennik;
   `docs/design/prosby-ukladu.md` – prośby o zmiany układu dopisywane przyciskiem „Notatka do elementu” (powstaje przy pierwszej).
 - `docs/etap-4w.md` – etap 4W: pełne polecenie, ustalenia, kroki W1–W5, postęp i dziennik decyzji.
+- `docs/etap-4k.md` – etap 4K (punkty ze zdjęcia kart): zasady, przepływ, decyzje i kroki.
 - `docs/design/` – materiały do etapu 4W (nowy wygląd): `specyfikacja_wizualna.md`
   i wzór ekranu głównego `wzor-ekran-glowny.jpeg`.
 
@@ -115,6 +126,10 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   zawsze z listą zmian; cofanie = `git checkout`. Kolory w inspektorze tylko z tokenów. Szczegóły: [`docs/etap-8l.md`](docs/etap-8l.md).
 - Świadome odstępstwa od specyfikacji: [`docs/etap-4w.md`](docs/etap-4w.md), rozdz. 9.
 - Widoki przełącza `widok` w `App.tsx` – przed zmianą nawigacji pytaj.
+- **WRÓĆ DO GRY** zastępuje NOWĄ GRĘ, gdy jest gra w toku: otwiera tę z najnowszym `gra.zmieniono`
+  (ostatnio założoną lub wznowioną), pomijając gry, których ekranu nie da się otworzyć. Pozostałe gry
+  w toku są w HISTORII. Wstecz z gry wraca tam, skąd ją otwarto (ekran główny albo HISTORIA).
+- Stany synchronizacji w stopce ekranu głównego i ich pierwszeństwo: `docs/etap-4w.md`, rozdz. 3.
 
 ## Komendy
 
@@ -128,6 +143,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 | `npm run ikony` | regeneruje ikony PNG i `favicon.ico` po zmianie `public/favicon.svg` |
 | `npm run logo` | regeneruje `logo.svg` i `favicon.svg` (po zmianie skryptu, wzoru tła lub kolorów) |
 | `npm test` | testy (vitest) |
+| `npm run test-karty -- "zdjecie.jpg"` | wysyła zdjęcie kart na arkusz TEST i pokazuje wynik oraz koszt |
 | `npm run import` | import historii z Excela → `C:\Projekty\remik-dane\` (konfiguracja: `import-config.json` tamże) |
 
 ## Publikacja
@@ -205,7 +221,7 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 - Akcje: `ping` (nazwa arkusza, czas serwera), `zapisz` (`[{seq, tabela, rekord}]`, upsert po
   `id` gdy `zmieniono` nie jest starsze, LockService – brak blokady → `ok:false`, paczki po 500,
   wynik dla **każdego** `seq`: `przyjety` | `starszy` | `odrzucony` + `powod`),
-  `pobierz` (wszystko, też `usunieto`).
+  `pobierz` (wszystko, też `usunieto`), `karty` (zdjęcie → lista kart, etap 4K).
 - Aplikacja: sukces tylko przy poprawnym JSON z `ok:true` i wyniku dla każdego wysłanego `seq`.
   HTML, logowanie, limit, brak wyniku = błąd, kolejka bez zmian. `przyjety`/`starszy` → usuń
   wpis **po `seq`** (nigdy po `rekordId`, nigdy całej kolejki); `odrzucony` → zostaje z błędem,
@@ -349,6 +365,30 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
 - Wpisywanie rundy: przyciski SUPER WIN / WIN przy graczach, reszcie wpisuje się punkty,
   „Zapisz” aktywne tylko dla poprawnej rundy.
 
+## Liczenie punktów ze zdjęcia kart (etap 4K)
+
+Zdjęcie wachlarza → lista kart → poprawka → suma w polu punktów gracza. Etap zakończony (0.18.0),
+sprawdzony na iPhonie; opis: [`docs/etap-4k.md`](docs/etap-4k.md).
+
+- Punkty kart: 2–10 wg figury, J / Q / K = 10, As = 11, Joker = 30.
+- Co najmniej 13 kart na zatwierdzonej liście: suma = punkty z kart + 50.
+- Status rundy wynika wyłącznie z liczby punktów (`statusZPunktow`) – przy statusie nic się nie dolicza.
+- Sumę i dopłatę liczy **kod aplikacji**, nie model.
+- Karta niepewna („?”) nie wlicza się do sumy, dopóki użytkownik jej nie poprawi; liczy się do 13 kart.
+  Dopóki na liście jest karta „?”, ZATWIERDŹ jest zablokowane. „?” znika po zmianie figury, „Joker” albo
+  „Dobrze”.
+- Duplikaty (ta sama figura i kolor) tylko oznaczamy, nigdy nie usuwamy – w grze są powtarzające się
+  karty. Dwa Jokery też są oznaczane; zwykła karta bez znanego koloru nie.
+- Zdjęć nie zapisujemy (aplikacja, Apps Script, logi). Ręczne wpisywanie punktów zostaje i działa
+  offline; przycisk 📷 jest nieaktywny bez sieci.
+- Interfejs: 📷 przy polu punktów (nowa runda i poprawka) → telefon zmniejsza zdjęcie (dłuższy bok
+  1600 px, JPEG) → okno (`Okno`, bez zmiany widoku w `App.tsx`; dotknięcie tła go nie zamyka). ZATWIERDŹ
+  tylko wpisuje sumę do pola – rundę nadal zapisuje „Zapisz”.
+- Apps Script, akcja `karty`: `claude-sonnet-5-5`, effort medium, prompt zatwierdzony przez właściciela
+  (nie zmieniać bez uzgodnienia), **bez modelu zapasowego**, JPEG do 2 MB, limit **30 zdjęć dziennie**.
+  Klucz Claude tylko we właściwości skryptu `ANTHROPIC_API_KEY`. Szczegóły: `docs/synchronizacja.md`,
+  rozdz. 2; wdrożenie i próba: `apps-script/README.md`, sekcja I (najpierw arkusz TEST).
+
 ## Role: Admin i Gracz (PLAN – etap 7, niezaimplementowane)
 
 Dziś w kodzie: jeden klucz bez ról, konflikt rozstrzyga nowszy `zmieniono`, `pobierz` zwraca wszystko.
@@ -387,7 +427,10 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    4h nowe statystyki (`docs/wyniki.md`, rozdz. 8): 4h-1 silnik ✅, 4h-2 widoki ✅ (0.16.1), 4h-3 Pojedynki ✅ (0.17.0).
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), 4d–4g, 4P, 4h.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
-   w `docs/etap-4w.md`. Następny krok: **etap 5** (zarządzanie grupami).
+   w `docs/etap-4w.md`. Po nim etap 4K, potem **etap 5** (zarządzanie grupami).
+
+4K. Punkty karne ze zdjęcia kart ✅ (0.18.0; sprawdzony na iPhonie) – 4K-1 logika, 4K-2 Apps Script
+   (API Claude), 4K-3 interfejs, 4K-4 zamknięcie (`docs/etap-4k.md`).
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)

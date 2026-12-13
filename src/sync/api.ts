@@ -2,6 +2,9 @@
 // Ocena odpowiedzi jest w osobnych, czystych funkcjach – dzięki temu da się ją
 // przetestować bez sieci. Zasada: sukces TYLKO przy poprawnym JSON-ie z ok: true.
 
+import { FIGURY } from '../model/punktyKart.ts'
+import type { Figura, Karta, Kolor } from '../model/punktyKart.ts'
+
 export const WERSJA_API = 1
 export const LIMIT_CZASU_MS = 20_000
 /** Powyżej tej różnicy zegarów telefon/serwer pokazujemy ostrzeżenie */
@@ -12,7 +15,7 @@ export interface Ustawienia {
   klucz: string
 }
 
-export type Akcja = 'ping' | 'zapisz' | 'pobierz'
+export type Akcja = 'ping' | 'zapisz' | 'pobierz' | 'karty'
 
 /** Błąd komunikacji z serwerem – komunikat nadaje się do pokazania użytkownikowi */
 export class BladApi extends Error {
@@ -140,6 +143,41 @@ export async function ping(
   const wyslano = Date.now()
   const odp = await wyslijZapytanie(ustawienia, urzadzenie, 'ping', null, opcje)
   return sprawdzPing(odp, wyslano, Date.now())
+}
+
+// --- odczyt kart ze zdjęcia (etap 4K) -------------------------------------
+
+/** Serwer czeka na Claude do 60 s; do tego wysłanie zdjęcia i zimny start Apps Script */
+export const LIMIT_ODCZYTU_KART_MS = 90_000
+
+const KOLORY: readonly string[] = ['pik', 'kier', 'karo', 'trefl', 'brak']
+
+/** Karty z odpowiedzi `karty`; cokolwiek innego niż oczekiwany kształt = błąd (nie zgadujemy punktów) */
+export function sprawdzKarty(odp: OdpowiedzOk): Karta[] {
+  const zle = () => new BladApi('Odpowiedź serwera nie zawiera poprawnej listy kart.')
+  if (!Array.isArray(odp.karty) || odp.karty.length === 0) throw zle()
+  return odp.karty.map((surowa: unknown) => {
+    const k = (surowa ?? {}) as Record<string, unknown>
+    if (!(FIGURY as readonly unknown[]).includes(k.figura) || typeof k.niepewna !== 'boolean') throw zle()
+    const karta: Karta = {
+      figura: k.figura as Figura,
+      kolor: KOLORY.includes(k.kolor as string) ? (k.kolor as Kolor) : 'brak',
+      niepewna: k.niepewna,
+    }
+    if (karta.niepewna && typeof k.uwaga === 'string' && k.uwaga) karta.uwaga = k.uwaga
+    return karta
+  })
+}
+
+/** Wysyła zdjęcie (JPEG w base64) i zwraca odczytane karty. Niczego nie zapisuje. */
+export async function odczytajKarty(
+  ustawienia: Ustawienia,
+  urzadzenie: string,
+  zdjecie: string,
+  opcje: OpcjeZapytania = {},
+): Promise<Karta[]> {
+  const limitMs = opcje.limitMs ?? LIMIT_ODCZYTU_KART_MS
+  return sprawdzKarty(await wyslijZapytanie(ustawienia, urzadzenie, 'karty', { zdjecie }, { ...opcje, limitMs }))
 }
 
 // --- pola ustawień --------------------------------------------------------

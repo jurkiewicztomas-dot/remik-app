@@ -38,8 +38,9 @@ Wdróż = Deploy, Właściwości skryptu = Script Properties.
    - wybierz swoje konto Google,
    - ekran „**Google nie zweryfikował tej aplikacji**” – to normalne dla własnego skryptu.
      Kliknij **Zaawansowane** (mały link na dole) → **Otwórz Remik API (niebezpieczne)**,
-   - lista uprawnień – powinno być tylko „Wyświetlanie i edytowanie arkuszy kalkulacyjnych,
-     w których zainstalowano tę aplikację” (dzięki `@OnlyCurrentDoc`) → **Zezwól**.
+   - lista uprawnień – powinny być tylko dwa: „Wyświetlanie i edytowanie arkuszy kalkulacyjnych,
+     w których zainstalowano tę aplikację” (dzięki `@OnlyCurrentDoc`) i łączenie się z usługą
+     zewnętrzną (API Claude, sekcja I) → **Zezwól**.
 4. Na dole otworzy się **Dziennik wykonywania**. Zobaczysz m.in.:
    - `Utworzono nowy klucz.`
    - `Arkusz: „Remik TEST” – zakładki gotowe.`
@@ -372,3 +373,80 @@ Sekcja **F2** z nowym adresem i kluczem. Liczba gier po pobraniu = liczba z H6.
   Testuj na nim z komputera (`npm run dev` – przeglądarka ma osobne dane), a telefon zostaw na arkuszu „Remik”.
 - Usuń adres i klucz z Notatnika i z wiadomości, którą przesłałeś je na telefon.
 - Daj znać, że wszystko przeszło – wtedy krok 3.7 zostanie oznaczony jako zakończony.
+
+---
+
+## I. Odczyt kart ze zdjęcia (etap 4K)
+
+Akcja `karty` wysyła zdjęcie do API Claude i zwraca listę kart. **Najpierw tylko arkusz „Remik TEST”** –
+w arkuszu „Remik” robimy I1–I3 dopiero, gdy próby przejdą.
+
+Wymaga właściwości skryptu `ANTHROPIC_API_KEY` (klucz z <https://platform.claude.com>; konto ze środkami
+i limitem wydatków). Klucz trzymamy tylko tam. Limit: **30 zdjęć dziennie** na arkusz (licznik we
+właściwości `LICZNIK_KART`, tworzy się sam; liczy każde zdjęcie wysłane do Claude, także nieudane).
+
+### I1. Nowy kod
+
+1. Otwórz arkusz **Remik TEST** → **Rozszerzenia → Apps Script** → po lewej **Kod.gs**.
+2. Kliknij w kod, **Ctrl+A**, **Delete**, wklej całą zawartość `apps-script/remik-api.gs` → **Ctrl+S**.
+   Kropka przy nazwie pliku zniknie.
+
+### I2. Zgoda i sprawdzenie klucza – koniecznie PRZED wdrożeniem
+
+1. Z listy funkcji nad kodem wybierz **sprawdzClaude** → **Uruchom**.
+2. Okno „Wymagana autoryzacja” → **Sprawdź uprawnienia** → konto → **Zaawansowane** →
+   **Otwórz Remik API (niebezpieczne)** → na liście dojdzie łączenie się z usługą zewnętrzną
+   (jeśli są pola wyboru, zaznacz wszystkie) → **Zezwól** / **Dalej**.
+3. W **Dzienniku wykonywania**: `Połączenie z Claude działa: model claude-sonnet-5-5 jest dostępny.`
+   To sprawdzenie nic nie kosztuje (nie sprawdza też salda). Czerwony błąd zamiast tego – przeczytaj
+   komunikat (najczęściej: błędna nazwa właściwości albo klucz).
+
+Gdyby wdrożyć bez tej zgody, całe API (także synchronizacja) odpowiadałoby błędem; kolejka w telefonie
+by została.
+
+### I3. Nowa wersja wdrożenia
+
+1. **Wdróż → Zarządzaj wdrożeniami** → przy wdrożeniu ikona ołówka (**Edytuj**).
+2. **Wersja** → **Nowa wersja** → **Wdróż** → **Gotowe**. Adres się nie zmienia.
+
+### I4. Próba z komputera
+
+1. Plik z adresem i kluczem arkusza TEST (poza repo). W PowerShell:
+
+   ```powershell
+   notepad C:\Projekty\remik-dane\test-api.json
+   ```
+
+   Notatnik zapyta, czy utworzyć plik → **Tak**. Wklej, uzupełnij i zapisz (**Ctrl+S**):
+
+   ```json
+   {"adresApi": "https://script.google.com/macros/s/…/exec", "klucz": "…"}
+   ```
+
+   Adres: **Wdróż → Zarządzaj wdrożeniami** → **Adres URL aplikacji internetowej**. Klucz: **Ustawienia
+   projektu → Właściwości skryptu → `KLUCZ_API`** (to klucz aplikacji, nie klucz Claude).
+2. Zdjęcie (JPEG, dłuższy bok ok. 1600 px): otwórz w **Paint** → **Zmień rozmiar** → **Piksele**, przy
+   zachowanych proporcjach wpisz 1600 w dłuższym boku → **OK** → **Plik → Zapisz jako → Obraz JPEG** →
+   `C:\Projekty\remik-dane\karty1.jpg`. Jeśli karty leżą bokiem, najpierw **Obróć**.
+3. W PowerShell w folderze projektu:
+
+   ```powershell
+   npm run test-karty -- "C:\Projekty\remik-dane\karty1.jpg"
+   ```
+
+4. Oczekiwane: nazwa arkusza (**Remik TEST**), czas odpowiedzi, lista kart (`?` = niepewna, `DUPLIKAT`),
+   suma z dopłatą, tokeny i szacowany koszt.
+5. W arkuszu, w zakładce `_dziennik`, **nie** przybywa wierszy.
+
+Typowe błędy: „Nieznana akcja: karty” – brak nowej wersji (I3); „brak zgody” – I2; „HTTP 400 … credit
+balance” – brak środków na koncie Anthropic.
+
+### I5. Właściwy arkusz „Remik”
+
+Gdy próby na arkuszu TEST przejdą, powtórz **I1, I2 i I3** w arkuszu **Remik** (nie TEST). Bez tego
+przycisk 📷 na telefonie pokaże „Serwer: Nieznana akcja: karty”. Adres i klucz w telefonie się nie
+zmieniają. Kod do schowka (PowerShell w folderze projektu):
+
+```powershell
+Get-Content apps-script\remik-api.gs -Raw -Encoding utf8 | Set-Clipboard
+```

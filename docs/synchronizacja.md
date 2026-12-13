@@ -65,6 +65,7 @@ Odpowiedź – zawsze JSON:
 | `ping` | – | `arkusz` (nazwa pliku arkusza), `czasSerwera` (ISO UTC), `wersjaApi` |
 | `zapisz` | `[{ seq, tabela, rekord }]`, najwyżej **500** wpisów | `czasSerwera`, `wyniki: [{ seq, wynik, powod? }]` – **dla każdego `seq`** |
 | `pobierz` | – | `czasSerwera`, `dane: { <tabela>: [ { <pole>: <tekst> } ] }` – wszystko, **także `usunieto`** |
+| `karty` | `{ zdjecie }` – JPEG w base64, do 2 MB | `model`, `karty: [{figura, kolor, niepewna, uwaga?}]`, `zuzycie: {wejscie, wyjscie}` (etap 4K, opis niżej) |
 
 Wyniki `zapisz`:
 
@@ -92,6 +93,25 @@ Zasady serwera przy `zapisz`:
   nowe wiersze – jednym `setValues` na tabelę, ze wcześniej ustawionym formatem tekstowym;
 - po wyjątku w trakcie zapisu odpowiedź to `ok: false`, a ponowne wysłanie tej samej paczki
   jest bezpieczne (upsert po `id` jest idempotentny) – dlatego kolejka zostaje bez zmian.
+
+### Odczyt kart ze zdjęcia (`karty`, etap 4K)
+
+- Ta sama autoryzacja co reszta akcji (klucz aplikacji w treści). Klucz do API Claude
+  (`ANTHROPIC_API_KEY`) tylko w Script Properties.
+- Model `claude-sonnet-5-5`, effort `medium`, prompt systemowy stały (`PROMPT_KART`), kształt odpowiedzi
+  wymuszony schematem JSON. **Bez modelu zapasowego** – przy odmowie błąd i ręczne wpisywanie.
+- Model tylko czyta karty; sumę i dopłatę liczy aplikacja (`src/model/punktyKart.ts`).
+- Limity: JPEG do 2 MB, 60 s na odpowiedź Claude, **30 zdjęć dziennie** (`LICZNIK_KART`; liczy się każde
+  zdjęcie wysłane do Claude, także nieudane).
+- Zdjęcie nie trafia do arkusza, `_dziennik`, właściwości ani logów; w komunikatach błędów nie ma treści
+  wyjątków sieci (mogłyby zawierać klucz). Zdjęcie dostaje Anthropic i przetwarza według własnych zasad.
+- Błąd po odpowiedzi modelu (odmowa, ucięcie, zły format, brak kart) też ma `zuzycie` – takie zapytanie
+  kosztuje.
+- Aplikacja: przed wysłaniem zmniejsza zdjęcie (dłuższy bok 1600 px, JPEG), czeka na odpowiedź do 90 s,
+  a odpowiedź o innym kształcie niż wyżej traktuje jako błąd. Zapytanie nie idzie przez kolejkę –
+  bez sieci przycisk 📷 jest nieaktywny. „Spróbuj ponownie” wysyła to samo zdjęcie jeszcze raz
+  (liczy się do limitu).
+- Próba z komputera: `npm run test-karty` (`apps-script/README.md`, sekcja I).
 
 ### Jak aplikacja ocenia odpowiedź
 

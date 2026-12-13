@@ -4,6 +4,8 @@
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { policzKarty } from '../src/model/punktyKart.ts'
+import type { Karta } from '../src/model/punktyKart.ts'
 import { TABELE_ARKUSZA, wierszNaRekord } from '../src/sync/konwersja.ts'
 import { PRZYKLADY } from '../src/sync/przyklady-testowe.ts'
 
@@ -128,7 +130,23 @@ interface Srodowisko {
   log: string[]
   zablokowane: { tak: boolean }
   zwolnienia: { n: number }
-  vmApi: { doPost: (e: unknown) => string; przygotuj: () => void }
+  vmApi: { doPost: (e: unknown) => string; przygotuj: () => void; sprawdzClaude: () => void }
+  wlasciwosci: Map<string, string>
+  logiKonsoli: string[]
+  /** Atrapa API Claude: co dostała i co ma odpowiedzieć */
+  claude: { zapytania: ZapytanieHttp[]; kod: number; tresc: string; rzuc: boolean }
+  dzien: { dzis: string }
+}
+
+interface ZapytanieHttp {
+  adres: string
+  opcje: {
+    method?: string
+    headers: Record<string, string>
+    payload?: string
+    muteHttpExceptions?: boolean
+    timeoutSeconds?: number
+  }
 }
 
 function nowe(): Srodowisko {
@@ -137,6 +155,9 @@ function nowe(): Srodowisko {
   const zablokowane = { tak: false }
   const zwolnienia = { n: 0 }
   const wlasciwosci = new Map<string, string>()
+  const logiKonsoli: string[] = []
+  const claude: Srodowisko['claude'] = { zapytania: [], kod: 200, tresc: '{}', rzuc: false }
+  const dzien = { dzis: '2026-12-01' }
   const ss = {
     getName: () => 'Remik TEST',
     getSheetByName: (n: string) => arkusze.get(n) ?? null,
@@ -147,8 +168,17 @@ function nowe(): Srodowisko {
     },
   }
   const kontekst = vm.createContext({
-    console: { log: () => {} },
+    console: { log: (t: string) => void logiKonsoli.push(t) },
+    Session: { getScriptTimeZone: () => 'Europe/Warsaw' },
+    UrlFetchApp: {
+      fetch: (adres: string, opcje: ZapytanieHttp['opcje']) => {
+        claude.zapytania.push({ adres, opcje })
+        if (claude.rzuc) throw new Error(`DNS error, x-api-key: ${opcje.headers['x-api-key']}`)
+        return { getResponseCode: () => claude.kod, getContentText: () => claude.tresc }
+      },
+    },
     Utilities: {
+      formatDate: () => dzien.dzis,
       getUuid: () => Math.random().toString(16).slice(2).padEnd(32, '0'),
       DigestAlgorithm: { SHA_256: 'sha256' },
       computeDigest: () => Array.from({ length: 32 }, (_, i) => i * 7 - 100),
@@ -168,13 +198,13 @@ function nowe(): Srodowisko {
     },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (t: string) => ({ setMimeType: () => t }) },
   })
-  vm.runInContext(`${KOD}\nthis.api = { doPost, przygotuj }`, kontekst)
+  vm.runInContext(`${KOD}\nthis.api = { doPost, przygotuj, sprawdzClaude }`, kontekst)
   const vmApi = (kontekst as { api: Srodowisko['vmApi'] }).api
   vmApi.przygotuj()
   // klucz utworzony przez przygotuj – potrzebny do zapytań
   const klucz = wlasciwosci.get('KLUCZ_API') as string
   ;(vmApi as unknown as { klucz: string }).klucz = klucz
-  return { arkusze, log, zablokowane, zwolnienia, vmApi }
+  return { arkusze, log, zablokowane, zwolnienia, vmApi, wlasciwosci, logiKonsoli, claude, dzien }
 }
 
 let s: Srodowisko
@@ -540,6 +570,181 @@ describe('pobierz', () => {
       const odczytane = (o.dane as NonNullable<Odp['dane']>)[tabela].map((w) => wierszNaRekord(tabela, w))
       expect(odczytane).toEqual(PRZYKLADY[tabela].map((rekord) => ({ rekord })))
     }
+  })
+})
+
+describe('karty (odczyt zdjęcia)', () => {
+  const KLUCZ_CLAUDE = 'klucz-claude-fikcyjny'
+  const ZDJECIE = '/9j/4AAQSkZJRgABAQAAAQABAADAbCd='
+
+  interface OdpKart {
+    ok: boolean
+    blad?: string
+    model?: string
+    karty?: (Karta & { uwaga?: string })[]
+    zuzycie?: { wejscie: number; wyjscie: number }
+  }
+
+  const wyslijZdjecie = (zdjecie: unknown = ZDJECIE) => wyslij({ zdjecie }, 'karty') as unknown as OdpKart
+  const odpowiedzModelu = (tekst: string, stop_reason = 'end_turn') =>
+    JSON.stringify({
+      model: 'claude-sonnet-5-5',
+      stop_reason,
+      content: [
+        { type: 'thinking', thinking: '' },
+        { type: 'text', text: tekst },
+      ],
+      usage: { input_tokens: 2900, output_tokens: 850 },
+    })
+  const KARTY = {
+    karty: [
+      { poz: 1, figura: 'JOKER', kolor: 'brak', pewna: true },
+      { poz: 2, figura: '6', kolor: 'pik', pewna: false, uwaga: '6 albo 9' },
+      { poz: 3, figura: 'K', kolor: 'kier', pewna: true },
+    ],
+    liczba_kart: 3,
+  }
+
+  beforeEach(() => {
+    s.wlasciwosci.set('ANTHROPIC_API_KEY', KLUCZ_CLAUDE)
+    s.claude.tresc = odpowiedzModelu(JSON.stringify(KARTY))
+  })
+
+  it('zwraca karty zgodne z modułem punktacji i zużycie tokenów', () => {
+    const o = wyslijZdjecie()
+    expect(o.ok).toBe(true)
+    expect(o.karty).toEqual([
+      { figura: 'JOKER', kolor: 'brak', niepewna: false },
+      { figura: '6', kolor: 'pik', niepewna: true, uwaga: '6 albo 9' },
+      { figura: 'K', kolor: 'kier', niepewna: false },
+    ])
+    expect(o.zuzycie).toEqual({ wejscie: 2900, wyjscie: 850 })
+    expect(policzKarty(o.karty as Karta[]).suma).toBe(40)
+  })
+
+  it('wysyła do Claude właściwy model, effort, prompt i zdjęcie; bez modelu zapasowego', () => {
+    wyslijZdjecie()
+    expect(s.claude.zapytania).toHaveLength(1)
+    const { adres, opcje } = s.claude.zapytania[0]
+    expect(adres).toBe('https://api.anthropic.com/v1/messages')
+    expect(opcje).toMatchObject({ method: 'post', muteHttpExceptions: true, timeoutSeconds: 60 })
+    expect(opcje.headers).toEqual({ 'x-api-key': KLUCZ_CLAUDE, 'anthropic-version': '2026-10-21' })
+    const cialo = JSON.parse(opcje.payload as string)
+    expect(Object.keys(cialo).sort()).toEqual(['max_tokens', 'messages', 'model', 'output_config', 'system'])
+    expect(cialo.model).toBe('claude-sonnet-5-5')
+    expect(cialo.output_config.effort).toBe('medium')
+    expect(cialo.output_config.format.type).toBe('json_schema')
+    expect(cialo.system.startsWith('Na zdjęciu są karty z gry Remik ułożone w wachlarz.')).toBe(true)
+    expect(cialo.system.endsWith('- Nie licz punktów.')).toBe(true)
+    expect(cialo.messages[0].content).toEqual([
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: ZDJECIE } },
+    ])
+  })
+
+  it('zdjęcia nie ma w arkuszu, dzienniku, konsoli ani właściwościach', () => {
+    s.log.length = 0
+    s.logiKonsoli.length = 0
+    wyslijZdjecie()
+    expect(s.log).toEqual([])
+    expect(dziennik().wiersze()).toEqual([])
+    expect(JSON.stringify([s.logiKonsoli, [...s.wlasciwosci.values()]])).not.toContain(ZDJECIE)
+  })
+
+  it('zły klucz aplikacji: nic nie idzie do Claude', () => {
+    ;(s.vmApi as unknown as { klucz: string }).klucz = 'zly-klucz'
+    expect(wyslijZdjecie()).toMatchObject({ ok: false, blad: expect.stringMatching(/klucz/i) })
+    expect(s.claude.zapytania).toEqual([])
+  })
+
+  it('brak klucza Claude: czytelny błąd, bez zapytania i bez zużycia limitu', () => {
+    s.wlasciwosci.delete('ANTHROPIC_API_KEY')
+    expect(wyslijZdjecie().blad).toMatch(/ANTHROPIC_API_KEY/)
+    expect(s.claude.zapytania).toEqual([])
+    expect(s.wlasciwosci.has('LICZNIK_KART')).toBe(false)
+  })
+
+  it.each([
+    ['brak zdjęcia', '', /Brak zdjęcia/],
+    ['nie tekst', 123, /Brak zdjęcia/],
+    ['nie JPEG', 'iVBORw0KGgo=', /JPEG/],
+    ['nie base64', '/9j/<script>', /JPEG/],
+    ['za duże', `/9j/${'A'.repeat(3_000_000)}`, /za duże/],
+  ])('%s: błąd bez zapytania do Claude', (_, zdjecie, komunikat) => {
+    expect(wyslijZdjecie(zdjecie).blad).toMatch(komunikat)
+    expect(s.claude.zapytania).toEqual([])
+    expect(s.wlasciwosci.has('LICZNIK_KART')).toBe(false)
+  })
+
+  it('limit 30 zdjęć dziennie, następnego dnia od nowa', () => {
+    for (let i = 0; i < 30; i++) expect(wyslijZdjecie().ok).toBe(true)
+    expect(wyslijZdjecie().blad).toMatch(/limit 30/)
+    expect(s.claude.zapytania).toHaveLength(30)
+    s.dzien.dzis = '2026-12-02'
+    expect(wyslijZdjecie().ok).toBe(true)
+    expect(s.wlasciwosci.get('LICZNIK_KART')).toBe('2026-12-02:1')
+  })
+
+  it('zajęta blokada: błąd bez zapytania', () => {
+    s.zablokowane.tak = true
+    expect(wyslijZdjecie().blad).toMatch(/zajęty/)
+    expect(s.claude.zapytania).toEqual([])
+  })
+
+  it('błąd sieci: komunikat bez treści wyjątku (mogłaby zawierać klucz)', () => {
+    s.claude.rzuc = true
+    const o = wyslijZdjecie()
+    expect(o.blad).toMatch(/połączyć z Claude/)
+    expect(o.blad).not.toContain(KLUCZ_CLAUDE)
+  })
+
+  it.each([
+    [400, /odrzucił zapytanie/],
+    [401, /nieprawidłowy/],
+    [402, /płatnością/],
+    [429, /Za dużo zapytań/],
+    [500, /po stronie Claude/],
+    [529, /przeciążony/],
+  ])('HTTP %i: komunikat po polsku z opisem od API', (kod, komunikat) => {
+    s.claude.kod = kod
+    s.claude.tresc = JSON.stringify({ type: 'error', error: { type: 'x', message: 'opis od API' } })
+    const o = wyslijZdjecie()
+    expect(o.ok).toBe(false)
+    expect(o.blad).toMatch(komunikat)
+    expect(o.blad).toContain('opis od API')
+  })
+
+  it('odpowiedź inna niż JSON', () => {
+    s.claude.tresc = '<html>błąd</html>'
+    expect(wyslijZdjecie().blad).toMatch(/nie jest poprawnym JSON/)
+  })
+
+  it.each([
+    ['odmowa', odpowiedzModelu('', 'refusal'), /odmówił.*ręcznie/],
+    ['ucięta', odpowiedzModelu('{"karty":[', 'max_tokens'), /ucięta/],
+    ['inny powód końca', odpowiedzModelu('', 'pause_turn'), /nie dokończył/],
+    ['tekst nie jest JSON-em', odpowiedzModelu('Oto karty:'), /nie jest poprawnym JSON/],
+    ['brak listy', odpowiedzModelu('{"liczba_kart":0}'), /zły format/],
+    ['nieznana figura', odpowiedzModelu('{"karty":[{"figura":"1","kolor":"pik","pewna":true}]}'), /zły format/],
+    ['pusta lista', odpowiedzModelu('{"karty":[],"liczba_kart":0}'), /Nie znaleziono kart/],
+  ])('%s: błąd, ale zużycie tokenów jest podane', (_, tresc, komunikat) => {
+    s.claude.tresc = tresc
+    const o = wyslijZdjecie()
+    expect(o.ok).toBe(false)
+    expect(o.blad).toMatch(komunikat)
+    expect(o.zuzycie).toEqual({ wejscie: 2900, wyjscie: 850 })
+  })
+
+  it('sprawdzClaude pyta tylko o model; zgłasza brak klucza i zły klucz', () => {
+    s.logiKonsoli.length = 0
+    s.vmApi.sprawdzClaude()
+    expect(s.claude.zapytania[0].adres).toBe('https://api.anthropic.com/v1/models/claude-sonnet-5-5')
+    expect(s.claude.zapytania[0].opcje.payload).toBeUndefined()
+    expect(s.logiKonsoli.join()).toMatch(/działa/)
+    expect(s.logiKonsoli.join()).not.toContain(KLUCZ_CLAUDE)
+    s.claude.kod = 401
+    expect(() => s.vmApi.sprawdzClaude()).toThrow(/nieprawidłowy/)
+    s.wlasciwosci.delete('ANTHROPIC_API_KEY')
+    expect(() => s.vmApi.sprawdzClaude()).toThrow(/ANTHROPIC_API_KEY/)
   })
 })
 

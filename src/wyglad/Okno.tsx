@@ -9,9 +9,11 @@ interface Props {
   tytul: string
   onZamknij: () => void
   children: ReactNode
+  /** false = dotknięcie przyciemnionego tła nie zamyka (np. gdy użytkownik poprawia listę) */
+  zamknijTlem?: boolean
 }
 
-export default function Okno({ tytul, onZamknij, children }: Props) {
+export default function Okno({ tytul, onZamknij, children, zamknijTlem = true }: Props) {
   const okno = useRef<HTMLDialogElement>(null)
 
   // Bez sprzątania z close(): okno znika razem z elementem, a zdarzenie zamknięcia przychodzi z opóźnieniem
@@ -27,7 +29,7 @@ export default function Okno({ tytul, onZamknij, children }: Props) {
       aria-label={tytul}
       onCancel={onZamknij}
       // Karta wypełnia całe okno, więc dotknięcie „samego okna” to dotknięcie przyciemnionego tła
-      onClick={(e) => e.target === e.currentTarget && onZamknij()}
+      onClick={(e) => zamknijTlem && e.target === e.currentTarget && onZamknij()}
     >
       <Karta>
         <header className="w-okno-naglowek">

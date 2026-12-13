@@ -1754,3 +1754,170 @@ button.w-us-przycisk {
   background: var(--alarm);
   color: var(--bialy);
 }
+
+/* --- Zdjęcie kart (etap 4K): przycisk aparatu i okno „Karty do poprawy” --- */
+
+/* Przy polu punktów: kwadratowa pigułka w kolorze SUPER WIN / WIN */
+.w-karta .w-przycisk--maly.w-wygrana.w-aparat {
+  flex: none;
+  width: 48px;
+  padding: 0;
+}
+
+/* Na białej karcie okna główny przycisk (biały) by zniknął */
+.w-okno .w-przycisk--glowny {
+  align-self: stretch;
+  background: var(--zielen-tekst);
+  color: var(--bialy);
+}
+
+.w-karty-gracz {
+  margin: 0 0 8px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.w-karty-stan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.w-karty-stan p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.w-karty-blad {
+  color: var(--czerwien);
+  font-weight: 700;
+}
+
+/* Suma stoi u góry okna przy przewijaniu listy */
+.w-karty-suma {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 0;
+  border-bottom: 2px solid var(--zielen-tekst);
+  background: var(--bialy);
+  font-variant-numeric: tabular-nums;
+}
+
+.w-karty-suma > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.w-karty-doplata {
+  font-size: 13px;
+}
+
+.w-karty-suma p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.w-karty-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.w-karty-lista li {
+  padding: 4px 0;
+}
+
+.w-karty-lista li + li {
+  border-top: 1px solid var(--szary-wiersz);
+}
+
+.w-karty-lista li.w-karty-niepewna {
+  padding: 4px;
+  border: 2px solid var(--czerwien);
+  border-radius: var(--promien-pola);
+}
+
+/* nr | figura | kolor | znaczki | Joker | ✕ */
+.w-karty-wiersz {
+  display: grid;
+  grid-template-columns: 1.6em 5.4em 1.4em 1fr auto 44px;
+  align-items: center;
+  gap: 6px;
+}
+
+.w-karty-wiersz .w-pole {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 6px;
+}
+
+.w-karty-nr {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.w-karty-kolor {
+  font-size: 1.4rem;
+  text-align: center;
+}
+
+.w-karty-kolor--czerwony {
+  color: var(--czerwien);
+}
+
+.w-karty-znaczki {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.w-karty-uwaga {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 4px 2px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.w-karty-opis {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.w-karty-dodaj {
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* ZATWIERDŹ stoi na dole okna, także przy długiej liście */
+.w-karty-stopka {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 8px 0;
+  background: var(--bialy);
+}
+
+.w-karty-stopka .w-przycisk--glowny {
+  flex: 1;
+}
+
+/* Tekst tylko dla czytnika ekranu */
+.w-tylko-czytnik {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

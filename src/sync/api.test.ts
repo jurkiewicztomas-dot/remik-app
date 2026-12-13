@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   BladApi,
   czyOstrzecOZegarze,
+  odczytajKarty,
   oczyscKlucz,
   odczytajOdpowiedz,
   ping,
@@ -175,5 +176,34 @@ describe('pola ustawień', () => {
 
   it('klucz: bez spacji i wielkich liter', () => {
     expect(oczyscKlucz('  ABCD-efgh \n')).toBe('abcd-efgh')
+  })
+})
+
+describe('odczytajKarty', () => {
+  const karty = [
+    { figura: 'JOKER', kolor: 'brak', niepewna: false },
+    { figura: '6', kolor: 'pik', niepewna: true, uwaga: '6 albo 9' },
+  ]
+
+  it('wysyła zdjęcie akcją `karty` i zwraca karty', async () => {
+    const { fetchFn, wyslane } = atrapaFetch(JSON.stringify({ ok: true, karty }))
+    expect(await odczytajKarty(USTAWIENIA, URZADZENIE, '/9j/abc', { fetchFn })).toEqual(karty)
+    expect(JSON.parse(wyslane[0].init.body as string)).toMatchObject({ akcja: 'karty', dane: { zdjecie: '/9j/abc' } })
+  })
+
+  it('błąd serwera trafia do komunikatu', async () => {
+    const { fetchFn } = atrapaFetch(JSON.stringify({ ok: false, blad: 'Claude odmówił odczytania zdjęcia.' }))
+    await expect(odczytajKarty(USTAWIENIA, URZADZENIE, '/9j/abc', { fetchFn })).rejects.toThrow(/odmówił/)
+  })
+
+  it.each([
+    ['brak listy', {}],
+    ['pusta lista', { karty: [] }],
+    ['nieznana figura', { karty: [{ figura: '1', niepewna: false }] }],
+    ['brak „niepewna”', { karty: [{ figura: 'A' }] }],
+    ['nie obiekt', { karty: [null] }],
+  ])('zła odpowiedź (%s) = błąd', async (_, reszta) => {
+    const { fetchFn } = atrapaFetch(JSON.stringify({ ok: true, ...reszta }))
+    await expect(odczytajKarty(USTAWIENIA, URZADZENIE, '/9j/abc', { fetchFn })).rejects.toThrow(/listy kart/)
   })
 })
