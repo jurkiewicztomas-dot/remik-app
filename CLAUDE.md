@@ -80,6 +80,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   `remik-kopie.gs` – codzienna kopia arkusza (osobny projekt Apps Script, test `remik-kopie.test.ts`).
 - `scripts/` – import historii: `import-historii.ts` (odczyt xlsx, zapis), `import-logika.ts`
   (budowa rekordów, testowana na fikcyjnych wierszach), `import-config.example.json`.
+  `test-karty.ts` – próba odczytu kart na arkuszu TEST (adres i klucz w
+  `C:\Projekty\remik-dane\test-api.json`); wypisuje karty, sumę, tokeny i koszt.
   `generuj-logo.ts` – tworzy `src/wyglad/logo.svg` i `public/favicon.svg` (`npm run logo`; tych SVG nie
   edytujemy ręcznie). `token.ts` – odczyt koloru z `tokeny.css` dla skryptu i plików konfiguracji.
 - `public/` – pliki kopiowane bez zmian (ikony, favicon).
@@ -122,6 +124,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 | `npm run ikony` | regeneruje ikony PNG i `favicon.ico` po zmianie `public/favicon.svg` |
 | `npm run logo` | regeneruje `logo.svg` i `favicon.svg` (po zmianie skryptu, wzoru tła lub kolorów) |
 | `npm test` | testy (vitest) |
+| `npm run test-karty -- "zdjecie.jpg"` | wysyła zdjęcie kart na arkusz TEST i pokazuje wynik oraz koszt |
 | `npm run import` | import historii z Excela → `C:\Projekty\remik-dane\` (konfiguracja: `import-config.json` tamże) |
 
 ## Publikacja
@@ -199,7 +202,7 @@ Pełny projekt: [`docs/synchronizacja.md`](docs/synchronizacja.md).
 - Akcje: `ping` (nazwa arkusza, czas serwera), `zapisz` (`[{seq, tabela, rekord}]`, upsert po
   `id` gdy `zmieniono` nie jest starsze, LockService – brak blokady → `ok:false`, paczki po 500,
   wynik dla **każdego** `seq`: `przyjety` | `starszy` | `odrzucony` + `powod`),
-  `pobierz` (wszystko, też `usunieto`).
+  `pobierz` (wszystko, też `usunieto`), `karty` (zdjęcie → lista kart, etap 4K).
 - Aplikacja: sukces tylko przy poprawnym JSON z `ok:true` i wyniku dla każdego wysłanego `seq`.
   HTML, logowanie, limit, brak wyniku = błąd, kolejka bez zmian. `przyjety`/`starszy` → usuń
   wpis **po `seq`** (nigdy po `rekordId`, nigdy całej kolejki); `odrzucony` → zostaje z błędem,
@@ -346,7 +349,7 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
 ## Liczenie punktów ze zdjęcia kart (etap 4K)
 
 Cel: zdjęcie wachlarza → lista kart → poprawka → suma w polu punktów gracza. Gotowe: tylko logika
-(4K-1, `src/model/punktyKart.ts`); Apps Script i interfejsu jeszcze nie ma.
+(4K-1, `src/model/punktyKart.ts`) i akcja API `karty` (4K-2); interfejsu jeszcze nie ma.
 
 - Punkty kart: 2–10 wg figury, J / Q / K = 10, As = 11, Joker = 30.
 - Co najmniej 13 kart na zatwierdzonej liście: suma = punkty z kart + 50.
@@ -358,6 +361,10 @@ Cel: zdjęcie wachlarza → lista kart → poprawka → suma w polu punktów gra
   karty. Dwa Jokery też są oznaczane; zwykła karta bez znanego koloru nie.
 - Zdjęć nie zapisujemy (aplikacja, Apps Script, logi). Ręczne wpisywanie punktów zostaje i działa
   offline; przycisk 📷 jest nieaktywny bez sieci.
+- Apps Script, akcja `karty`: `claude-sonnet-5-5`, effort medium, prompt zatwierdzony przez właściciela
+  (nie zmieniać bez uzgodnienia), **bez modelu zapasowego**, JPEG do 2 MB, limit **30 zdjęć dziennie**.
+  Klucz Claude tylko we właściwości skryptu `ANTHROPIC_API_KEY`. Szczegóły: `docs/synchronizacja.md`,
+  rozdz. 2; wdrożenie i próba: `apps-script/README.md`, sekcja I (najpierw arkusz TEST).
 
 ## Role: Admin i Gracz (PLAN – etap 7, niezaimplementowane)
 
@@ -400,7 +407,8 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    w `docs/etap-4w.md`. Po nim etap 4K, potem **etap 5** (zarządzanie grupami).
 
 4K. Punkty karne ze zdjęcia kart (w toku). Kroki: 4K-1 logika punktacji ✅ (bez zmian widocznych),
-   4K-2 Apps Script (API Claude), 4K-3 interfejs, 4K-4 zamknięcie. Każdy krok po „OK” właściciela.
+   4K-2 Apps Script (API Claude) ✅ (próba na
+   arkuszu TEST przeszła; w arkuszu „Remik” jeszcze niewdrożone), 4K-3 interfejs, 4K-4 zamknięcie. Każdy krok po „OK” właściciela.
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)

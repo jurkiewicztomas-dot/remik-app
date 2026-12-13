@@ -9,7 +9,8 @@
  *
  * Adnotacja @OnlyCurrentDoc (na górze) ogranicza uprawnienia skryptu do tego jednego arkusza.
  *
- * Akcje: `ping`, `zapisz` i `pobierz`.
+ * Akcje: `ping`, `zapisz`, `pobierz` i `karty` (odczyt kart ze zdjęcia przez API Claude).
+ * Klucz do API Claude leży też tylko w Script Properties (ANTHROPIC_API_KEY).
  */
 
 const WERSJA_API = 1;
@@ -23,6 +24,61 @@ const MAX_DLUGOSC_REKORDU_W_DZIENNIKU = 40000;
 const WLASCIWOSC_KLUCZA = 'KLUCZ_API';
 /** Alfabet jak w ID aplikacji – bez liter mylących się z cyframi (i, l, o, u) */
 const ALFABET = '0123456789abcdefghjkmnpqrstvwxyz';
+
+// Akcja `karty` – odczyt kart ze zdjęcia (etap 4K). Zdjęcia NIGDZIE nie zapisujemy ani nie logujemy.
+const WLASCIWOSC_KLUCZA_CLAUDE = 'ANTHROPIC_API_KEY';
+/** „RRRR-MM-DD:n” – ile zdjęć poszło dziś do Claude */
+const WLASCIWOSC_LICZNIKA_KART = 'LICZNIK_KART';
+const LIMIT_ZDJEC_DZIENNIE = 30;
+const MAX_BAJTOW_ZDJECIA = 2 * 1024 * 1024;
+const ADRES_CLAUDE = 'https://api.anthropic.com/v1';
+const WERSJA_API_CLAUDE = '2026-10-21';
+const MODEL_KART = 'claude-sonnet-5-5';
+const WYSILEK_KART = 'medium';
+/** Obejmuje też tokeny „myślenia” modelu */
+const MAX_TOKENOW_KART = 8000;
+const LIMIT_CZASU_CLAUDE_S = 60;
+const FIGURY_KART = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'JOKER'];
+const KOLORY_KART = ['pik', 'kier', 'karo', 'trefl', 'brak'];
+
+/** Prompt systemowy zatwierdzony przez właściciela – nie zmieniać bez uzgodnienia */
+const PROMPT_KART = `Na zdjęciu są karty z gry Remik ułożone w wachlarz. Zwróć WYŁĄCZNIE JSON:
+{"karty":[{"poz":1,"figura":"A|2..10|J|Q|K|JOKER","kolor":"pik|kier|karo|trefl|brak","pewna":true|false,"uwaga":"krótko, gdy pewna=false"}],"liczba_kart":N}
+
+Zasady:
+- Najpierw znajdź Jokery: karta z napisem JOKER, bez indeksu (kolor "brak").
+- Odczytuj tylko lewy górny róg (indeks) każdej karty. Duże symbole na środku ignoruj.
+- Karty od lewej do prawej, jedna karta = jeden wpis. Nie zmieniaj kolejności.
+- Karta wierzchnia (w całości widoczna) jest jedną kartą; nie liczysz jej drugi raz.
+- Karty leżące na stole poza wachlarzem oraz całkiem zasłonięte pomijaj.
+- Niczego nie dopisuj z oczekiwań co do talii. W grze są powtarzające się karty.
+- Gdy nie da się rozróżnić (np. 6 i 9), ustaw pewna=false i wpisz w uwadze obie możliwości.
+- Nie licz punktów.`;
+
+/** Wymuszony kształt odpowiedzi (structured outputs) */
+const SCHEMAT_KART = {
+  type: 'object',
+  properties: {
+    karty: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          poz: { type: 'integer' },
+          figura: { type: 'string', enum: FIGURY_KART },
+          kolor: { type: 'string', enum: KOLORY_KART },
+          pewna: { type: 'boolean' },
+          uwaga: { type: 'string' },
+        },
+        required: ['poz', 'figura', 'kolor', 'pewna'],
+        additionalProperties: false,
+      },
+    },
+    liczba_kart: { type: 'integer' },
+  },
+  required: ['karty', 'liczba_kart'],
+  additionalProperties: false,
+};
 
 /** Zakładki tabel i ich pola – kolejność kolumn przy tworzeniu (później kolumny szukamy po nazwie) */
 const TABELE = {
@@ -67,6 +123,27 @@ function przygotuj() {
   }
   console.log('Arkusz: „' + ss.getName() + '” – zakładki gotowe.');
   console.log('KLUCZ API (wpisz go w aplikacji, nie wysyłaj nikomu): ' + klucz);
+}
+
+/**
+ * Sprawdza klucz Claude i dostęp do modelu (bez kosztów – nie wysyła zdjęcia ani promptu).
+ * Pierwsze uruchomienie prosi o zgodę na łączenie z usługą zewnętrzną – trzeba to zrobić
+ * PRZED wdrożeniem nowej wersji.
+ */
+function sprawdzClaude() {
+  const klucz = odczytajKluczClaude();
+  if (!klucz) {
+    throw new Error('Brak właściwości skryptu ' + WLASCIWOSC_KLUCZA_CLAUDE + ' (Ustawienia projektu).');
+  }
+  const odpowiedz = UrlFetchApp.fetch(ADRES_CLAUDE + '/models/' + MODEL_KART, {
+    headers: naglowkiClaude(klucz),
+    muteHttpExceptions: true,
+    timeoutSeconds: LIMIT_CZASU_CLAUDE_S,
+  });
+  if (odpowiedz.getResponseCode() !== 200) {
+    throw new Error(opisBleduClaude(odpowiedz.getResponseCode(), parsujAlboNull(odpowiedz.getContentText())));
+  }
+  console.log('Połączenie z Claude działa: model ' + MODEL_KART + ' jest dostępny.');
 }
 
 /** Wymienia klucz na nowy (np. gdy wyciekł). Stary przestaje działać od razu. */
@@ -127,6 +204,8 @@ function obsluzZapytanie(e) {
       return zapisz(zapytanie.dane, zapytanie.urzadzenie);
     case 'pobierz':
       return pobierz();
+    case 'karty':
+      return rozpoznajKarty(zapytanie.dane);
     default:
       return bladOdp('Nieznana akcja: ' + zapytanie.akcja);
   }
@@ -139,6 +218,175 @@ function ping() {
     wersjaApi: WERSJA_API,
     arkusz: SpreadsheetApp.getActiveSpreadsheet().getName(),
     czasSerwera: new Date().toISOString(),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Akcja `karty` (docs/synchronizacja.md, rozdział 2)
+// ---------------------------------------------------------------------------
+
+/**
+ * `dane`: {zdjecie: JPEG w base64}. Zwraca {ok, model, karty: [{figura, kolor, niepewna, uwaga?}],
+ * zuzycie: {wejscie, wyjscie}}. Punktów nie liczymy – robi to aplikacja. Niczego nie zapisuje
+ * w arkuszu ani w dzienniku; zmienia tylko licznik dzienny.
+ */
+function rozpoznajKarty(dane) {
+  const zdjecie = dane && typeof dane.zdjecie === 'string' ? dane.zdjecie : '';
+  const bladZdjecia = sprawdzZdjecie(zdjecie);
+  if (bladZdjecia) return bladOdp(bladZdjecia);
+  const klucz = odczytajKluczClaude();
+  if (!klucz) return bladOdp('Serwer nie ma klucza Claude (właściwość ' + WLASCIWOSC_KLUCZA_CLAUDE + ').');
+  const bladLimitu = zuzyjZLimitu();
+  if (bladLimitu) return bladOdp(bladLimitu);
+
+  const start = Date.now();
+  let odpowiedz;
+  try {
+    odpowiedz = UrlFetchApp.fetch(ADRES_CLAUDE + '/messages', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: naglowkiClaude(klucz),
+      payload: JSON.stringify(zapytanieOKarty(zdjecie)),
+      muteHttpExceptions: true,
+      timeoutSeconds: LIMIT_CZASU_CLAUDE_S,
+    });
+  } catch (_) {
+    // Treści wyjątku nie przekazujemy – mogłaby zawierać fragment zapytania (np. nagłówek z kluczem)
+    return bladOdp(
+      Date.now() - start >= LIMIT_CZASU_CLAUDE_S * 1000
+        ? 'Claude nie odpowiedział w ciągu ' + LIMIT_CZASU_CLAUDE_S + ' s.'
+        : 'Nie udało się połączyć z Claude (błąd sieci albo brak zgody – uruchom sprawdzClaude).',
+    );
+  }
+
+  const kod = odpowiedz.getResponseCode();
+  const tresc = parsujAlboNull(odpowiedz.getContentText());
+  if (kod !== 200) return bladOdp(opisBleduClaude(kod, tresc));
+  if (!tresc) return bladOdp('Odpowiedź Claude nie jest poprawnym JSON-em.');
+
+  const uzycie = tresc.usage || {};
+  const zuzycie = { wejscie: uzycie.input_tokens || 0, wyjscie: uzycie.output_tokens || 0 };
+  const wynik = odczytajKarty(tresc);
+  // Zużycie także przy błędzie – takie zapytanie również kosztuje
+  if (wynik.blad) return { ok: false, blad: wynik.blad, zuzycie: zuzycie };
+  return { ok: true, model: tresc.model || MODEL_KART, karty: wynik.karty, zuzycie: zuzycie };
+}
+
+/** Zwraca opis błędu albo null, gdy to JPEG w base64 o dozwolonej wielkości */
+function sprawdzZdjecie(zdjecie) {
+  if (!zdjecie) return 'Brak zdjęcia.';
+  if (zdjecie.length > Math.ceil(MAX_BAJTOW_ZDJECIA / 3) * 4) {
+    return 'Zdjęcie jest za duże (limit ' + MAX_BAJTOW_ZDJECIA / 1024 / 1024 + ' MB).';
+  }
+  // „/9j/” to początek każdego pliku JPEG po zakodowaniu w base64
+  if (zdjecie.indexOf('/9j/') !== 0 || !/^[A-Za-z0-9+\/]+={0,2}$/.test(zdjecie)) {
+    return 'Zdjęcie nie jest plikiem JPEG w base64.';
+  }
+  return null;
+}
+
+/** Dolicza jedno zdjęcie do dziennego licznika albo zwraca opis błędu (limit wyczerpany) */
+function zuzyjZLimitu() {
+  const blokada = LockService.getScriptLock();
+  if (!blokada.tryLock(CZEKANIE_NA_BLOKADE_MS)) return 'Serwer jest zajęty. Spróbuj za chwilę.';
+  try {
+    const wlasciwosci = PropertiesService.getScriptProperties();
+    const dzis = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+    const zapis = String(wlasciwosci.getProperty(WLASCIWOSC_LICZNIKA_KART) || '').split(':');
+    const uzyte = zapis[0] === dzis ? Number(zapis[1]) || 0 : 0;
+    if (uzyte >= LIMIT_ZDJEC_DZIENNIE) {
+      return 'Wykorzystany dzienny limit ' + LIMIT_ZDJEC_DZIENNIE + ' zdjęć. Wpisz punkty ręcznie.';
+    }
+    wlasciwosci.setProperty(WLASCIWOSC_LICZNIKA_KART, dzis + ':' + (uzyte + 1));
+    return null;
+  } finally {
+    blokada.releaseLock();
+  }
+}
+
+function odczytajKluczClaude() {
+  return String(PropertiesService.getScriptProperties().getProperty(WLASCIWOSC_KLUCZA_CLAUDE) || '').trim();
+}
+
+function naglowkiClaude(klucz) {
+  return { 'x-api-key': klucz, 'anthropic-version': WERSJA_API_CLAUDE };
+}
+
+/** Bez modelu zapasowego: przy odmowie użytkownik wpisuje punkty ręcznie */
+function zapytanieOKarty(zdjecie) {
+  return {
+    model: MODEL_KART,
+    max_tokens: MAX_TOKENOW_KART,
+    system: PROMPT_KART,
+    output_config: { effort: WYSILEK_KART, format: { type: 'json_schema', schema: SCHEMAT_KART } },
+    messages: [
+      {
+        role: 'user',
+        content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: zdjecie } }],
+      },
+    ],
+  };
+}
+
+function parsujAlboNull(tekst) {
+  try {
+    return JSON.parse(tekst);
+  } catch (_) {
+    return null;
+  }
+}
+
+/** Komunikat po polsku według kodu HTTP, z krótkim opisem od API (nie zawiera zdjęcia ani klucza) */
+function opisBleduClaude(kod, tresc) {
+  const opisy = {
+    400: 'Claude odrzucił zapytanie',
+    401: 'Klucz Claude jest nieprawidłowy (' + WLASCIWOSC_KLUCZA_CLAUDE + ')',
+    402: 'Problem z płatnością na koncie Anthropic (brak środków?)',
+    403: 'Klucz Claude nie ma dostępu',
+    404: 'Model jest niedostępny dla tego klucza',
+    413: 'Zdjęcie jest za duże dla Claude',
+    429: 'Za dużo zapytań do Claude albo wyczerpany limit wydatków',
+    529: 'Claude jest przeciążony – spróbuj za chwilę',
+  };
+  const opis =
+    opisy[kod] || (kod >= 500 ? 'Błąd po stronie Claude – spróbuj za chwilę' : 'Claude odpowiedział błędem');
+  const szczegoly = tresc && tresc.error && tresc.error.message;
+  return opis + ' (HTTP ' + kod + ')' + (szczegoly ? ': ' + String(szczegoly).slice(0, 200) : '.');
+}
+
+/** Odpowiedź API → {karty} albo {blad} */
+function odczytajKarty(tresc) {
+  if (tresc.stop_reason === 'refusal') return { blad: 'Claude odmówił odczytania zdjęcia. Wpisz punkty ręcznie.' };
+  if (tresc.stop_reason === 'max_tokens') return { blad: 'Odpowiedź Claude została ucięta. Spróbuj ponownie.' };
+  if (tresc.stop_reason !== 'end_turn') {
+    return { blad: 'Claude nie dokończył odpowiedzi (' + tresc.stop_reason + ').' };
+  }
+  // Przed tekstem mogą być bloki „myślenia” – bierzemy tylko tekst
+  const tekst = (tresc.content || [])
+    .filter(function (blok) {
+      return blok && blok.type === 'text';
+    })
+    .map(function (blok) {
+      return blok.text;
+    })
+    .join('');
+  const dane = parsujAlboNull(tekst);
+  if (!dane) return { blad: 'Odpowiedź modelu nie jest poprawnym JSON-em.' };
+  const poprawne =
+    Array.isArray(dane.karty) &&
+    dane.karty.every(function (k) {
+      return (
+        k && FIGURY_KART.indexOf(k.figura) !== -1 && KOLORY_KART.indexOf(k.kolor) !== -1 && typeof k.pewna === 'boolean'
+      );
+    });
+  if (!poprawne) return { blad: 'Odpowiedź modelu ma zły format.' };
+  if (dane.karty.length === 0) return { blad: 'Nie znaleziono kart na zdjęciu.' };
+  return {
+    karty: dane.karty.map(function (k) {
+      const karta = { figura: k.figura, kolor: k.kolor, niepewna: !k.pewna };
+      if (!k.pewna && typeof k.uwaga === 'string' && k.uwaga) karta.uwaga = k.uwaga.slice(0, 200);
+      return karta;
+    }),
   };
 }
 

@@ -11,6 +11,7 @@
     "ikony": "pwa-assets-generator",
     "test": "vitest run",
     "import": "node scripts/import-historii.ts",
+    "test-karty": "node scripts/test-karty.ts",
     "logo": "node scripts/generuj-logo.ts"
   },
   "dependencies": {
