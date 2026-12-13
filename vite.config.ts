@@ -2,8 +2,8 @@ import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import type { Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { wcieciaLaboratorium, zapisLaboratorium } from './scripts/lab-wtyczka.ts'
 import { token } from './scripts/token.ts'
 
 // Kolor paska i ekranu startowego = brzeg tła aplikacji (specyfikacja, rozdz. 10)
@@ -25,31 +25,12 @@ function commitSkrot(): string {
   }
 }
 
-/**
- * Laboratorium wyglądu (tylko serwer deweloperski): przeglądarka na komputerze nie ma notcha, więc
- * `env(safe-area-inset-góra)` zawsze daje 0. Tu przepisujemy je w locie na `var(--lab-safe-góra, env(...))`.
- * Laboratorium ustawia zmienną w ramce telefonu, a zwykła aplikacja (bez zmiennej) bierze `env(...)` jak dotąd.
- * Pliki w repo zostają bez zmian – przepisywany jest tylko CSS wysyłany do przeglądarki.
- */
-function wcieciaLaboratorium(): Plugin {
-  return {
-    name: 'lab-wciecia',
-    apply: 'serve',
-    enforce: 'pre',
-    transform(kod, id) {
-      if (!id.split('?')[0].endsWith('.css') || !kod.includes('safe-area-inset')) return null
-      return kod.replace(
-        /env\(safe-area-inset-(top|bottom|left|right)\)/g,
-        (calosc, strona: string) => `var(--lab-safe-${strona}, ${calosc})`,
-      )
-    },
-  }
-}
+// Strona na GitHub Pages działa pod adresem https://<użytkownik>.github.io/remik-app/
+const BASE = '/remik-app/'
 
 // https://vite.dev/config/
 export default defineConfig({
-  // Strona na GitHub Pages działa pod adresem https://<użytkownik>.github.io/remik-app/
-  base: '/remik-app/',
+  base: BASE,
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __APP_COMMIT__: JSON.stringify(commitSkrot()),
@@ -58,6 +39,7 @@ export default defineConfig({
   plugins: [
     react(),
     wcieciaLaboratorium(),
+    zapisLaboratorium(BASE),
     {
       // Wstawia kolor z tokenu w miejsce %KOLOR_PWA% w index.html
       name: 'kolor-pwa',

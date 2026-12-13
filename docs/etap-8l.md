@@ -7,8 +7,8 @@ Logika aplikacji (dane, synchronizacja, import, statystyki, nawigacja, treści) 
 
 | Krok | Zakres | Stan |
 |---|---|---|
-| L1 | Tablica ekranów (`#lab`) | zrobiony, czeka na sprawdzenie przez właściciela |
-| L2 | Panel tokenów (+ nowe tokeny rozmiarów i odstępów) | – |
+| L1 | Tablica ekranów (`#lab`) | ✅ sprawdzony przez właściciela (komputer i iPhone) |
+| L2 | Panel tokenów (+ nowe tokeny rozmiarów i odstępów) | zrobiony, czeka na sprawdzenie przez właściciela |
 | L3 | Inspektor elementów (+ klasy ekranów `w-ekran-…`) | – |
 | L4 | Porządki pod edytor (m.in. Ustawienia na klasy `w-`) | – |
 
@@ -38,14 +38,43 @@ Logika aplikacji (dane, synchronizacja, import, statystyki, nawigacja, treści) 
    Na wąskim ekranie laboratorium pokazuje listę scenariuszy; dotknięcie otwiera jeden ekran na całą stronę.
    Przy pierwszym uruchomieniu Windows pyta o zaporę dla Node.js: zaznacz „Sieci prywatne” i „Zezwól na dostęp”.
 
-## 4. Scenariusze (29)
+## 4. Panel tokenów (L2)
+
+- Zakładka „Tokeny” w lewym panelu tablicy: kolory (pole koloru + suwak krycia dla `rgba`), liczby i długości
+  (suwak + pole liczbowe), cienie (3 suwaki + kolor), czcionki (lista: dołączona Roboto Condensed i systemowe).
+  Zmiana działa od razu we wszystkich ramkach i oknach `↗` (BroadcastChannel `lab-tokeny`, ustawia zmienne CSS na `<html>`).
+- „Zapisz…” pokazuje listę zmian (stara → nowa wartość), potem zapisuje do `src/wyglad/tokeny.css`.
+  „Odrzuć niezapisane” i `↺` przy tokenie wracają do wartości z pliku. Zapis zmienia tylko wartości (PostCSS),
+  komentarze i formatowanie zostają. Cofanie zapisu = git.
+- Zapis przez wtyczkę `scripts/lab-wtyczka.ts` (tylko serwer dev): wyłącznie z `localhost`, z nagłówkiem `x-lab`, z tego
+  samego `Origin`, nazwa musi istnieć w `:root`, wartość bez `; { } /* url(` itd.; błąd = nic nie jest zapisywane.
+  Logika czysta: `scripts/lab-tokeny.ts` (testy `scripts/lab-tokeny.test.ts`).
+- Opisy tokenów (grupy, etykiety, zakresy suwaków): `src/lab/tokenyMeta.ts`. Test `scripts/lab-meta.test.ts` pilnuje,
+  żeby **nowy token w `tokeny.css` miał opis w panelu** (inaczej test się wywali).
+- Po zapisie kolorów użytych w logo i ikonie (`czerwien`, `granat`, `bialy`, `tlo-*`) panel przypomina o `npm run logo`
+  i `npm run ikony`. Kolor paska PWA (`tlo-brzeg`) zmienia się przy następnym buildzie.
+- **12 nowych tokenów** (wygląd bez zmian, 77 deklaracji w `komponenty.css` zamienionych na `var(--…)`, zrzuty 29 scenariuszy
+  identyczne piksel po pikselu): `--promien-pigulki`, `--promien-maly`, `--rozmiar-tekstu` (15 px), `--rozmiar-podpisu` (12 px),
+  `--rozmiar-drobny` (13 px), `--rozmiar-naglowka` (1,05 rem), `--rozmiar-pola` (16 px, nie mniej), `--odstep` (8 px),
+  `--odstep-duzy` (12 px), `--odstep-karty` (16 px), `--wysokosc-przycisku` (56 px), `--wysokosc-pola` (48 px).
+  Suwaki nie schodzą poniżej 16 px (pola) i 44 px (strefa dotyku). Rozmiary „klasa po klasie” (np. wysokość przycisków
+  ekranu głównego, marginesy) zostają dla inspektora (L3).
+- Zależność dev: `postcss` (zapis tokenów).
+
+## 5. Scenariusze (29)
 
 Start ×7 (stany stopki, „dane się wczytują”), Historia ×3, Nowa gra ×3, Gra ×6 (w toku, poprawka, potwierdzenia
 zakończenia / cofnięcia / usunięcia, zakończona), Wyniki ×7 (pulpit, Karta gracza, Porównanie, Rekordy i passy,
 Pojedynki, okno szczegółów, brak gier), Ustawienia ×3. Nowy scenariusz = jeden wpis w `src/lab/scenariusze.ts`.
 
-## 5. Dziennik
+## 6. Dziennik
 
 - 12.12.2026: L1 zrobiony. Wszystkie 29 scenariuszy sprawdzone Playwrightem (bez błędów w konsoli, kroki
   skryptów działają); zmiana telefonu (iPhone / SE / Pro Max) aktualizuje ramki; zwykła aplikacja bez `#lab`
   działa jak dotąd; w `dist/` brak śladów laboratorium. Build, lint, 411 testów bez błędów.
+- 12.12.2026: L1 sprawdzony przez właściciela (komputer i iPhone).
+- 13.12.2026: L2 zrobiony. Sprawdzone Playwrightem: zmiana koloru, krycia, rozmiaru, zaokrąglenia, czcionki i cienia
+  widoczna na żywo w innych ramkach; minimum 16 px dla pól i 44 px dla wysokości; „Zapisz…” → zapis do pliku z
+  zachowaniem komentarzy; „Odrzuć”; zabezpieczenia endpointu (403 bez nagłówka, z obcego `Origin` i z adresu
+  sieciowego; 400 dla niebezpiecznej wartości i nieznanego tokenu). Build, lint, 434 testy bez błędów; w `dist/` brak
+  śladów laboratorium.

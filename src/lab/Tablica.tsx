@@ -1,6 +1,9 @@
 // Tablica ekranów (#lab): wybrane ekrany aplikacji obok siebie w ramkach telefonu.
 // Każda ramka to <iframe> z prawdziwą aplikacją pod adresem #lab/ekran/<scenariusz> (fikcyjne dane).
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { NAZWA_KANALU } from './kanal.ts'
+import type { Wiadomosc } from './kanal.ts'
+import PanelTokenow from './PanelTokenow.tsx'
 import { DOMYSLNE, SCENARIUSZE } from './scenariusze.ts'
 import type { Scenariusz } from './scenariusze.ts'
 import { URZADZENIA, adresRamki, znajdzUrzadzenie } from './urzadzenia.ts'
@@ -97,6 +100,24 @@ export default function Tablica() {
 function TablicaKomputer() {
   const [ust, setUst] = useState(odczytaj)
   const u = znajdzUrzadzenie(ust.urzadzenie)
+  const [zakladka, setZakladka] = useState<'ekrany' | 'tokeny'>('ekrany')
+  const [nadpisania, setNadpisania] = useState<Record<string, string>>({})
+
+  // Niezapisane wartości tokenów jadą do wszystkich ramek (i okien ↗); ramka dopiero co załadowana prosi o aktualny stan
+  const kanal = useRef<BroadcastChannel | null>(null)
+  const ostatnie = useRef(nadpisania)
+  useEffect(() => {
+    const k = new BroadcastChannel(NAZWA_KANALU)
+    k.onmessage = (e: MessageEvent<Wiadomosc>) => {
+      if (e.data.t === 'pytaj') k.postMessage({ t: 'ustaw', wartosci: ostatnie.current } satisfies Wiadomosc)
+    }
+    kanal.current = k
+    return () => k.close()
+  }, [])
+  useEffect(() => {
+    ostatnie.current = nadpisania
+    kanal.current?.postMessage({ t: 'ustaw', wartosci: nadpisania } satisfies Wiadomosc)
+  }, [nadpisania])
 
   useEffect(() => {
     document.body.classList.add('lab-body')
@@ -152,7 +173,16 @@ function TablicaKomputer() {
 
       <div className="lab-uklad">
         <aside className="lab-lista">
-          {grupy.map(([ekran, lista]) => {
+          <div className="lab-zakladki" role="tablist">
+            <button type="button" role="tab" aria-selected={zakladka === 'ekrany'} onClick={() => setZakladka('ekrany')}>
+              Ekrany
+            </button>
+            <button type="button" role="tab" aria-selected={zakladka === 'tokeny'} onClick={() => setZakladka('tokeny')}>
+              Tokeny{Object.keys(nadpisania).length > 0 && <span className="lab-kropka" title="Są niezapisane zmiany" />}
+            </button>
+          </div>
+          {zakladka === 'tokeny' && <PanelTokenow nadpisania={nadpisania} onNadpisania={setNadpisania} />}
+          {zakladka === 'ekrany' && grupy.map(([ekran, lista]) => {
             const ids = lista.map((s) => s.id)
             const wszystkie = ids.every((id) => ust.wybrane.includes(id))
             return (

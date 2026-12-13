@@ -23,6 +23,22 @@
   /* Kształty */
   --promien-karty: 18px;
   --promien-pola: 12px;
+  --promien-pigulki: 999px; /* chipy, pigułki, przyciski-ikony: pełne zaokrąglenie */
+  --promien-maly: 6px; /* wiersze i pola w kartach */
+
+  /* Rozmiary tekstu (specyfikacja, rozdz. 3: treść min. 15 px, podpisy 12 px, pola 16 px) */
+  --rozmiar-tekstu: 15px; /* treść w kartach, tabelach i listach */
+  --rozmiar-podpisu: 12px; /* podpisy, stopka, drobne opisy */
+  --rozmiar-drobny: 13px; /* mały przycisk-pigułka i drobne opisy w kartach */
+  --rozmiar-naglowka: 1.05rem; /* nagłówki sekcji i przyciski przełącznika */
+  --rozmiar-pola: 16px; /* pola formularza: mniej niż 16 px = iPhone powiększa ekran przy dotknięciu */
+
+  /* Odstępy i wysokości (strefa dotyku nie mniejsza niż 44 px) */
+  --odstep: 8px; /* typowy odstęp między elementami */
+  --odstep-duzy: 12px; /* odstęp między większymi blokami */
+  --odstep-karty: 16px; /* wewnętrzny margines białej karty */
+  --wysokosc-przycisku: 56px; /* przycisk główny i niebezpieczny */
+  --wysokosc-pola: 48px; /* pola, przyciski drugorzędne, wiersze składu */
 
   /* Czcionki: wyświetlacz (przyciski, tytuły, duże liczby) i treść (systemowa) */
   --czcionka-wyswietlacz: 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
