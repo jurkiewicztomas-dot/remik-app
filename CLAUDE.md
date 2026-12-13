@@ -93,6 +93,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `docs/` – dokumentacja projektowa (`model-danych.md`, `synchronizacja.md`, `statystyki.md`) i lista kontrolna
   pełnego testu (`test-3.7.md`).
 - `docs/etap-4w.md` – etap 4W: pełne polecenie, ustalenia, kroki W1–W5, postęp i dziennik decyzji.
+- `docs/etap-4k.md` – etap 4K (punkty ze zdjęcia kart): zasady, przepływ, decyzje i kroki.
 - `docs/design/` – materiały do etapu 4W (nowy wygląd): `specyfikacja_wizualna.md`
   i wzór ekranu głównego `wzor-ekran-glowny.jpeg`.
 
@@ -351,8 +352,8 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
 
 ## Liczenie punktów ze zdjęcia kart (etap 4K)
 
-Cel: zdjęcie wachlarza → lista kart → poprawka → suma w polu punktów gracza. Gotowe: logika (4K-1),
-akcja API `karty` (4K-2) i interfejs (4K-3, 0.17.1); zostało sprawdzenie na iPhonie i zamknięcie (4K-4).
+Zdjęcie wachlarza → lista kart → poprawka → suma w polu punktów gracza. Etap zakończony (0.18.0),
+sprawdzony na iPhonie; opis: [`docs/etap-4k.md`](docs/etap-4k.md).
 
 - Punkty kart: 2–10 wg figury, J / Q / K = 10, As = 11, Joker = 30.
 - Co najmniej 13 kart na zatwierdzonej liście: suma = punkty z kart + 50.
@@ -413,10 +414,8 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
    w `docs/etap-4w.md`. Po nim etap 4K, potem **etap 5** (zarządzanie grupami).
 
-4K. Punkty karne ze zdjęcia kart (w toku). Kroki: 4K-1 logika punktacji ✅ (bez zmian widocznych),
-   4K-2 Apps Script (API Claude) ✅ (próba na arkuszu TEST przeszła), 4K-3 interfejs ✅ (0.17.1; czeka na
-   sprawdzenie na iPhonie, w arkuszu „Remik” trzeba wdrożyć skrypt – `apps-script/README.md`, I5),
-   4K-4 zamknięcie. Każdy krok po „OK” właściciela.
+4K. Punkty karne ze zdjęcia kart ✅ (0.18.0; sprawdzony na iPhonie) – 4K-1 logika, 4K-2 Apps Script
+   (API Claude), 4K-3 interfejs, 4K-4 zamknięcie (`docs/etap-4k.md`).
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)
