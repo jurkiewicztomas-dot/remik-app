@@ -57,3 +57,18 @@ export function wybierzCiekawostke(kandydaci: Ciekawostka[], los: number, bezPas
   const pula = bezPassow ? kandydaci.filter((k) => !k.passa) : kandydaci
   return pula[Math.floor(los * pula.length)] ?? null
 }
+
+/** Podekrany ekranu Wyniki */
+export type Podekran = 'pulpit' | 'karta' | 'porownanie' | 'rekordy' | 'pojedynki'
+
+/** Stan ekranu Wyniki: podekran, zakres, czyja Karta i los ciekawostki – App go pamięta, gdy ekran znika (pasek WRÓĆ DO GRY) */
+export interface StanWynikow {
+  podekran: Podekran
+  wybrany: Zakres | null
+  /** Czyja Karta jest otwarta; ten sam gracz jest wybrany w Pojedynkach */
+  graczId: string
+  /** Losowane raz, przy pierwszym otwarciu – ciekawostka nie przeskakuje przy odrysowaniu ani po powrocie */
+  los: number
+}
+
+export const nowyStanWynikow = (): StanWynikow => ({ podekran: 'pulpit', wybrany: null, graczId: '', los: Math.random() })

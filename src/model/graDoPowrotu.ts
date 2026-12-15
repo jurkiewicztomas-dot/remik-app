@@ -14,3 +14,12 @@ export function graDoPowrotu(dane: DaneRemika): string | null {
     .sort((a, b) => b.zmieniono.localeCompare(a.zmieniono))
   return wToku.find((g) => !('blad' in widokGry(dane, g.id)))?.id ?? null
 }
+
+/** Widoki bez paska WRÓĆ DO GRY: ekran startowy ma własny przycisk, a w grze pasek byłby zbędny. Każdy inny (też nowy) pasek ma. */
+const WIDOKI_BEZ_PASKA: readonly string[] = ['start', 'gra']
+
+/** ID gry dla paska WRÓĆ DO GRY na danym widoku albo null, gdy paska nie ma (ekran bez paska lub brak gry w toku) */
+export function graDlaPaska(dane: DaneRemika | null, widok: string): string | null {
+  if (!dane || WIDOKI_BEZ_PASKA.includes(widok)) return null
+  return graDoPowrotu(dane)
+}

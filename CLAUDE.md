@@ -52,7 +52,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/EkranGlowny.tsx` – ekran główny (zębatka, logo, NOWA GRA / WRÓĆ DO GRY, WYNIKI, HISTORIA, stopka;
   logika: `src/model/graDoPowrotu.ts`, `src/sync/stopka.ts`).
 - `src/Historia.tsx` – lista gier, filtr grupy, „Aktualizuj” (pobranie z arkusza) i import.
-- `src/wyglad/` – tokeny, czcionki, tło i komponenty wspólne (patrz „Wygląd”).
+- `src/wyglad/` – tokeny, czcionki, tło i komponenty wspólne (patrz „Wygląd”; w tym `PasekPowrotu`).
 - `src/lab/` + `scripts/lab-*.ts` – Laboratorium wyglądu (etap 8L, patrz „Wygląd”); tylko `npm run lab`, poza buildem.
 - `src/model/` – typy i czysta logika wspólna dla aplikacji i skryptu (reguły gry, sumy,
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
@@ -126,6 +126,13 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   zawsze z listą zmian; cofanie = `git checkout`. Kolory w inspektorze tylko z tokenów. Szczegóły: [`docs/etap-8l.md`](docs/etap-8l.md).
 - Świadome odstępstwa od specyfikacji: [`docs/etap-4w.md`](docs/etap-4w.md), rozdz. 9.
 - Widoki przełącza `widok` w `App.tsx` – przed zmianą nawigacji pytaj.
+- **Pasek WRÓĆ DO GRY** (`src/wyglad/PasekPowrotu.tsx`, 0.18.1): przyklejony na dole każdego ekranu, gdy trwa gra; ukryty
+  tylko na `start` i `gra` (lista `WIDOKI_BEZ_PASKA` w `src/model/graDoPowrotu.ts`) – **nowy ekran domyślnie ma pasek**.
+  Sterowany z `App.tsx`; grę wybiera ta sama funkcja co przycisk na starcie (`graDoPowrotu`, przez `graDlaPaska`). Odstęp na dole
+  ekranów daje klasa `ma-pasek-powrotu` na `<body>` (CSS w `komponenty.css`); przy wpisywaniu (focus w polu) pasek znika.
+  Wstecz z gry wraca na widok, z którego kliknięto; stan Wyników (podekran, grupy, miejsce, gracz) pamięta `App.tsx`
+  (`StanWynikow` w `zakres.ts`), więc wraca ten sam podekran z tymi samymi filtrami. Nowy ekran z własnym stanem lokalnym
+  odtworzy się od początku – jeśli ma wracać dokładnie, podnieś jego stan do `App.tsx` jak Wyniki.
 - **WRÓĆ DO GRY** zastępuje NOWĄ GRĘ, gdy jest gra w toku: otwiera tę z najnowszym `gra.zmieniono`
   (ostatnio założoną lub wznowioną), pomijając gry, których ekranu nie da się otworzyć. Pozostałe gry
   w toku są w HISTORII. Wstecz z gry wraca tam, skąd ją otwarto (ekran główny albo HISTORIA).
