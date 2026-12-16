@@ -15,7 +15,7 @@ export const TABELE_ARKUSZA = [
 ] as const
 export type NazwaTabeli = (typeof TABELE_ARKUSZA)[number]
 
-type TypPola = 'tekst' | 'tekstNull' | 'liczba' | 'liczbaNull' | 'logiczna' | 'logicznaNull' | 'progi'
+type TypPola = 'tekst' | 'tekstNull' | 'dataNull' | 'liczba' | 'liczbaNull' | 'logiczna' | 'logicznaNull' | 'progi'
 
 const WSPOLNE: Record<string, TypPola> = {
   id: 'tekst',
@@ -30,7 +30,13 @@ const SCHEMAT: Record<NazwaTabeli, Record<string, TypPola>> = {
   gracze: { imie: 'tekst' },
   grupa_gracze: { grupaId: 'tekst', graczId: 'tekst', kolejnosc: 'liczba' },
   lokalizacje: { nazwa: 'tekst' },
-  gry: { grupaId: 'tekst', data: 'tekst', lokalizacjaId: 'tekstNull', status: 'tekst' },
+  gry: {
+    grupaId: 'tekst',
+    data: 'tekst',
+    lokalizacjaId: 'tekstNull',
+    status: 'tekst',
+    zakonczono: 'dataNull', // brak kolumny (wiersze sprzed 4i) = null
+  },
   gra_gracze: { graId: 'tekst', graczId: 'tekst', miejscePrzyStole: 'liczbaNull' },
   rundy_wyniki: {
     graId: 'tekst',
@@ -69,6 +75,9 @@ function odczytajPole(typ: TypPola, tekst: string, pole: string): unknown {
       return tekst
     case 'tekstNull':
       return pusty ? null : tekst
+    case 'dataNull':
+      // Pole pomocnicze (czas gry): pusta albo niepoprawna data = „brak”, nie błąd – wiersz gry ma się wczytać
+      return pusty || Number.isNaN(Date.parse(tekst)) ? null : tekst
     case 'liczba':
     case 'liczbaNull': {
       if (pusty) {

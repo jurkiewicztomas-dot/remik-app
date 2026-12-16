@@ -450,3 +450,22 @@ zmieniają. Kod do schowka (PowerShell w folderze projektu):
 ```powershell
 Get-Content apps-script\remik-api.gs -Raw -Encoding utf8 | Set-Clipboard
 ```
+
+## J. Kolumna `zakonczono` w zakładce `gry` (etap 4i-1)
+
+Aplikacja zapisuje czas zakończenia gry w polu `zakonczono`. Kolumna powstaje w arkuszu sama przy pierwszym
+zapisie, ale nowy kod skryptu (`TABELE.gry` ma `zakonczono`) ustawia ją na stałe i `przygotuj` dopisuje ją od razu.
+**Najpierw arkusz TEST, właściwy arkusz dopiero po potwierdzeniu.** Zawsze ten sam plik `remik-api.gs`:
+zmiana to jedna linijka w liście pól tabeli `gry`.
+
+1. **Nowy kod:** w arkuszu → **Rozszerzenia → Apps Script** → **Kod.gs** → **Ctrl+A**, **Delete**, wklej całą zawartość
+   `apps-script/remik-api.gs` → **Ctrl+S** (kropka przy nazwie pliku znika).
+2. **Kolumna:** z listy funkcji nad kodem wybierz **przygotuj** → **Uruchom**. W Dzienniku wykonywania: „Klucz już
+   istniał – zostaje bez zmian.” i „Arkusz: … – zakładki gotowe.” (klucz zostaje ten sam). W zakładce **gry** na końcu
+   nagłówków (wiersz 1) pojawia się **zakonczono**, istniejące wiersze są bez zmian.
+3. **Nowa wersja wdrożenia:** **Wdróż → Zarządzaj wdrożeniami** → ołówek (**Edytuj**) → **Wersja → Nowa wersja** →
+   **Wdróż** → **Gotowe**. Adres się nie zmienia (nie wybieraj „Nowe wdrożenie”).
+4. **Sprawdzenie:** zakończ w aplikacji grę (arkusz TEST: `npm run dev`, adres i klucz TEST w Ustawieniach) – w zakładce
+   **gry** w wierszu tej gry kolumna **zakonczono** ma czas zakończenia (UTC, np. `2026-12-16T19:42:10.000Z`).
+   Dla starszych gier z aplikacji kolumna wypełni się po pierwszym starcie nowej wersji aplikacji (kopia czasu `zmieniono`).
+

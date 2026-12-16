@@ -89,3 +89,26 @@ describe('wierszNaRekord – błędne wiersze są odrzucane z opisem', () => {
     expect(blad('grupy', { ...g, progi: '' })).toMatch(/progi/)
   })
 })
+
+describe('wierszNaRekord – gry.zakonczono (krok 4i)', () => {
+  const wiersz = jakWArkuszu(PRZYKLADY.gry[0])
+  const zakonczono = (w: Record<string, string>) => {
+    const wynik = wierszNaRekord('gry', w)
+    if ('blad' in wynik) throw new Error(wynik.blad)
+    return (wynik.rekord as { zakonczono?: string | null }).zakonczono
+  }
+
+  it('wiersz sprzed 4i (brak kolumny i pusta komórka) = null, gra wczytuje się normalnie', () => {
+    const { zakonczono: _, ...bezKolumny } = wiersz
+    expect(zakonczono(bezKolumny)).toBeNull()
+    expect(zakonczono({ ...wiersz, zakonczono: '' })).toBeNull()
+  })
+
+  it('poprawna data wraca bez zmian', () => {
+    expect(zakonczono(wiersz)).toBe('2024-03-01T20:30:00.000Z')
+  })
+
+  it('niepoprawna data (np. ręczna edycja) = null, a nie błąd całego wiersza gry', () => {
+    expect(zakonczono({ ...wiersz, zakonczono: 'wczoraj wieczorem' })).toBeNull()
+  })
+})

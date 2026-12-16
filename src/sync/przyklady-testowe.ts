@@ -18,8 +18,8 @@ export const PRZYKLADY: Record<NazwaTabeli, Record<string, unknown>[]> = {
   grupa_gracze: [{ id: 'gr_aaaaaaaaaa:gc_aaaaaaaaaa', grupaId: 'gr_aaaaaaaaaa', graczId: 'gc_aaaaaaaaaa', kolejnosc: 0, ...wspolne }],
   lokalizacje: [{ id: 'lk_aaaaaaaaaa', nazwa: 'Kawiarnia Testowa', ...wspolne }],
   gry: [
-    { id: 'ga_aaaaaaaaaa', grupaId: 'gr_aaaaaaaaaa', data: '2024-03-01', lokalizacjaId: 'lk_aaaaaaaaaa', status: 'zakonczona', ...wspolne },
-    { id: 'ga_bbbbbbbbbb', grupaId: 'gr_aaaaaaaaaa', data: '2024-03-02', lokalizacjaId: null, status: 'w_toku', ...wspolne },
+    { id: 'ga_aaaaaaaaaa', grupaId: 'gr_aaaaaaaaaa', data: '2024-03-01', lokalizacjaId: 'lk_aaaaaaaaaa', status: 'zakonczona', zakonczono: '2024-03-01T20:30:00.000Z', ...wspolne },
+    { id: 'ga_bbbbbbbbbb', grupaId: 'gr_aaaaaaaaaa', data: '2024-03-02', lokalizacjaId: null, status: 'w_toku', zakonczono: null, ...wspolne },
   ],
   gra_gracze: [
     { id: 'ga_aaaaaaaaaa:gc_aaaaaaaaaa', graId: 'ga_aaaaaaaaaa', graczId: 'gc_aaaaaaaaaa', miejscePrzyStole: null, ...wspolne },

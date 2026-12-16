@@ -17,6 +17,7 @@ import {
   wyczyscWszystko,
   zastosujPobranie,
 } from '../db/baza.ts'
+import { uzupelnijZakonczono } from '../db/uzupelnienie.ts'
 import { wyslijZapytanie } from './api.ts'
 import { odczytajPobranie } from './pobieranie.ts'
 import type { PominietyWiersz } from './pobieranie.ts'
@@ -183,6 +184,9 @@ export function pobierzZArkusza(): Promise<void> {
       const odpowiedz = await wyslijZapytanie(ustawienia, urzadzenie, 'pobierz', null, { limitMs: LIMIT_POBIERANIA_MS })
       const pobrane = odczytajPobranie(odpowiedz)
       const wynik = await zastosujPobranie(pobrane.rekordy, pobrane.czasSerwera)
+      // Pobranie może przynieść gry zakończone przed 4i (bez `zakonczono`); błąd tu nie psuje pobrania –
+      // uzupełnienie ponowi się przy następnym starcie aplikacji
+      await uzupelnijZakonczono().catch(() => {})
       ustaw({ ostatniePobranie: { ...wynik, pominiete: pobrane.pominiete, czas: new Date().toISOString() } })
     } catch (blad) {
       ustaw({ bladPobierania: opisBledu(blad) })
@@ -242,6 +246,8 @@ export function uruchomSynchronizacje(): void {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') zaplanujWysylke(500)
   })
+  // Gry zakończone przed 4i dostają `zakonczono` (jednorazowo; potem nic do zrobienia)
+  void uzupelnijZakonczono().catch((e: unknown) => ustaw({ ostatniBlad: opisBledu(e) }))
   void odswiezStan()
     .then(pobierzJesliPusty) // nowy telefon: pobierz dane z arkusza
     .catch((e: unknown) => ustaw({ ostatniBlad: opisBledu(e) }))

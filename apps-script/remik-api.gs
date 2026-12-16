@@ -86,7 +86,7 @@ const TABELE = {
   gracze: ['id', 'imie', 'utworzono', 'zmieniono', 'usunieto'],
   grupa_gracze: ['id', 'grupaId', 'graczId', 'kolejnosc', 'utworzono', 'zmieniono', 'usunieto'],
   lokalizacje: ['id', 'nazwa', 'utworzono', 'zmieniono', 'usunieto'],
-  gry: ['id', 'grupaId', 'data', 'lokalizacjaId', 'status', 'utworzono', 'zmieniono', 'usunieto'],
+  gry: ['id', 'grupaId', 'data', 'lokalizacjaId', 'status', 'zakonczono', 'utworzono', 'zmieniono', 'usunieto'],
   gra_gracze: ['id', 'graId', 'graczId', 'miejscePrzyStole', 'utworzono', 'zmieniono', 'usunieto'],
   rundy_wyniki: [
     'id', 'graId', 'nrRundy', 'graczId', 'punkty', 'status', 'rozdawal', 'joker',

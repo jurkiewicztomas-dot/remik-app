@@ -36,8 +36,9 @@ function wymagajWToku(widok: WidokGry) {
   if (widok.gra.status !== 'w_toku') throw new Error('Ta gra jest zakończona – nie można zmieniać rund.')
 }
 
-const wynikiRundy = (dane: DaneRemika, graId: string, nr: number) =>
-  dane.rundyWyniki.filter((w) => w.graId === graId && w.nrRundy === nr)
+/** Wiersze wyników gry: wszystkie rundy albo tylko runda `nr` */
+const wynikiRundy = (dane: DaneRemika, graId: string, nr?: number) =>
+  dane.rundyWyniki.filter((w) => w.graId === graId && (nr === undefined || w.nrRundy === nr))
 
 // --- poprawka rundy ---
 
@@ -128,13 +129,30 @@ export function cofnijOstatniaRunde(
 
 // --- koniec i wznowienie gry ---
 
-/** Koniec gry = `status: 'zakonczona'`. Gry bez rund nie kończymy – taką lepiej usunąć. */
+/**
+ * Koniec gry = `status: 'zakonczona'` + `zakonczono` (podstawa czasu gry, docs/statystyki.md, krok 4i).
+ * Gry bez rund nie kończymy – taką lepiej usunąć.
+ *
+ * Reguły `zakonczono`:
+ * - pierwsze zakończenie: „teraz”;
+ * - ponowne zakończenie po wznowieniu **bez** nowej rundy (sama poprawka): zostaje pierwsze zakończenie;
+ * - ponowne zakończenie, gdy po poprzednim zakończeniu zapisano rundę (`utworzono` rundy późniejsze niż
+ *   `zakonczono`; dotyczy też rundy cofniętej i wpisanej od nowa): „teraz”.
+ * „Teraz” to ten sam czas co `zmieniono` (czasZmiany), więc `zakonczono` nie jest nigdy wcześniejsze
+ * niż zapis którejkolwiek rundy gry.
+ */
 export function zakonczGre(dane: DaneRemika, graId: string, teraz: Date = new Date()): ZmianaGry[] {
   const widok = widokLubBlad(dane, graId)
   wymagajWToku(widok)
   if (widok.rundy.length === 0) throw new Error('Gra nie ma żadnej rundy – zamiast kończyć, możesz ją usunąć.')
   const gra = widok.gra
-  return [{ tabela: 'gry', rekord: { ...gra, status: 'zakonczona', zmieniono: czasZmiany([gra], teraz) } }]
+  const czas = czasZmiany([gra, ...wynikiRundy(dane, graId)], teraz)
+  const poprzednie = gra.zakonczono ? Date.parse(gra.zakonczono) : NaN
+  const nowaRunda = dane.rundyWyniki.some(
+    (w) => w.graId === graId && !w.usunieto && Date.parse(w.utworzono) > poprzednie,
+  )
+  const zakonczono = Number.isNaN(poprzednie) || nowaRunda ? czas : gra.zakonczono!
+  return [{ tabela: 'gry', rekord: { ...gra, status: 'zakonczona', zakonczono, zmieniono: czas } }]
 }
 
 /** Do kiedy można wznowić grę: `utworzono` + 24 h */

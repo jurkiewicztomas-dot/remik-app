@@ -58,9 +58,18 @@ const zmienGre = (d: DaneRemika, graId: string, zmiana: Partial<Gra>): DaneRemik
 /** Dane po zapisie zmian (jak pobierzDane: usunięte rekordy znikają) */
 function poZapisie(d: DaneRemika, zmiany: { tabela: string; rekord: { id: string; usunieto: boolean } }[]): DaneRemika {
   const nowe = new Map(zmiany.map((z) => [z.rekord.id, z.rekord]))
-  const podmien = <R extends { id: string; usunieto: boolean }>(lista: R[]): R[] =>
-    lista.map((r) => (nowe.get(r.id) as R | undefined) ?? r).filter((r) => !r.usunieto)
-  return { ...d, gry: podmien(d.gry), graGracze: podmien(d.graGracze), rundyWyniki: podmien(d.rundyWyniki) }
+  // Podmienia istniejące rekordy i dodaje nowe (jak baza: zapis po id), potem pomija usunięte
+  const podmien = <R extends { id: string; usunieto: boolean }>(lista: R[], nazwaTabeli: string): R[] => {
+    const istniejace = new Set(lista.map((r) => r.id))
+    const dodane = zmiany.filter((z) => z.tabela === nazwaTabeli && !istniejace.has(z.rekord.id)).map((z) => z.rekord as R)
+    return [...lista.map((r) => (nowe.get(r.id) as R | undefined) ?? r), ...dodane].filter((r) => !r.usunieto)
+  }
+  return {
+    ...d,
+    gry: podmien(d.gry, 'gry'),
+    graGracze: podmien(d.graGracze, 'gra_gracze'),
+    rundyWyniki: podmien(d.rundyWyniki, 'rundy_wyniki'),
+  }
 }
 
 describe('czasZmiany', () => {
@@ -149,9 +158,9 @@ describe('cofnijOstatniaRunde', () => {
 })
 
 describe('koniec i wznowienie gry', () => {
-  it('zakonczGre: status zakonczona, reszta bez zmian', () => {
+  it('zakonczGre: status zakonczona, pierwsze zakończenie = teraz (zakonczono i zmieniono), reszta bez zmian', () => {
     expect(zakonczGre(dane, 'ga_1', teraz)).toEqual([
-      { tabela: 'gry', rekord: { ...dane.gry[0], status: 'zakonczona', zmieniono: T } },
+      { tabela: 'gry', rekord: { ...dane.gry[0], status: 'zakonczona', zakonczono: T, zmieniono: T } },
     ])
   })
 
@@ -170,11 +179,79 @@ describe('koniec i wznowienie gry', () => {
   it('wznowGre: status w_toku; po 24 h, w toku i historia = błąd', () => {
     const zakonczona = zmienGre(dane, 'ga_1', { status: 'zakonczona' })
     expect(wznowGre(zakonczona, 'ga_1', teraz)).toEqual([
-      { tabela: 'gry', rekord: { ...dane.gry[0], status: 'w_toku', zmieniono: T } },
+      { tabela: 'gry', rekord: { ...dane.gry[0], status: 'w_toku', zmieniono: T } }, // zakonczono nie jest dopisywane
     ])
     expect(() => wznowGre(zakonczona, 'ga_1', new Date('2024-05-03T00:00:00.000Z'))).toThrow(/24 godzin/)
     expect(() => wznowGre(dane, 'ga_1', teraz)).toThrow(/w toku/)
     expect(() => wznowGre(dane, 'ga_h', teraz)).toThrow(/kolejności przy stole/)
+  })
+})
+
+// Zakończenie gry: `gry.zakonczono` (krok 4i). Gra ga_1 założona 18:00, rundy 1–2 zapisane 18:00.
+describe('zakonczono przy zakończeniu i wznowieniu', () => {
+  const o = (godz: string) => new Date(`2024-05-01T${godz}:00.000Z`)
+  const iso = (godz: string) => o(godz).toISOString()
+  type Zm = { tabela: string; rekord: { id: string; usunieto: boolean } }
+  const zapisz = (d: DaneRemika, zm: Zm[]) => poZapisie(d, zm)
+  const gra = (d: DaneRemika) => d.gry.find((g) => g.id === 'ga_1')!
+  /** Gra zakończona o 19:00 */
+  const zakonczona = () => zapisz(dane, zakonczGre(dane, 'ga_1', o('19:00')))
+  /** Zakończona 19:00, wznowiona 20:00 */
+  const wznowiona = () => zapisz(zakonczona(), wznowGre(zakonczona(), 'ga_1', o('20:00')))
+
+  it('pierwsze zakończenie: zakonczono = teraz, zmieniono taki sam', () => {
+    expect(gra(zakonczona())).toMatchObject({ status: 'zakonczona', zakonczono: iso('19:00'), zmieniono: iso('19:00') })
+  })
+
+  it('wznowienie nie czyści zakonczono (ani nie zmienia utworzono)', () => {
+    expect(gra(wznowiona())).toMatchObject({ status: 'w_toku', zakonczono: iso('19:00'), utworzono: czas.utworzono })
+  })
+
+  it('wznowienie bez nowej rundy (tylko poprawka): zostaje pierwsze zakończenie', () => {
+    let d = wznowiona()
+    d = zapisz(d, zbudujPoprawkeRundy(d, 'ga_1', 2, teksty('-100', '25', '30'), false, o('20:30')))
+    d = zapisz(d, zakonczGre(d, 'ga_1', o('22:00')))
+    expect(gra(d)).toMatchObject({ status: 'zakonczona', zakonczono: iso('19:00'), zmieniono: iso('22:00') })
+  })
+
+  it('wznowienie i zakończenie bez żadnej zmiany: zostaje pierwsze zakończenie', () => {
+    const d = zapisz(wznowiona(), zakonczGre(wznowiona(), 'ga_1', o('21:00')))
+    expect(gra(d).zakonczono).toBe(iso('19:00'))
+  })
+
+  it('wznowienie z dopisaną rundą: liczy się ostatnie zakończenie', () => {
+    let d = wznowiona()
+    d = zapisz(d, zbudujRunde(d, 'ga_1', teksty('-50', '90', '40'), false, o('21:00')).zmiany)
+    d = zapisz(d, zakonczGre(d, 'ga_1', o('22:00')))
+    expect(gra(d)).toMatchObject({ zakonczono: iso('22:00'), zmieniono: iso('22:00') })
+  })
+
+  it('cofnięta i wpisana od nowa runda: liczy się nowy zapis, więc nowe zakończenie', () => {
+    let d = wznowiona()
+    d = zapisz(d, cofnijOstatniaRunde(d, 'ga_1', o('20:10')).zmiany)
+    d = zapisz(d, zbudujRunde(d, 'ga_1', teksty('-50', '90', '40'), false, o('21:00')).zmiany)
+    d = zapisz(d, zakonczGre(d, 'ga_1', o('22:00')))
+    expect(gra(d).zakonczono).toBe(iso('22:00'))
+  })
+
+  it('wznowienie i samo cofnięcie rundy (bez nowego zapisu): zostaje pierwsze zakończenie', () => {
+    let d = wznowiona()
+    d = zapisz(d, cofnijOstatniaRunde(d, 'ga_1', o('20:10')).zmiany)
+    d = zapisz(d, zakonczGre(d, 'ga_1', o('22:00')))
+    expect(gra(d).zakonczono).toBe(iso('19:00'))
+  })
+
+  it('zegar cofnięty: zakonczono nie jest wcześniejsze niż zmieniono gry ani zapis rundy', () => {
+    // runda 3 zapisana 21:00, a przy kończeniu zegar telefonu pokazuje 17:00
+    let d = zapisz(dane, zbudujRunde(dane, 'ga_1', teksty('-50', '90', '40'), false, o('21:00')).zmiany)
+    d = zapisz(d, zakonczGre(d, 'ga_1', o('17:00')))
+    expect(Date.parse(gra(d).zakonczono!)).toBeGreaterThanOrEqual(Date.parse('2024-05-01T21:00:00.000Z'))
+    expect(gra(d).zakonczono).toBe(gra(d).zmieniono)
+  })
+
+  it('stary rekord gry bez pola zakonczono (sprzed 4i) kończy się jak pierwsze zakończenie', () => {
+    expect('zakonczono' in dane.gry[0]).toBe(false)
+    expect(zakonczGre(dane, 'ga_1', o('19:00'))[0].rekord).toMatchObject({ zakonczono: iso('19:00') })
   })
 })
 

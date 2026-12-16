@@ -59,6 +59,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
   `silnik.ts`: `policzStatystyki`, `skrot.ts`: remis „+N”, `forma.ts`: forma z 3 gier i trend, `rozdawanie.ts`: „gdy rozdawał”, `comeback.ts`: comebacki, `pojedynki.ts`: bilans każdy z każdym, `pulpit.ts`: dane kafelków pulpitu, `zakres.ts`: chipy grup, linia o zbiorze i losowanie ciekawostki, `rekordyGier.ts`: rekordy jednej gry (w tym długość), `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale filtra „Miejsce”, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
   `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
+- `src/model/uzupelnienieZakonczono.ts` + `src/db/uzupelnienie.ts` – jednorazowe uzupełnienie `gry.zakonczono` w grach zakończonych
+  przed 4i (etap 4i; uruchamiane w `src/sync/synchronizacja.ts`: przy starcie i po pobraniu z arkusza).
 - `src/model/punktyKart.ts` – punkty karne z listy kart: suma, dopłata od 13 kart, duplikaty i poprawianie
   listy (etap 4K).
 - `src/KartyZeZdjecia.tsx` – okno „Karty do poprawy” nad ekranem gry; `src/zdjecie.ts` – zmniejszanie
@@ -172,7 +174,7 @@ Pełny projekt: [`docs/model-danych.md`](docs/model-danych.md) (typy TS, Indexed
 | `gracze` | id, imię |
 | `grupa_gracze` | grupa, gracz, kolejność (wyświetlania) |
 | `lokalizacje` | id, nazwa – wspólny słownik dla wszystkich grup |
-| `gry` | id, grupa, data, lokalizacja, status (w toku / zakończona) |
+| `gry` | id, grupa, data, lokalizacja, status (w toku / zakończona), zakonczono (czas zakończenia; od 4i, może być puste) |
 | `gra_gracze` | gra, gracz, miejsce przy stole (null w historii) |
 | `rundy_wyniki` | gra, nr rundy, gracz, punkty, status, czy rozdawał, czy wylosował Jokera (oba null w historii) |
 
@@ -389,6 +391,45 @@ sprawdzony na iPhonie; opis: [`docs/etap-4k.md`](docs/etap-4k.md).
   Klucz Claude tylko we właściwości skryptu `ANTHROPIC_API_KEY`. Szczegóły: `docs/synchronizacja.md`,
   rozdz. 2; wdrożenie i próba: `apps-script/README.md`, sekcja I (najpierw arkusz TEST).
 
+## Czas gry i czas rundy (etap 4i)
+
+Definicje zatwierdzone przez właściciela. Statystyki i ekrany tylko je liczą – nie zapisują czasów w bazie.
+
+- **Czas gry** = `gry.zakonczono` − `gry.utworzono`.
+- **Czas rundy 1** = zapis rundy 1 − `gry.utworzono` (wlicza więc założenie gry i wybór graczy).
+- **Czas rundy n ≥ 2** = zapis rundy n − zapis rundy n−1.
+- **Zapis rundy** = `rundy_wyniki.utworzono` (najwcześniejszy z wierszy tej rundy). Poprawka rundy zostawia `utworzono`,
+  więc poprawki rund i edycje gier nie zmieniają czasów. Cofnięta i wpisana od nowa runda ma to samo ID, ale nowe
+  `utworzono` – liczy się nowy zapis.
+- Przerwy w grze wliczają się do czasów (nic nie jest odejmowane ani odfiltrowywane).
+- **Brak czasu = „—”, bez błędu:** gra z importu (brak kolejności przy stole – `utworzono` z importu nie jest czasem gry),
+  brak któregoś z czasów (`zakonczono`, zapis rundy), czas ujemny (np. cofnięty zegar telefonu), zakończenie wcześniejsze niż
+  ostatni zapis rundy. Gra w toku: czasy rund tak, czas gry „—”.
+- Format: „1 h 24 min”, „7 min”, „< 1 min”, brak „—”; zaokrąglanie w dół do pełnych minut (< 1 min = poniżej 60 s), pełna
+  godzina to „2 h”. Remisy w rekordach po dokładnych milisekundach (zasada remisów jak w `docs/statystyki.md`).
+
+**Pole `gry.zakonczono`** (ISO UTC jak inne czasy; brak pola = `null`; kolumna w arkuszu `gry`, dokłada się sama):
+
+- Ustawia je `zakonczGre` (`src/model/zmianyGry.ts`) razem ze `zmieniono` (ten sam czas, `czasZmiany`):
+  - pierwsze zakończenie: „teraz”;
+  - **wznowienie bez nowej rundy** (sama poprawka, samo cofnięcie): po ponownym zakończeniu zostaje **pierwsze** zakończenie;
+  - **wznowienie z dopisaną rundą** (też cofnięta i wpisana od nowa – ma późniejsze `utworzono` niż `zakonczono`): liczy się
+    **ostatnie** zakończenie.
+- `wznowGre` nie czyści `zakonczono` (stąd reguła powyżej); `utworzono` gry nie zmienia się nigdy (okno 24 h na wznowienie
+  liczy się od niego).
+- **Backfill** (`zbudujUzupelnienieZakonczono`, idempotentny): zakończone gry z aplikacji bez `zakonczono` dostają
+  `zakonczono = zmieniono` (poprzednie), a `zmieniono` jest podbijane, żeby inna kopia przyjęła zmianę przy pobraniu.
+  **Ograniczenie:** to przybliżenie – gdy gra była kiedyś wznowiona tylko dla poprawki, zapisze się ostatnie, a nie pierwsze
+  zakończenie (tego nie da się odtworzyć). Pomija gry w toku, usunięte i gry z importu.
+- Baza IndexedDB zostaje w wersji 1 (pole opcjonalne, bez zmiany magazynów); podbicie wersji zablokowałoby starą wersję
+  aplikacji (`VersionError`). Stare wiersze bez kolumny i stare wersje aplikacji działają dalej: `konwersja.ts` czyta pusty
+  lub niepoprawny `zakonczono` jako `null`, a serwer przy rekordzie bez tego pola zostawia komórkę bez zmian.
+  Stary klient, który zakończył lub wznowił grę, zostawia w arkuszu starą wartość – stąd odrzucanie zakończenia
+  wcześniejszego niż zapis rundy („—”) do czasu następnego zakończenia w nowej wersji.
+- Kroki: 4i-1 model, zapis `zakonczono`, backfill, API; 4i-2 silnik i testy; 4i-3 ekran gry (czas gry i rund w „Przebiegu gry”);
+  4i-4 Rekordy i passy (najdłuższa/najkrótsza gra i runda – rekordy surowe); 4i-5 WYNIKI (karta „Tempo gry” pod kafelkami
+  pulpitu: średnia i mediana czasu gry i rundy, „z N gier”) i dokumentacja. Wdrożenie skryptu: `apps-script/README.md`, sekcja J.
+
 ## Role: Admin i Gracz (PLAN – etap 7, niezaimplementowane)
 
 Dziś w kodzie: jeden klucz bez ról, konflikt rozstrzyga nowszy `zmieniono`, `pobierz` zwraca wszystko.
@@ -431,6 +472,8 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
 
 4K. Punkty karne ze zdjęcia kart ✅ (0.18.0; sprawdzony na iPhonie) – 4K-1 logika, 4K-2 Apps Script
    (API Claude), 4K-3 interfejs, 4K-4 zamknięcie (`docs/etap-4k.md`).
+4i. Czas gry i czas rundy – 4i-1 ✅ (kod gotowy, wdrożenie: arkusz TEST → właściwy), 4i-2…4i-5 do zrobienia
+   (definicje: rozdział „Czas gry i czas rundy”).
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
 6. Kreator statystyk (w tym filtr po okresie)

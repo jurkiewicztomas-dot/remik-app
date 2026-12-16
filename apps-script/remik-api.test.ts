@@ -451,6 +451,76 @@ describe('zapisz – kolumny po nazwie', () => {
   })
 })
 
+describe('gry.zakonczono (krok 4i) – stare arkusze i stare wersje aplikacji', () => {
+  const NAGLOWKI_STARE = ['id', 'grupaId', 'data', 'lokalizacjaId', 'status', 'utworzono', 'zmieniono', 'usunieto']
+  const gra = (zmieniono: string, dodatkowe: Record<string, unknown> = {}) => ({
+    id: 'ga_aaaaaaaaaa',
+    grupaId: 'gr_aaaaaaaaaa',
+    data: '2026-12-01',
+    lokalizacjaId: null,
+    status: 'zakonczona',
+    utworzono: T0,
+    zmieniono,
+    usunieto: false,
+    ...dodatkowe,
+  })
+  const arkuszGier = () => s.arkusze.get('gry') as AtrapaArkusza
+  /** Arkusz „sprzed 4i”: zakładka gry bez kolumny zakonczono, z jedną grą zapisaną dawniej */
+  function arkuszSprzed4i() {
+    const a = arkuszGier()
+    a.komorki.clear()
+    NAGLOWKI_STARE.forEach((h, j) => a.komorki.set(`1,${j + 1}`, h))
+    a.dopisz({ ...Object.fromEntries(Object.entries(gra('2026-12-01T12:00:00.000Z')).map(([k, v]) => [k, v === null ? '' : String(v)])), usunieto: 'FALSE' })
+    return a
+  }
+
+  it('nowy arkusz ma kolumnę zakonczono w zakładce gry', () => {
+    expect(arkuszGier().naglowki()).toEqual([
+      'id', 'grupaId', 'data', 'lokalizacjaId', 'status', 'zakonczono', 'utworzono', 'zmieniono', 'usunieto',
+    ])
+  })
+
+  it('przygotuj() dopisuje brakującą kolumnę na końcu starego arkusza i nie rusza istniejących danych', () => {
+    const a = arkuszSprzed4i()
+    const przed = a.wiersze()
+    s.vmApi.przygotuj()
+    expect(a.naglowki()).toEqual([...NAGLOWKI_STARE, 'zakonczono'])
+    expect(a.wiersze()).toEqual(przed.map((w) => ({ ...w, zakonczono: '' })))
+  })
+
+  it('nawet bez ponownego wdrożenia skryptu: zapis z polem zakonczono sam dokłada kolumnę', () => {
+    const a = arkuszSprzed4i()
+    const o = wyslij([{ seq: 1, tabela: 'gry', rekord: gra('2026-12-02T12:00:00.000Z', { zakonczono: '2026-12-02T11:59:00.000Z' }) }])
+    expect(o.wyniki).toEqual([{ seq: 1, wynik: 'przyjety' }])
+    expect(a.naglowki().at(-1)).toBe('zakonczono')
+    expect(a.wiersze()).toHaveLength(1)
+    expect(a.wiersze()[0]).toMatchObject({ zakonczono: '2026-12-02T11:59:00.000Z', zmieniono: '2026-12-02T12:00:00.000Z' })
+  })
+
+  it('stary klient (rekord bez pola zakonczono) nie kasuje zakonczono zapisanego w arkuszu', () => {
+    wyslij([{ seq: 1, tabela: 'gry', rekord: gra('2026-12-02T12:00:00.000Z', { zakonczono: '2026-12-02T11:59:00.000Z' }) }])
+    wyslij([{ seq: 2, tabela: 'gry', rekord: gra('2026-12-03T12:00:00.000Z', { status: 'w_toku' }) }])
+    expect(arkuszGier().wiersze()).toHaveLength(1)
+    expect(arkuszGier().wiersze()[0]).toMatchObject({ status: 'w_toku', zakonczono: '2026-12-02T11:59:00.000Z' })
+  })
+
+  it('zakonczono: null czyści komórkę (świadomy zapis), a pobierz pomija pustą komórkę', () => {
+    wyslij([{ seq: 1, tabela: 'gry', rekord: gra('2026-12-02T12:00:00.000Z', { zakonczono: '2026-12-02T11:59:00.000Z' }) }])
+    wyslij([{ seq: 2, tabela: 'gry', rekord: gra('2026-12-03T12:00:00.000Z', { zakonczono: null }) }])
+    const dane = (wyslij(null, 'pobierz').dane as NonNullable<Odp['dane']>).gry
+    expect(dane).toHaveLength(1)
+    expect('zakonczono' in dane[0]).toBe(false)
+    expect(wierszNaRekord('gry', dane[0])).toMatchObject({ rekord: { zakonczono: null } })
+  })
+
+  it('pobierz zwraca zakonczono z arkusza, także dopisane kolumną po starym arkuszu', () => {
+    arkuszSprzed4i()
+    wyslij([{ seq: 1, tabela: 'gry', rekord: gra('2026-12-02T12:00:00.000Z', { zakonczono: '2026-12-02T11:59:00.000Z' }) }])
+    const dane = (wyslij(null, 'pobierz').dane as NonNullable<Odp['dane']>).gry
+    expect(dane[0].zakonczono).toBe('2026-12-02T11:59:00.000Z')
+  })
+})
+
 describe('zapisz – dziennik', () => {
   it('dopisuje wiersz na każdy wpis (także starszy i odrzucony); kolejne zapisy dopisują, nie nadpisują', () => {
     wyslij([wpisGracza(1, 'gc_aaaaaaaaaa', 'Ala', '2026-12-02T10:00:00.000Z')])

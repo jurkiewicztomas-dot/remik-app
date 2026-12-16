@@ -57,6 +57,11 @@ export interface Gra extends Rekord {
   data: string // "RRRR-MM-DD", data lokalna
   lokalizacjaId: string | null
   status: StatusGry
+  /**
+   * Chwila zakończenia gry (ISO UTC) – podstawa czasu gry (docs/statystyki.md, krok 4i).
+   * Brak pola (rekordy sprzed 4i) znaczy to samo co null. Przy wznowieniu zostaje; zob. `zakonczGre`.
+   */
+  zakonczono?: string | null
 }
 
 export interface GraGracz extends Rekord {
