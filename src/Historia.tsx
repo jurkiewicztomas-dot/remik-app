@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import type { ChangeEvent } from 'react'
 import { listaGier } from './model/listaGier.ts'
 import type { PozycjaListyGier } from './model/listaGier.ts'
+import { grupyStale, partyjki } from './model/partyjka.ts'
 import type { DaneRemika } from './model/typy.ts'
 import { useStanSynchronizacji } from './sync/useStanSynchronizacji.ts'
 import Chip from './wyglad/Chip.tsx'
@@ -45,7 +46,8 @@ export default function Historia({
 }: Props) {
   const { pobieranie } = useStanSynchronizacji()
   const gry = useMemo(() => (dane ? listaGier(dane, grupaId) : []), [dane, grupaId])
-  const grupy = dane ? [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')) : []
+  const grupy = dane ? grupyStale(dane) : []
+  const listaPartyjek = dane ? partyjki(dane) : [] // osobna sekcja filtra (etap 5)
 
   return (
     <Ekran klasa="w-ekran-historia">
@@ -60,19 +62,32 @@ export default function Historia({
       />
 
       <div className="w-historia-narzedzia">
-        {grupy.length > 0 && (
+        {(grupy.length > 0 || listaPartyjek.length > 0) && (
           <select
             className="w-pole"
             aria-label="Grupa"
             value={grupaId ?? ''}
             onChange={(e) => onGrupa(e.target.value || null)}
           >
-            <option value="">Wszystkie grupy</option>
-            {grupy.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.nazwa}
-              </option>
-            ))}
+            <option value="">Wszystkie</option>
+            {grupy.length > 0 && (
+              <optgroup label="Grupy">
+                {grupy.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.nazwa}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {listaPartyjek.length > 0 && (
+              <optgroup label="Partyjki">
+                {listaPartyjek.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.nazwa}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         )}
         <Przycisk wariant="maly" onClick={onAktualizuj} disabled={pobieranie}>
@@ -86,7 +101,7 @@ export default function Historia({
         </Karta>
       )}
 
-      {grupy.length > 0 && <p className="w-podpis">gier: {gry.length}</p>}
+      {(grupy.length > 0 || listaPartyjek.length > 0) && <p className="w-podpis">gier: {gry.length}</p>}
 
       {dane && gry.length === 0 && <p className="w-pusto">Brak gier. Wczytaj historię przyciskiem IMPORT.</p>}
 

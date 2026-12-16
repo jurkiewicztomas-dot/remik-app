@@ -1,7 +1,10 @@
 // Ekran „Wyniki” (docs/wyniki.md): pasek zakresu (grupy i miejsce), a pod nim pulpit albo ekran szczegółów.
 // Zakres liczy zakres.ts, statystyki – silnik (model/statystyki/silnik.ts).
 import { useEffect, useMemo, useState } from 'react'
-import { domyslnaGrupaStala, grupyStale } from './model/partyjka.ts'
+import { listaGier } from './model/listaGier.ts'
+import { domyslnaGrupa } from './model/nowaGra.ts'
+import { czyPartyjka, domyslnaGrupaStala, grupyStale, partyjki } from './model/partyjka.ts'
+import { rankingPartyjki, tekstPartyjki } from './model/udostepnij.ts'
 import { policzForme } from './model/statystyki/forma.ts'
 import { listaLokali } from './model/statystyki/lokale.ts'
 import { czasyZbioru } from './model/statystyki/czasy.ts'
@@ -14,6 +17,7 @@ import type { Podekran, StanWynikow, Zakres } from './model/statystyki/zakres.ts
 import { filtrujGry, przygotujGry } from './model/statystyki/zbiorGier.ts'
 import type { DaneRemika } from './model/typy.ts'
 import KartaGracza from './KartaGracza.tsx'
+import PrzyciskUdostepnij from './PrzyciskUdostepnij.tsx'
 import Ogolne from './Ogolne.tsx'
 import Pojedynki from './Pojedynki.tsx'
 import Pulpit from './Pulpit.tsx'
@@ -42,14 +46,20 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
   const setGraczId = (id: string) => setStan((s) => ({ ...s, graczId: id }))
   useEffect(() => onStan?.(stan), [stan, onStan])
 
-  const grupy = useMemo(() => grupyStale(dane), [dane]) // partyjki: osobny wybór (etap 5-3)
+  const grupy = useMemo(() => grupyStale(dane), [dane]) // chipy: tylko grupy stałe; partyjki wybiera osobna pigułka
   const wszystkie = useMemo(() => przygotujGry(dane), [dane])
 
-  // Zanim coś zmienisz – sama grupa stała ostatniej gry (jak w „Nowej grze”)
-  const domyslna = useMemo(() => domyslnaGrupaStala(dane), [dane])
-  const zaznaczone = wybrany?.grupaIds.filter((id) => grupy.some((g) => g.id === id)) ?? []
-  const grupaIds = zaznaczone.length ? zaznaczone : grupy.filter((g) => g.id === domyslna).map((g) => g.id)
+  // Zanim coś zmienisz – grupa ostatniej gry (także partyjka, docs/partyjka.md rozdz. 4)
+  const domyslna = useMemo(() => domyslnaGrupa(dane), [dane])
+  const zaznaczone = wybrany?.grupaIds.filter((id) => dane.grupy.some((g) => g.id === id)) ?? []
+  const grupaIds = zaznaczone.length ? zaznaczone : dane.grupy.filter((g) => g.id === domyslna).map((g) => g.id)
   const klucz = grupaIds.join()
+  // Wybrana partyjka jest jedynym zakresem – nie łączy się z grupami stałymi
+  const partyjkaWybrana = grupaIds.length === 1 ? dane.grupy.find((g) => g.id === grupaIds[0] && czyPartyjka(g)) : undefined
+  const listaPartyjek = useMemo(() => {
+    const zGrami = new Set(wszystkie.map((g) => g.grupaId)) // tylko partyjki z zakończoną grą
+    return partyjki(dane).filter((p) => zGrami.has(p.id) || p.id === partyjkaWybrana?.id)
+  }, [dane, wszystkie, partyjkaWybrana?.id])
 
   const wGrupach = useMemo(() => filtrujGry(wszystkie, { grupaIds: klucz.split(',') }), [wszystkie, klucz])
   const lokale = useMemo(() => listaLokali(wGrupach, dane.lokalizacje), [wGrupach, dane])
@@ -64,7 +74,22 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
     const forma = policzForme(gry)
     const czasy = czasyZbioru(gry)
     const ogolne = zestawienieOgolne(statystyki, dane, czasy)
+    // „Udostępnij wynik”: tekst gotowy przed kliknięciem (Web Share wymaga gestu), tylko przy wybranej partyjce
+    const imiona = new Map(dane.gracze.map((g) => [g.id, g.imie]))
+    const idGier = new Set(gry.map((g) => g.id))
+    const udostepnianie = partyjkaWybrana
+      ? tekstPartyjki({
+          nazwa: partyjkaWybrana.nazwa,
+          opis: opisZbioru(gry),
+          miejsce: lokalId === null ? null : (dane.lokalizacje.find((l) => l.id === lokalId)?.nazwa ?? null),
+          ranking: rankingPartyjki(statystyki.gracze, imiona),
+          gry: listaGier(dane, partyjkaWybrana.id)
+            .filter((g) => idGier.has(g.graId))
+            .reverse(), // listaGier idzie od najnowszej, w tekście gry są chronologicznie
+        })
+      : null
     return {
+      udostepnianie,
       tabela: tabelaGraczy(statystyki, dane),
       ogolne,
       forma,
@@ -74,7 +99,7 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
       ciekawostki: kandydaciCiekawostek(ogolne),
       tempo: tempoGry(czasy),
     }
-  }, [gry, dane])
+  }, [gry, dane, partyjkaWybrana, lokalId])
 
   // Przy filtrze lokalu passy znikają: liczone z części gier nie byłyby passami
   const bezPassow = lokalId !== null
@@ -94,16 +119,36 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
       <NaglowekPodstrony tytul="Wyniki" onWroc={podekran === 'pulpit' ? onWroc : () => otworz('pulpit')} />
 
       <div className="w-wyniki">
-        {grupy.length === 0 ? (
+        {dane.grupy.length === 0 ? (
           <p className="w-pusto">Nie ma jeszcze żadnej grupy.</p>
         ) : (
           <>
-            <ChipyWyboru
-              etykieta="Grupy"
-              opcje={grupy.map((g) => ({ wartosc: g.id, napis: g.nazwa }))}
-              wartosc={grupaIds}
-              onZmiana={(id) => setWybrany(przelaczGrupe({ grupaIds, lokalId }, id, wszystkie, dane.lokalizacje))}
-            />
+            {grupy.length > 0 && (
+              <ChipyWyboru
+                etykieta="Grupy"
+                opcje={grupy.map((g) => ({ wartosc: g.id, napis: g.nazwa }))}
+                wartosc={partyjkaWybrana ? [] : grupaIds}
+                // Z partyjki dotknięcie chipa wraca do grup stałych (zakresy się nie łączą)
+                onZmiana={(id) =>
+                  setWybrany(
+                    partyjkaWybrana
+                      ? { grupaIds: [id], lokalId: null }
+                      : przelaczGrupe({ grupaIds, lokalId }, id, wszystkie, dane.lokalizacje),
+                  )
+                }
+              />
+            )}
+            {listaPartyjek.length > 0 && (
+              <PigulkaWyboru
+                etykieta="Partyjki"
+                opcje={[{ wartosc: '', napis: 'brak' }, ...listaPartyjek.map((p) => ({ wartosc: p.id, napis: p.nazwa }))]}
+                wartosc={partyjkaWybrana?.id ?? ''}
+                onZmiana={(id) => {
+                  const stala = domyslnaGrupaStala(dane)
+                  setWybrany(id ? { grupaIds: [id], lokalId: null } : stala ? { grupaIds: [stala], lokalId: null } : null)
+                }}
+              />
+            )}
             <PigulkaWyboru
               etykieta="Miejsce"
               opcje={[{ wartosc: '', napis: 'wszystkie' }, ...lokale.map((l) => ({ wartosc: l.id, napis: l.nazwa }))]}
@@ -116,6 +161,7 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
             ) : (
               <>
                 <p className="w-podpis">{opisZbioru(gry)}</p>
+                {wyniki.udostepnianie && podekran === 'pulpit' && <PrzyciskUdostepnij tekst={wyniki.udostepnianie} />}
                 {podekran !== 'pulpit' && podekran !== 'karta' && <h2 className="w-podtytul">{TYTULY[podekran]}</h2>}
 
                 {podekran === 'pulpit' ? (

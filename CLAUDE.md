@@ -78,6 +78,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   znajomych z partyjek).
 - `src/model/partyjka.ts` – etap 5: rodzaj grupy (`typGrupy`, `grupyStale`, `partyjki`), `graczeDoWyboru`, domyślna grupa stała,
   tryb startowy, nazwa partyjki (testy `partyjka.test.ts`, regresja statystyk `statystyki/partyjkaStatystyki.test.ts`).
+- `src/model/udostepnij.ts` (tekst wyniku gry i partyjki, ranking łączny, testy) + `src/udostepnij.ts` (Web Share, a bez niego
+  schowek) + `src/PrzyciskUdostepnij.tsx` – „Udostępnij wynik” na zakończonej grze partyjki i na pulpicie WYNIKI przy wybranej partyjce.
 - `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
   (logika: `src/model/wpisRundy.ts`, `src/model/zmianyGry.ts`).
 - `src/Ustawienia.tsx` – ekran ustawień (adres API, klucz, „Sprawdź połączenie”).
@@ -483,7 +485,7 @@ Decyzje właściciela z 16.12.2026. Plan krok po kroku i rejestr decyzji: [`docs
   wybranej partyjce (nazwa, okres, miejsce, ranking łączny, wyniki kolejnych gier).
 - **Kroki** (po każdym commit, push po zgodzie): 5-0 dokumentacja ✅; 5-1 model, API, filtry, testy ✅ (wdrożenie skryptu: `apps-script/README.md`, sekcja K); 5-2 NOWA GRA ✅ (0.18.9: przełącznik,
   partyjka nowa / kontynuowana, nowi znajomi, KOLEJNA GRA otwiera formularz wypełniony składem i miejscem);
-  5-3 WYNIKI, HISTORIA, Udostępnij; 5-4 „+ Nowa grupa stała” i zamknięcie (0.19.0).
+  5-3 WYNIKI, HISTORIA, Udostępnij ✅ (0.18.10: pigułka „Partyjki”, `model/udostepnij.ts`, `src/udostepnij.ts`, `PrzyciskUdostepnij.tsx`); 5-4 „+ Nowa grupa stała” i zamknięcie (0.19.0).
   Kryterium: partyjka z 2 grami i nowymi graczami → łączne WYNIKI, udostępniony tekst, statystyki grup stałych bez zmian,
   znajomi niewidoczni przy zakładaniu gry grupy stałej.
 

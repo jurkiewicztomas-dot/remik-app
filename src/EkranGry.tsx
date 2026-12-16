@@ -20,7 +20,10 @@ import {
   zbudujPoprawkeRundy,
 } from './model/zmianyGry.ts'
 import { czasyGry, formatCzasu } from './model/czasGry.ts'
+import { listaGier } from './model/listaGier.ts'
 import { propozycjaZGry } from './model/partyjka.ts'
+import { tekstGry } from './model/udostepnij.ts'
+import PrzyciskUdostepnij from './PrzyciskUdostepnij.tsx'
 import type { DaneRemika } from './model/typy.ts'
 import KartyZeZdjecia from './KartyZeZdjecia.tsx'
 import { useInternet } from './useInternet.ts'
@@ -90,6 +93,8 @@ export default function EkranGry({ dane, graId, onWroc, onKolejnaGra }: Props) {
 
   const wTrakcie = widok.gra.status === 'w_toku'
   const czyPartyjkaGry = propozycjaZGry(dane, graId) !== null // gra w partyjce (grupa z typem „partyjka”)
+  const pozycjaListy = !wTrakcie && czyPartyjkaGry ? listaGier(dane, widok.gra.grupaId).find((g) => g.graId === graId) : undefined
+  const tekstWyniku = pozycjaListy ? tekstGry(pozycjaListy.grupa, pozycjaListy) : null // „Udostępnij wynik” (etap 5)
   const ostatnia = widok.rundy.at(-1)
   // Czas gry i rund (etap 4i): liczony z `utworzono` / `zakonczono`, nigdzie nie zapisywany.
   // Widok gry istnieje tylko dla gry z kolejnością przy stole, więc kolejność jest zawsze znana.
@@ -503,6 +508,7 @@ export default function EkranGry({ dane, graId, onWroc, onKolejnaGra }: Props) {
                   KOLEJNA GRA
                 </Przycisk>
                 <p className="w-podpowiedz">Ta sama partyjka, skład i miejsce – kolejność przy stole zmienisz przed startem.</p>
+                {tekstWyniku && <PrzyciskUdostepnij tekst={tekstWyniku} />}
               </>
             )}
 
