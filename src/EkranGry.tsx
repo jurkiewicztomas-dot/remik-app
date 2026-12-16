@@ -19,6 +19,7 @@ import {
   zakonczGre,
   zbudujPoprawkeRundy,
 } from './model/zmianyGry.ts'
+import { czasyGry, formatCzasu } from './model/czasGry.ts'
 import type { DaneRemika } from './model/typy.ts'
 import KartyZeZdjecia from './KartyZeZdjecia.tsx'
 import { useInternet } from './useInternet.ts'
@@ -86,6 +87,15 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
 
   const wTrakcie = widok.gra.status === 'w_toku'
   const ostatnia = widok.rundy.at(-1)
+  // Czas gry i rund (etap 4i): liczony z `utworzono` / `zakonczono`, nigdzie nie zapisywany.
+  // Widok gry istnieje tylko dla gry z kolejnością przy stole, więc kolejność jest zawsze znana.
+  const czasy = czasyGry({
+    utworzono: widok.gra.utworzono,
+    zakonczono: widok.gra.zakonczono,
+    zakonczona: !wTrakcie,
+    kolejnoscZnana: true,
+    zapisy: dane.rundyWyniki.filter((w) => w.graId === graId),
+  })
   // Poprawiana runda (gdyby zniknęła, np. po cofnięciu, formularz wraca do nowej rundy)
   const runda = edytowana === null ? undefined : widok.rundy.find((r) => r.nr === edytowana)
   const teksty = runda ? tekstyPoprawki : tekstyNowej
@@ -355,6 +365,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
       </Karta>
 
       <h2 className="w-podtytul w-odstep">Przebieg gry</h2>
+      {!wTrakcie && <p className="w-podpowiedz">Czas gry: {formatCzasu(czasy.gra)}</p>}
       {widok.rundy.length === 0 ? (
         <p className="w-pusto">Nie ma jeszcze żadnej rundy.</p>
       ) : (
@@ -366,6 +377,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                 {widok.gracze.map((g) => (
                   <th key={g.graczId}>{g.imie}</th>
                 ))}
+                <th>Czas</th>
                 {wTrakcie && <th aria-label="Poprawka" />}
               </tr>
             </thead>
@@ -388,6 +400,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                       )}
                     </td>
                   ))}
+                  <td>{formatCzasu(czasy.rundy.get(r.nr))}</td>
                   {wTrakcie && (
                     <td className="w-komorka-poprawki">
                       <Przycisk
