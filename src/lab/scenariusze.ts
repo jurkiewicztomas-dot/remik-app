@@ -61,6 +61,11 @@ export const SCENARIUSZE: Scenariusz[] = [
     komunikat: 'Wczytano. Nowe: 120, nadpisane: 3. Zmiany idą do kolejki i zostaną wysłane do arkusza.',
   },
 
+  // --- Pasek WRÓĆ DO GRY (widoczny na ekranach poza startem i grą, gdy trwa gra) ---
+  { id: 'pasek-historia', ekran: 'Pasek WRÓĆ DO GRY', tytul: 'Na ekranie Historia', widok: 'historia', dane: WTOKU, sync: 'ok' },
+  { id: 'pasek-wyniki', ekran: 'Pasek WRÓĆ DO GRY', tytul: 'Na ekranie Wyniki', widok: 'statystyki', dane: WTOKU, sync: 'ok' },
+  { id: 'pasek-ustawienia', ekran: 'Pasek WRÓĆ DO GRY', tytul: 'Na ekranie Ustawienia', widok: 'ustawienia', dane: WTOKU, sync: 'ok' },
+
   // --- Nowa gra ---
   { id: 'nowa-gra', ekran: 'Nowa gra', tytul: 'Formularz', widok: 'nowaGra', dane: BEZ_GRY_W_TOKU, sync: 'ok' },
   {

@@ -133,6 +133,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   Wstecz z gry wraca na widok, z którego kliknięto; stan Wyników (podekran, grupy, miejsce, gracz) pamięta `App.tsx`
   (`StanWynikow` w `zakres.ts`), więc wraca ten sam podekran z tymi samymi filtrami. Nowy ekran z własnym stanem lokalnym
   odtworzy się od początku – jeśli ma wracać dokładnie, podnieś jego stan do `App.tsx` jak Wyniki.
+  Wygląd (0.18.2): przycisk w kolorze `--granat`, biały tekst, rozmiar 0.7rem (połowa przycisku głównego). Laboratorium
+  odtwarza pasek (`RamkaEkranu.tsx`), scenariusze „Pasek WRÓĆ DO GRY” w `scenariusze.ts`.
 - **WRÓĆ DO GRY** zastępuje NOWĄ GRĘ, gdy jest gra w toku: otwiera tę z najnowszym `gra.zmieniono`
   (ostatnio założoną lub wznowioną), pomijając gry, których ekranu nie da się otworzyć. Pozostałe gry
   w toku są w HISTORII. Wstecz z gry wraca tam, skąd ją otwarto (ekran główny albo HISTORIA).

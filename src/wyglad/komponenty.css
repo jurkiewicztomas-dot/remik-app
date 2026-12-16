@@ -58,6 +58,14 @@
   margin: 0 auto;
 }
 
+/* Przycisk paska: granatowy, biały tekst o połowę mniejszy niż w przycisku głównym (1.4rem) */
+.w-pasek-powrotu .w-przycisk {
+  width: 100%;
+  background: var(--granat);
+  color: var(--bialy);
+  font-size: 0.7rem;
+}
+
 /* Odstęp na dole ekranu równy wysokości paska, żeby nie zasłaniał ostatnich elementów */
 .ma-pasek-powrotu .ekran {
   padding-bottom: calc(

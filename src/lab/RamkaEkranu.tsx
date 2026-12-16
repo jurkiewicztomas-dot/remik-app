@@ -3,6 +3,7 @@
 // i bez synchronizacji. Nawigacja w App.tsx zostaje nietknięta.
 import { useEffect, useState } from 'react'
 import { naZmianieDanych, pobierzDane } from '../db/baza.ts'
+import { graDlaPaska } from '../model/graDoPowrotu.ts'
 import type { DaneRemika } from '../model/typy.ts'
 import EkranGlowny from '../EkranGlowny.tsx'
 import EkranGry from '../EkranGry.tsx'
@@ -10,6 +11,7 @@ import Historia from '../Historia.tsx'
 import NowaGra from '../NowaGra.tsx'
 import Statystyki from '../Statystyki.tsx'
 import Ustawienia from '../Ustawienia.tsx'
+import PasekPowrotu from '../wyglad/PasekPowrotu.tsx'
 import { pobierzZArkusza } from '../sync/synchronizacja.ts'
 import { ID_GRY_W_TOKU, ID_GRY_ZAKONCZONEJ, zbudujDaneLab } from './daneLab.ts'
 import { wykonajKroki } from './kroki.ts'
@@ -38,7 +40,7 @@ export default function RamkaEkranu({ scenariusz }: { scenariusz: Scenariusz }) 
   const [graId, setGraId] = useState<string | null>(
     scenariusz.gra === 'wToku' ? ID_GRY_W_TOKU : scenariusz.gra === 'zakonczona' ? ID_GRY_ZAKONCZONEJ : null,
   )
-  const [powrot, setPowrot] = useState<'start' | 'historia'>('start')
+  const [powrot, setPowrot] = useState<Exclude<Widok, 'gra'>>('start')
   const [grupaId, setGrupaId] = useState<string | null>(null)
   const [blad, setBlad] = useState<string | null>(null)
 
@@ -71,7 +73,7 @@ export default function RamkaEkranu({ scenariusz }: { scenariusz: Scenariusz }) 
   }, [scenariusz])
 
   const naStart = () => setWidok('start')
-  const otworzGre = (id: string, skad: 'start' | 'historia') => {
+  const otworzGre = (id: string, skad: Exclude<Widok, 'gra'>) => {
     setGraId(id)
     setPowrot(skad)
     setWidok('gra')
@@ -116,9 +118,12 @@ export default function RamkaEkranu({ scenariusz }: { scenariusz: Scenariusz }) 
     )
   }
 
+  const graDlaPaskaId = gotowe && scenariusz.dane !== 'brak' ? graDlaPaska(dane, widok) : null
+
   return (
     <>
       {zawartosc()}
+      {graDlaPaskaId && <PasekPowrotu onClick={() => otworzGre(graDlaPaskaId, widok as Exclude<Widok, 'gra'>)} />}
       {blad && <div className="lab-blad-kroku">Scenariusz: {blad}</div>}
     </>
   )
