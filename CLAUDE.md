@@ -482,7 +482,8 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
 
 4K. Punkty karne ze zdjęcia kart ✅ (0.18.0; sprawdzony na iPhonie) – 4K-1 logika, 4K-2 Apps Script
    (API Claude), 4K-3 interfejs, 4K-4 zamknięcie (`docs/etap-4k.md`).
-4i. Czas gry i czas rundy – 4i-1 ✅ (kod gotowy, wdrożenie: arkusz TEST → właściwy), 4i-2…4i-5 do zrobienia
+4i. Czas gry i czas rundy – 4i-1 ✅ (skrypt wdrożony w arkuszu TEST i „Remik”, bez zmian widocznych – wersja zostaje 0.18.5),
+   4i-2…4i-5 do zrobienia
    (definicje: rozdział „Czas gry i czas rundy”).
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
