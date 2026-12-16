@@ -1093,6 +1093,22 @@
   font-size: 1.6rem;
 }
 
+/* Tempo gry: dwie kolumny (gra, runda) w jednym szerokim kafelku */
+.w-tempo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--odstep);
+}
+
+.w-kafelek .w-tempo-nazwa {
+  font-weight: 700;
+}
+
+.w-kafelek .w-tempo-podpis {
+  font-size: var(--rozmiar-podpisu);
+  color: color-mix(in srgb, var(--zielen-tekst) 55%, transparent);
+}
+
 .w-linki {
   display: flex;
   flex-direction: column;

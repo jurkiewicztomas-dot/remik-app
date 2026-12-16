@@ -43,7 +43,7 @@ Kod (bez Reacta – w etapie 6 zbudujemy na nim kreator statystyk):
 | `src/model/statystyki/zakres.ts` | `przelaczGrupe`, `opisZbioru`, `wybierzCiekawostke` |
 | `src/model/statystyki/opisy.ts` | `OPISY` (etykieta, sekcja, format, kierunek), `wyroznienia`, `pozycjePrzyStatystyce` |
 | `src/model/statystyki/forma.ts` | `policzForme` – forma z ostatnich N gier; `policzTrend` – trend formy |
-| `src/model/statystyki/pulpit.ts` | kafelki: `ostatniaGra`, `najlepszaForma`, `najwiecejWygranych`, `kandydaciCiekawostek` |
+| `src/model/statystyki/pulpit.ts` | kafelki: `ostatniaGra`, `najlepszaForma`, `najwiecejWygranych`, `kandydaciCiekawostek`, `tempoGry` (4i-5) |
 | `src/model/statystyki/karty.ts` | `kartyGraczy` – teksty o graczu na ekran |
 | `src/model/statystyki/tabela.ts` | `tabelaGraczy` – wiersze i komórki tabeli porównawczej |
 | `src/model/statystyki/ogolne.ts` | `zestawienieOgolne` – rekordy, „najwięcej / najmniej” i passy ekranu Rekordy i passy |
@@ -431,6 +431,19 @@ Definicje czasów: CLAUDE.md, rozdz. „Czas gry i czas rundy”; kod: `czasyZbi
 - Brak czasu = „—”: gry z importu, gry bez `zakonczono` (karty gier; rundy takiej gry mają czasy), pusty zbiór.
 - Karty dotyczą zbioru z filtrów ekranu (grupy, miejsce), tak jak reszta Rekordów. Nie zastępują kart „(rundy)” –
   to inna miara (liczba rund, nie czas).
+
+### Tempo gry na pulpicie (krok 4i-5)
+
+Ostatni kafelek pulpitu Wyników (pod ciekawostką, nad linkami): **Tempo gry** – dwie kolumny, **Gra** i **Runda**,
+w każdej „śr.” i „mediana”, a pod spodem podpis „z N gier” / „z N rund” (1 → „z 1 gry” / „z 1 rundy”).
+Liczy `czasyZbioru` (`czasy.ts`), teksty składa `tempoGry` (`pulpit.ts`), czas formatuje `formatCzasu`.
+
+- Zbiór = gry po filtrach ekranu (grupy, „Miejsce”), te same co w Rekordach i passach; `czasyZbioru` liczone raz
+  w `Statystyki.tsx`.
+- Średnia i mediana gry: po grach z czasem (`n` = ich liczba). Średnia i mediana rundy: po **wszystkich** rundach
+  z czasem, nie średnia ze średnich gier. Mediana przy parzystej liczbie = średnia dwóch środkowych.
+- Brak czasów (same gry z importu, gra bez `zakonczono`): „—” i podpis „brak czasów”, bez błędu. Kolumny są
+  niezależne – gra bez czasu gry może mieć czasy rund.
 
 ### Przeniesione albo usunięte z dawnej listy
 

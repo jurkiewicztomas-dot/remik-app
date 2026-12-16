@@ -1,6 +1,8 @@
 // Dane kafelków pulpitu (docs/wyniki.md, rozdz. 4). Nic nie liczy od nowa: pozycje bierze ze zbioru gier,
 // okno z forma.ts, rekordy i passy z ogolne.ts. Skrót remisu („do 3 imion, potem +N”) jak w rekordach.
+import { formatCzasu } from '../czasGry.ts'
 import type { DaneRemika } from '../typy.ts'
+import type { CzasyZbioru, Rozklad } from './czasy.ts'
 import type { Forma } from './forma.ts'
 import { BRAK, dataPL, liczbaPL, sredniaPL } from './karty.ts'
 import { skroc } from './ogolne.ts'
@@ -137,4 +139,32 @@ export function kandydaciCiekawostek(zestawienie: Ogolne): Ciekawostka[] {
     ),
   )
   return [...rekordy, ...rekordyGry, ...passy]
+}
+
+// --- Tempo gry (krok 4i-5) ---
+
+export interface TempoWiersza {
+  /** Średnia i mediana już sformatowane („1 h 24 min”); „—”, gdy nie ma czasów */
+  srednia: string
+  mediana: string
+  /** „z 12 gier” / „z 1 rundy”; „brak czasów”, gdy żadna wartość nie ma czasu */
+  podpis: string
+}
+
+export interface TempoGry {
+  gra: TempoWiersza
+  runda: TempoWiersza
+}
+
+/** „z N gier”: polska odmiana po „z” (1 gra → „z 1 gry”, reszta → dopełniacz liczby mnogiej) */
+const zN = (n: number, jeden: string, wiele: string) => (n === 1 ? `z 1 ${jeden}` : `z ${n} ${wiele}`)
+
+function wierszTempa(r: Rozklad, jeden: string, wiele: string): TempoWiersza {
+  if (r.n === 0) return { srednia: BRAK, mediana: BRAK, podpis: 'brak czasów' }
+  return { srednia: formatCzasu(r.srednia), mediana: formatCzasu(r.mediana), podpis: zN(r.n, jeden, wiele) }
+}
+
+/** Karta „Tempo gry”: średnia i mediana czasu gry i rundy dla zbioru po filtrach ekranu (z `czasyZbioru`) */
+export function tempoGry(czasy: CzasyZbioru): TempoGry {
+  return { gra: wierszTempa(czasy.gra, 'gry', 'gier'), runda: wierszTempa(czasy.runda, 'rundy', 'rund') }
 }

@@ -6,7 +6,7 @@ import { policzForme } from './model/statystyki/forma.ts'
 import { listaLokali } from './model/statystyki/lokale.ts'
 import { czasyZbioru } from './model/statystyki/czasy.ts'
 import { zestawienieOgolne } from './model/statystyki/ogolne.ts'
-import { kandydaciCiekawostek, najlepszaForma, najwiecejWygranych, ostatniaGra } from './model/statystyki/pulpit.ts'
+import { kandydaciCiekawostek, najlepszaForma, najwiecejWygranych, ostatniaGra, tempoGry } from './model/statystyki/pulpit.ts'
 import { policzStatystyki } from './model/statystyki/silnik.ts'
 import { bezSekcji, tabelaGraczy } from './model/statystyki/tabela.ts'
 import { nowyStanWynikow, opisZbioru, przelaczGrupe, wybierzCiekawostke } from './model/statystyki/zakres.ts'
@@ -62,7 +62,8 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
   const wyniki = useMemo(() => {
     const statystyki = policzStatystyki(gry)
     const forma = policzForme(gry)
-    const ogolne = zestawienieOgolne(statystyki, dane, czasyZbioru(gry))
+    const czasy = czasyZbioru(gry)
+    const ogolne = zestawienieOgolne(statystyki, dane, czasy)
     return {
       tabela: tabelaGraczy(statystyki, dane),
       ogolne,
@@ -71,6 +72,7 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
       najlepsza: najlepszaForma(statystyki, forma, dane),
       wygrane: najwiecejWygranych(forma, dane),
       ciekawostki: kandydaciCiekawostek(ogolne),
+      tempo: tempoGry(czasy),
     }
   }, [gry, dane])
 
@@ -124,6 +126,7 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
                     najlepsza={wyniki.najlepsza}
                     wygrane={wyniki.wygrane}
                     ciekawostka={wybierzCiekawostke(wyniki.ciekawostki, los, bezPassow)}
+                    tempo={wyniki.tempo}
                     onGracz={otworzKarte}
                     onPorownanie={() => otworz('porownanie')}
                     onRekordy={() => otworz('rekordy')}

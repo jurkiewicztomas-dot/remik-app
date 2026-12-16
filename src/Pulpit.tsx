@@ -4,7 +4,15 @@ import KropkiFormy from './KropkiFormy.tsx'
 import type { Forma } from './model/statystyki/forma.ts'
 import type { KartaGracza } from './model/statystyki/karty.ts'
 import type { Skrocona } from './model/statystyki/ogolne.ts'
-import type { Ciekawostka, GraczKafelka, NajlepszaForma, NajwiecejWygranych, OstatniaGra } from './model/statystyki/pulpit.ts'
+import type {
+  Ciekawostka,
+  GraczKafelka,
+  NajlepszaForma,
+  NajwiecejWygranych,
+  OstatniaGra,
+  TempoGry,
+  TempoWiersza,
+} from './model/statystyki/pulpit.ts'
 import Karta from './wyglad/Karta.tsx'
 import { Przycisk } from './wyglad/Przycisk.tsx'
 
@@ -16,6 +24,7 @@ interface Props {
   najlepsza: NajlepszaForma | null
   wygrane: NajwiecejWygranych | null
   ciekawostka: Ciekawostka | null
+  tempo: TempoGry
   onGracz: (graczId: string) => void
   onPorownanie: () => void
   onRekordy: () => void
@@ -26,7 +35,7 @@ const imiona = ({ lista, reszta }: Skrocona<GraczKafelka>) =>
   lista.map((g) => g.imie).join(', ') + (reszta ? ` +${reszta}` : '')
 
 export default function Pulpit(props: Props) {
-  const { gracze, forma, ostatnia, najlepsza, wygrane, ciekawostka } = props
+  const { gracze, forma, ostatnia, najlepsza, wygrane, ciekawostka, tempo } = props
   return (
     <>
       <Karta className="w-tabela w-ranking">
@@ -108,6 +117,13 @@ export default function Pulpit(props: Props) {
             </button>
           </Karta>
         )}
+        <Karta className="w-kafelek w-kafelek--szeroki">
+          <h2>Tempo gry</h2>
+          <div className="w-tempo">
+            <Tempo nazwa="Gra" wiersz={tempo.gra} />
+            <Tempo nazwa="Runda" wiersz={tempo.runda} />
+          </div>
+        </Karta>
       </div>
 
       <div className="w-linki">
@@ -122,6 +138,21 @@ export default function Pulpit(props: Props) {
         </Przycisk>
       </div>
     </>
+  )
+}
+
+function Tempo({ nazwa, wiersz }: { nazwa: string; wiersz: TempoWiersza }) {
+  return (
+    <div>
+      <p className="w-tempo-nazwa">{nazwa}</p>
+      <p>
+        śr. <strong>{wiersz.srednia}</strong>
+      </p>
+      <p>
+        mediana <strong>{wiersz.mediana}</strong>
+      </p>
+      <p className="w-tempo-podpis">{wiersz.podpis}</p>
+    </div>
   )
 }
 

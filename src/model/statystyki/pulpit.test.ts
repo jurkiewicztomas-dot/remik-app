@@ -4,7 +4,8 @@ import { zbudujDane } from './daneTestowe.ts'
 import type { OpisGry } from './daneTestowe.ts'
 import { policzForme } from './forma.ts'
 import { zestawienieOgolne } from './ogolne.ts'
-import { kandydaciCiekawostek, najlepszaForma, najwiecejWygranych, ostatniaGra } from './pulpit.ts'
+import { kandydaciCiekawostek, najlepszaForma, najwiecejWygranych, ostatniaGra, tempoGry } from './pulpit.ts'
+import { czasyZbioru } from './czasy.ts'
 import { policzStatystyki } from './silnik.ts'
 import { przygotujGry } from './zbiorGier.ts'
 
@@ -148,5 +149,39 @@ describe('pusty zbiór gier', () => {
     expect(najlepszaForma(statystyki, forma, dane)).toBeNull()
     expect(najwiecejWygranych(forma, dane)).toBeNull()
     expect(kandydaciCiekawostek(zestawienieOgolne(statystyki, dane))).toEqual([])
+  })
+})
+
+describe('tempoGry', () => {
+  const MIN = 60_000
+  const puste = czasyZbioru([])
+
+  it('formatuje średnią i medianę oraz podpisuje liczbą gier i rund', () => {
+    const t = tempoGry({
+      ...puste,
+      gra: { n: 12, srednia: 84 * MIN, mediana: 90 * MIN },
+      runda: { n: 55, srednia: 7.9 * MIN, mediana: 0.5 * MIN },
+    })
+    expect(t.gra).toEqual({ srednia: '1 h 24 min', mediana: '1 h 30 min', podpis: 'z 12 gier' })
+    expect(t.runda).toEqual({ srednia: '7 min', mediana: '< 1 min', podpis: 'z 55 rund' })
+  })
+
+  it('odmiana przy jednej grze i jednej rundzie', () => {
+    const t = tempoGry({ ...puste, gra: { n: 1, srednia: 2 * 60 * MIN, mediana: 2 * 60 * MIN }, runda: { n: 1, srednia: MIN, mediana: MIN } })
+    expect(t.gra).toEqual({ srednia: '2 h', mediana: '2 h', podpis: 'z 1 gry' })
+    expect(t.runda.podpis).toBe('z 1 rundy')
+  })
+
+  it('brak czasów (pusty zbiór, same gry z importu): „—” i „brak czasów”, bez błędu', () => {
+    expect(tempoGry(puste)).toEqual({
+      gra: { srednia: '—', mediana: '—', podpis: 'brak czasów' },
+      runda: { srednia: '—', mediana: '—', podpis: 'brak czasów' },
+    })
+  })
+
+  it('gra bez czasu gry, ale z czasami rund: osobno', () => {
+    const t = tempoGry({ ...puste, runda: { n: 3, srednia: 5 * MIN, mediana: 4 * MIN } })
+    expect(t.gra.podpis).toBe('brak czasów')
+    expect(t.runda).toEqual({ srednia: '5 min', mediana: '4 min', podpis: 'z 3 rund' })
   })
 })

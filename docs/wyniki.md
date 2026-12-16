@@ -111,6 +111,9 @@ Karta, gracze w wierszach (2–8 wierszy, bez przewijania w bok):
   WYNIKI (nie przy każdym renderze), z dotknięciem prowadzącym do Rekordów i pass. Przy filtrze lokalu pula
   bez pass. Losowanie robi widok; silnik zwraca tylko listę kandydatów.
 
+- **Tempo gry** (od 4i-5, 0.18.8): szeroki kafelek na końcu – średnia i mediana czasu gry oraz rundy z podpisem
+  „z N gier / rund”; brak czasów = „—” ([`statystyki.md`](statystyki.md), „Tempo gry na pulpicie”).
+
 ### Linki
 
 Porównanie graczy, Rekordy i passy, Pojedynki.
