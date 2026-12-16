@@ -1,6 +1,6 @@
 // Ekran „Wyniki” (docs/wyniki.md): pasek zakresu (grupy i miejsce), a pod nim pulpit albo ekran szczegółów.
 // Zakres liczy zakres.ts, statystyki – silnik (model/statystyki/silnik.ts).
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { domyslnaGrupa } from './model/nowaGra.ts'
 import { policzForme } from './model/statystyki/forma.ts'
 import { listaLokali } from './model/statystyki/lokale.ts'
@@ -8,8 +8,8 @@ import { zestawienieOgolne } from './model/statystyki/ogolne.ts'
 import { kandydaciCiekawostek, najlepszaForma, najwiecejWygranych, ostatniaGra } from './model/statystyki/pulpit.ts'
 import { policzStatystyki } from './model/statystyki/silnik.ts'
 import { bezSekcji, tabelaGraczy } from './model/statystyki/tabela.ts'
-import { opisZbioru, przelaczGrupe, wybierzCiekawostke } from './model/statystyki/zakres.ts'
-import type { Zakres } from './model/statystyki/zakres.ts'
+import { nowyStanWynikow, opisZbioru, przelaczGrupe, wybierzCiekawostke } from './model/statystyki/zakres.ts'
+import type { Podekran, StanWynikow, Zakres } from './model/statystyki/zakres.ts'
 import { filtrujGry, przygotujGry } from './model/statystyki/zbiorGier.ts'
 import type { DaneRemika } from './model/typy.ts'
 import KartaGracza from './KartaGracza.tsx'
@@ -22,17 +22,24 @@ import Ekran from './wyglad/Ekran.tsx'
 import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
 import PigulkaWyboru from './wyglad/PigulkaWyboru.tsx'
 
-type Podekran = 'pulpit' | 'karta' | 'porownanie' | 'rekordy' | 'pojedynki'
-
 const TYTULY = { porownanie: 'Porównanie', rekordy: 'Rekordy i passy', pojedynki: 'Pojedynki' }
 
-function Statystyki({ dane, onWroc }: { dane: DaneRemika; onWroc: () => void }) {
-  const [podekran, setPodekran] = useState<Podekran>('pulpit')
-  const [wybrany, setWybrany] = useState<Zakres | null>(null)
-  // Czyja Karta jest otwarta; ten sam gracz jest wybrany w Pojedynkach
-  const [graczId, setGraczId] = useState('')
-  // Losowane raz, przy otwarciu ekranu – ciekawostka nie przeskakuje przy każdym odrysowaniu
-  const [los] = useState(Math.random)
+interface Props {
+  dane: DaneRemika
+  onWroc: () => void
+  /** Stan do przywrócenia (powrót z gry); bez niego ekran startuje od pulpitu */
+  stanPoczatkowy?: StanWynikow
+  /** Każda zmiana stanu – dla App, który go pamięta */
+  onStan?: (stan: StanWynikow) => void
+}
+
+function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
+  const [stan, setStan] = useState<StanWynikow>(() => stanPoczatkowy ?? nowyStanWynikow())
+  const { podekran, wybrany, graczId, los } = stan
+  const setPodekran = (p: Podekran) => setStan((s) => ({ ...s, podekran: p }))
+  const setWybrany = (w: Zakres | null) => setStan((s) => ({ ...s, wybrany: w }))
+  const setGraczId = (id: string) => setStan((s) => ({ ...s, graczId: id }))
+  useEffect(() => onStan?.(stan), [stan, onStan])
 
   const grupy = useMemo(() => [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')), [dane])
   const wszystkie = useMemo(() => przygotujGry(dane), [dane])

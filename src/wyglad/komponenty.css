@@ -40,6 +40,39 @@
   padding: var(--margines-gorny) var(--margines-prawy) calc(env(safe-area-inset-bottom) + 12px) var(--margines-lewy);
 }
 
+/* --- Pasek WRÓĆ DO GRY: przyklejony na dole ekranów, gdy trwa gra (nie na starcie i w grze) --- */
+
+.w-pasek-powrotu {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  /* bez tła: pasek jest przezroczysty, widać tylko przycisk */
+  padding: var(--odstep-duzy) calc(env(safe-area-inset-right) + 16px)
+    calc(env(safe-area-inset-bottom) + var(--odstep-duzy)) calc(env(safe-area-inset-left) + 16px);
+}
+
+.w-pasek-powrotu-wnetrze {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* Przycisk paska: wariant drugorzędny (jak „Porównanie graczy” w Wynikach), wypełnienie i ramka 6 px (tokeny `--pasek-powrotu-…`) */
+.w-pasek-powrotu .w-przycisk {
+  width: 100%;
+  background: var(--pasek-powrotu-tlo);
+  border-width: 6px; /* 3 × zwykłe 2 px */
+  border-color: var(--pasek-powrotu-ramka);
+}
+
+/* Odstęp na dole ekranu równy wysokości paska, żeby nie zasłaniał ostatnich elementów */
+.ma-pasek-powrotu .ekran {
+  padding-bottom: calc(
+    env(safe-area-inset-bottom) + var(--wysokosc-pola) + 2 * var(--odstep-duzy) + var(--odstep-duzy)
+  );
+}
+
 /* --- Ekran główny (rozdz. 5): góra ok. 40% wysokości, przyciski, stopka; bez przewijania --- */
 
 .w-start {

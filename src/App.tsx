@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { naZmianieDanych, pobierzDane, poprosOPamiecTrwala, wczytajImport } from './db/baza.ts'
+import { graDlaPaska } from './model/graDoPowrotu.ts'
 import { sprawdzPlikImportu } from './model/scalanie.ts'
 import type { DaneRemika } from './model/typy.ts'
 import { opisAktualizacji } from './sync/pobieranie.ts'
@@ -10,8 +11,11 @@ import EkranGlowny from './EkranGlowny.tsx'
 import EkranGry from './EkranGry.tsx'
 import Historia from './Historia.tsx'
 import NowaGra from './NowaGra.tsx'
+import { nowyStanWynikow } from './model/statystyki/zakres.ts'
+import type { StanWynikow } from './model/statystyki/zakres.ts'
 import Statystyki from './Statystyki.tsx'
 import Ustawienia from './Ustawienia.tsx'
+import PasekPowrotu from './wyglad/PasekPowrotu.tsx'
 
 type Widok = 'start' | 'historia' | 'ustawienia' | 'nowaGra' | 'gra' | 'statystyki'
 
@@ -23,7 +27,9 @@ function App() {
   const [widok, setWidok] = useState<Widok>('start')
   const [otwartaGra, setOtwartaGra] = useState<string | null>(null)
   // Skąd otwarto grę – tam wraca przycisk wstecz (także po usunięciu gry)
-  const [powrotZGry, setPowrotZGry] = useState<'start' | 'historia'>('start')
+  const [powrotZGry, setPowrotZGry] = useState<Exclude<Widok, 'gra'>>('start')
+  // Stan ekranu Wyniki pamiętany poza nim – po powrocie z gry (pasek WRÓĆ DO GRY) ten sam podekran i filtry
+  const [stanWynikow, setStanWynikow] = useState<StanWynikow>(nowyStanWynikow)
 
   useEffect(() => {
     // Lista gier odświeża się po każdej zmianie danych: zapis, import, pobranie z arkusza, czyszczenie
@@ -71,7 +77,7 @@ function App() {
     setKomunikat(opisAktualizacji(bladPobierania, ostatniePobranie))
   }
 
-  function otworzGre(graId: string, skad: 'start' | 'historia') {
+  function otworzGre(graId: string, skad: Exclude<Widok, 'gra'>) {
     setOtwartaGra(graId)
     setPowrotZGry(skad)
     setWidok('gra')
@@ -79,40 +85,57 @@ function App() {
 
   const naStart = () => setWidok('start')
 
-  if (widok === 'ustawienia') return <Ustawienia onWroc={naStart} />
-  if (widok === 'statystyki' && dane) return <Statystyki dane={dane} onWroc={naStart} />
-  if (widok === 'nowaGra' && dane) {
-    // po założeniu gry od razu otwieramy jej ekran – można wpisywać pierwszą rundę
-    return <NowaGra dane={dane} onWroc={naStart} onUtworzono={(graId) => otworzGre(graId, 'start')} />
-  }
-  if (widok === 'gra' && dane && otwartaGra) {
-    return <EkranGry dane={dane} graId={otwartaGra} onWroc={() => setWidok(powrotZGry)} />
-  }
-  if (widok === 'historia') {
+  function widokEkranu() {
+    if (widok === 'ustawienia') return <Ustawienia onWroc={naStart} />
+    if (widok === 'statystyki' && dane) {
+      return <Statystyki dane={dane} onWroc={naStart} stanPoczatkowy={stanWynikow} onStan={setStanWynikow} />
+    }
+    if (widok === 'nowaGra' && dane) {
+      // po założeniu gry od razu otwieramy jej ekran – można wpisywać pierwszą rundę
+      return <NowaGra dane={dane} onWroc={naStart} onUtworzono={(graId) => otworzGre(graId, 'start')} />
+    }
+    if (widok === 'gra' && dane && otwartaGra) {
+      return <EkranGry dane={dane} graId={otwartaGra} onWroc={() => setWidok(powrotZGry)} />
+    }
+    if (widok === 'historia') {
+      return (
+        <Historia
+          dane={dane}
+          grupaId={grupaId}
+          onGrupa={setGrupaId}
+          komunikat={komunikat}
+          trwaImport={trwa}
+          onImport={importuj}
+          onAktualizuj={() => void aktualizuj()}
+          onOtworzGre={(graId) => otworzGre(graId, 'historia')}
+          onWroc={naStart}
+        />
+      )
+    }
+
     return (
-      <Historia
+      <EkranGlowny
         dane={dane}
-        grupaId={grupaId}
-        onGrupa={setGrupaId}
-        komunikat={komunikat}
-        trwaImport={trwa}
-        onImport={importuj}
-        onAktualizuj={() => void aktualizuj()}
-        onOtworzGre={(graId) => otworzGre(graId, 'historia')}
-        onWroc={naStart}
+        onNowaGra={() => setWidok('nowaGra')}
+        onWrocDoGry={(graId) => otworzGre(graId, 'start')}
+        onWyniki={() => {
+          setStanWynikow(nowyStanWynikow()) // z ekranu głównego Wyniki zawsze startują od pulpitu
+          setWidok('statystyki')
+        }}
+        onHistoria={() => setWidok('historia')}
+        onUstawienia={() => setWidok('ustawienia')}
       />
     )
   }
 
+  const ekran = widokEkranu()
+  const graDlaPaskaId = graDlaPaska(dane, widok)
+
   return (
-    <EkranGlowny
-      dane={dane}
-      onNowaGra={() => setWidok('nowaGra')}
-      onWrocDoGry={(graId) => otworzGre(graId, 'start')}
-      onWyniki={() => setWidok('statystyki')}
-      onHistoria={() => setWidok('historia')}
-      onUstawienia={() => setWidok('ustawienia')}
-    />
+    <>
+      {ekran}
+      {graDlaPaskaId && <PasekPowrotu onClick={() => otworzGre(graDlaPaskaId, widok as Exclude<Widok, 'gra'>)} />}
+    </>
   )
 }
 

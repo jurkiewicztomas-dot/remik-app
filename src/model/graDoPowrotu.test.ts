@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { graDoPowrotu } from './graDoPowrotu.ts'
+import { graDlaPaska, graDoPowrotu } from './graDoPowrotu.ts'
 import { DOMYSLNE_PROGI } from './typy.ts'
 import type { DaneRemika, Gra, GraGracz, StatusGry } from './typy.ts'
 
@@ -66,5 +66,33 @@ describe('graDoPowrotu', () => {
     const d = dane([dobra, bezSkladu, usunieta], [...sklad('ga_1'), ...sklad('ga_3')])
     expect(graDoPowrotu(d)).toBe('ga_1')
     expect(graDoPowrotu(dane([bezSkladu], sklad('ga_2', [null, null])))).toBeNull()
+  })
+})
+
+describe('graDlaPaska (pasek WRÓĆ DO GRY)', () => {
+  const wToku = dane([gra('ga_1', 'w_toku', '2024-03-01T10:00:00.000Z')])
+
+  it('na ekranach innych niż start i gra zwraca grę w toku', () => {
+    for (const widok of ['historia', 'statystyki', 'ustawienia', 'nowaGra', 'nowyEkran']) {
+      expect(graDlaPaska(wToku, widok)).toBe('ga_1')
+    }
+  })
+
+  it('na starcie i w grze paska nie ma', () => {
+    expect(graDlaPaska(wToku, 'start')).toBeNull()
+    expect(graDlaPaska(wToku, 'gra')).toBeNull()
+  })
+
+  it('bez gry w toku albo bez danych paska nie ma', () => {
+    expect(graDlaPaska(dane([gra('ga_1', 'zakonczona', '2024-03-01T10:00:00.000Z')]), 'historia')).toBeNull()
+    expect(graDlaPaska(null, 'historia')).toBeNull()
+  })
+
+  it('wybiera tę samą grę co przycisk na starcie', () => {
+    const d = dane([
+      gra('ga_1', 'w_toku', '2024-03-01T10:00:00.000Z'),
+      gra('ga_2', 'w_toku', '2024-03-02T10:00:00.000Z'),
+    ])
+    expect(graDlaPaska(d, 'historia')).toBe(graDoPowrotu(d))
   })
 })
