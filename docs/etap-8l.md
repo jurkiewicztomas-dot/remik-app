@@ -98,7 +98,7 @@ Logika aplikacji (dane, synchronizacja, import, statystyki, nawigacja, treści) 
   po – identyczne piksel po pikselu; jedyne różnice to losowy identyfikator urządzenia w Ustawieniach i szum podpikselowy ekranu
   gry (występuje też na kodzie sprzed zmiany).
 - Nie ruszone (świadomie): SVG zębatki i logo (grafika, nie style), `h1`/`h2` globalne, restyling Ustawień w nowym wyglądzie
-  (zostaje w etapie 8 – zmieści się po L4 jako zwykła praca w edytorze).
+  (zostaje w etapie 7, dawniej 8 – zmieści się po L4 jako zwykła praca w edytorze).
 
 ## 7. Scenariusze (32)
 

@@ -16,7 +16,7 @@ Wszystkie imiona, grupy i miejsca w przykładach są fikcyjne.
 | Telefon | IndexedDB = kopia robocza + kolejka zmian do wysłania (działa offline). |
 | Zapis zmiany | Każdy zapis w aplikacji = rekord w IndexedDB **i** wpis w `kolejka` w **jednej transakcji** – albo oba, albo nic. |
 | Usunięcie z kolejki | Wpis znika **dopiero po potwierdzeniu serwera** (wynik `przyjety` albo `starszy` dla jego `seq`). |
-| Konflikty | Wygrywa nowszy `zmieniono`; przy równym – przychodzący (jak przy imporcie). Zmiana planowana w etapie 7 (rozdz. 11). |
+| Konflikty | Wygrywa nowszy `zmieniono`; przy równym – przychodzący (jak przy imporcie). Zmiana planowana w etapie 8 (rozdz. 11). |
 | Brak twardego usuwania | Także w arkuszu: usunięcie = `usunieto: true`, wiersz zostaje. |
 
 Wczytanie pliku importu też jest „zapisem w aplikacji”: rekordy, które import faktycznie
@@ -154,7 +154,7 @@ Aplikacja:
 i wcześniejszego pobrania), a adres i klucz są wpisane: przy starcie aplikacji oraz po „Zapisz”
 i „Sprawdź połączenie”; (2) ręcznie: **Pobierz z arkusza** w Ustawieniach albo **Aktualizuj** w HISTORII (od 0.10.3, to samo
 pobranie; wynik pokazuje się nad listą gier). Pobierania w tle
-(np. przy każdym starcie, dla drugiego urządzenia) na razie nie ma – planowane w etapie 7 (rozdz. 11).
+(np. przy każdym starcie, dla drugiego urządzenia) na razie nie ma – planowane w etapie 8 (rozdz. 11).
 
 ### Kiedy aplikacja wysyła kolejkę (krok 3.2)
 
@@ -310,7 +310,7 @@ Klucze w `meta`:
   potem reszta słownika alfabetycznie, można dodać nowe (nazwa zgodna z istniejącą, bez względu
   na wielkość liter, używa istniejącego miejsca – bez duplikatu).
 - Gracze: domyślnie członkowie grupy, można odznaczyć i dodać dowolnego istniejącego gracza
-  (nowi gracze – etap 5). 2–8 graczy (stałe `MIN_GRACZY`, `MAX_GRACZY`). Kolejność przy stole
+  (nowi znajomi tylko w partyjce – etap 5). 2–8 graczy (stałe `MIN_GRACZY`, `MAX_GRACZY`). Kolejność przy stole
   = kolejność na liście (▲▼), pierwszy rozdaje w rundzie 1.
 - Zapis jedną transakcją przez `zapiszRekordy`: `gry` (`w_toku`), `gra_gracze` (`miejscePrzyStole` 1…n)
   i – tylko przy nowym miejscu – `lokalizacje`. Zmiana Apps Script nie jest potrzebna.
@@ -338,7 +338,7 @@ Klucze w `meta`:
   `joker` powstaje sama przy pierwszym zapisie (nieznane pole → nowa kolumna), więc nowe wdrożenie
   Apps Script nie jest potrzebne; `remik-api.gs` ma ją na liście tylko dla porządku kolumn w nowym arkuszu.
 - Poza zakresem (krok 3.6): edycja, cofnięcie ostatniej rundy, koniec i usunięcie gry.
-- Odłożone pomysły (nowy gracz, „Szybka gra”, „+ Dodaj grupę”, zmiana nazwy grupy): rozdział 10.
+- Odłożone pomysły i ich los po zmianie planu (PARTYJKA zamiast „Szybkiej gry”): rozdział 10.
 
 ### Zmiany gry (krok 3.6)
 
@@ -410,7 +410,7 @@ Uzupełnienie z kroku 3.2 – tabela poniżej, wiersze 12–14.
 | 14 | Jedyna droga zapisu | Zmiany z aplikacji tylko przez `zapiszRekordy` (rekordy + kolejka w jednej transakcji). |
 | 15 | Scalanie przy pobraniu | Rekord z arkusza wchodzi, gdy lokalnego nie ma albo jest ściśle nowszy; pobrane rekordy nie trafiają do kolejki. |
 | 16 | Wiersze niemożliwe do odczytania | Pomijane i zgłaszane w Ustawieniach; reszta wchodzi. Brak tabeli w odpowiedzi = błąd całego pobrania. |
-| 17 | Kiedy pobiera | Tylko pierwsze uruchomienie (telefon zupełnie pusty) i przyciski „Pobierz z arkusza” / „Aktualizuj”. Pobieranie w tle – etap 7 (rozdz. 11). |
+| 17 | Kiedy pobiera | Tylko pierwsze uruchomienie (telefon zupełnie pusty) i przyciski „Pobierz z arkusza” / „Aktualizuj”. Pobieranie w tle – etap 8 (rozdz. 11). |
 | 18 | „Wyczyść dane” | Kasuje też adres API i klucz (telefon „jak nowy”), żeby po wyczyszczeniu nie pobrał od razu danych z powrotem z poprzedniego arkusza. Blokada przy niepustej kolejce, obejście przez USUŃ. |
 | 19 | Zmiany gry (3.6) | Poprawiać można każdą rundę gry w toku (cała runda naraz); cofnąć – tylko ostatnią (formularz po cofnięciu pusty). Wznowienie zakończonej gry – tylko do 24 h od jej założenia. Gier z historii nie usuwa się w aplikacji. `zmieniono` zawsze późniejsze od poprzedniej wersji rekordu. |
 | 20 | Kopie zapasowe (3.7) | Osobny projekt Apps Script bez wdrożenia (uprawnienie do Dysku poza publicznym API). Kopia raz dziennie, 30 ostatnich, starsze do kosza Dysku. ID arkusza i folderu tylko we właściwościach skryptu. |
@@ -418,32 +418,25 @@ Uzupełnienie z kroku 3.2 – tabela poniżej, wiersze 12–14.
 
 ---
 
-## 10. Odłożone pomysły (na etap 5 – zarządzanie grupami)
+## 10. Odłożone pomysły → PARTYJKA (etap 5) i lista życzeń
 
-Zgłoszone podczas kroków 3.4–3.5; świadomie nie robimy ich w etapie 3 (nic w krokach 3.6–3.7
-od nich nie zależy). Zapis grup, graczy i miejsc już działa (`zapiszRekordy`, zakładki arkusza),
-więc **kod Apps Script się nie zmieni**.
+Pomysły zgłoszone podczas kroków 3.4–3.5. **16.12.2026** właściciel zmienił plan: etap 5 to **PARTYJKA**
+([`partyjka.md`](partyjka.md)), a dawny „etap zarządzania grupami” przestaje istnieć. Zapis grup, graczy i miejsc działa
+(`zapiszRekordy`, zakładki arkusza). Kod Apps Script zmienia się minimalnie: `typ` w `TABELE.grupy` (kolumna i tak
+dokłada się sama).
 
-1. **Nowy gracz przy zakładaniu gry** – dziś do gry można dodać tylko gracza, który już jest
-   w bazie. Potrzebne: pole z imieniem na ekranie „Nowa gra” (nowy rekord `gracze` w tej samej
-   transakcji co gra) i ochrona przed duplikatami imion. Powiązane z punktem 2 (ktoś spoza bazy w szybkiej grze).
-2. **„Szybka gra”** – opcja na liście grup dla pojedynczej gry, analizowanej osobno (analiza jednej gry
-   jest już w „Podsumowaniu”). Propozycja: jedna wspólna grupa „Szybka gra” (bez stałego składu,
-   domyślne progi), skład wybierany przy każdej grze; statystyki grupy (etap 4) działają
-   bez dodatkowej pracy. **Do ustalenia:** ta grupa musi być jednym rekordem wspólnym dla wszystkich
-   urządzeń (stałe ID albo tworzenie raz), żeby telefony jej nie dublowały.
-3. **„+ Dodaj grupę”** na liście grup w „Nowa gra” – nazwa, lista graczy, progi punktów; potem
-   historia i statystyki liczone osobno dla tej grupy, tak jak dla grup z importu.
-4. **Zmiana nazwy grupy** – dziś nazwa to zwykłe dane bez ekranu edycji. Do czasu etapu 5 można ją
-   zmienić w lokalnym `import-config.json` (poza repo) i wczytać import ponownie – ID grupy zależy
-   od klucza, nie od nazwy. **Przed użyciem tej drogi sprawdzić**, czy import ustawia `zmieniono`
-   tak, by nowa nazwa wygrała z rekordem w telefonie i w arkuszu (`czyNadpisac`, `czyNowszy`).
-5. **Ekran progów statusów grupy** – progi są ustawieniem grupy (`grupy.progi`), ale nie ma jeszcze
-   ekranu do ich zmiany.
+| # | Pomysł | Los |
+|---|---|---|
+| 1 | Nowy gracz przy zakładaniu gry | **Etap 5 (5-2):** w trybie PARTYJKA znajomy wpisywany samym imieniem (rekord `gracze` + `grupa_gracze` partyjki w tej samej transakcji co gra). W trybie GRUPA nadal tylko istniejący gracze. |
+| 2 | „Szybka gra” | **Zastąpiona partyjką** (partyjka = grupa z `typ: 'partyjka'`, jedna lub kilka gier, własny skład i statystyki; nie miesza się z grupami stałymi). |
+| 3 | „+ Dodaj grupę” | **Etap 5 (5-4):** „+ Nowa grupa stała” w NOWEJ GRZE (nazwa i gracze, `typ: 'stala'`, domyślne progi). |
+| 4 | Zmiana nazwy grupy | **Lista życzeń po 1.0.** Do tego czasu: lokalny `import-config.json` i ponowny import; przed użyciem sprawdzić, czy import ustawia `zmieniono` tak, by nowa nazwa wygrała z telefonem i arkuszem (`czyNadpisac`, `czyNowszy`). |
+| 5 | Ekran progów statusów | **Lista życzeń po 1.0.** Progi są **globalne** (`DOMYSLNE_PROGI`); pole `grupy.progi` zostaje w modelu i arkuszu. |
+| 6 | Edycja lokalizacji | **Lista życzeń po 1.0.** |
 
 ---
 
-## 11. Gra na wielu telefonach i role (etap 7) – PLAN
+## 11. Gra na wielu telefonach i role (etap 8, po wersji 1.0) – PLAN
 
 > **To plan, nie stan obecny.** Dziś w kodzie: jeden klucz bez ról, konflikt rozstrzyga nowszy
 > `zmieniono`, `pobierz` zwraca wszystko, zmiany gry działają też offline (przez kolejkę).

@@ -1,5 +1,8 @@
 # Remik App – raport stanu projektu (07.12.2026)
 
+> **Uwaga (16.12.2026):** numeracja etapów od 5 się zmieniła – 5 PARTYJKA, 6 kreator, 7 wersja 1.0, 8 gra na wielu
+> telefonach. Aktualny plan: `CLAUDE.md`, sekcja „Etapy”. Poniższy raport to zapis z 07.12.2026.
+
 ## 1. W skrócie
 
 - Aplikacja PWA do zapisywania wyników i statystyk remika, używana na iPhonie z ekranu początkowego.

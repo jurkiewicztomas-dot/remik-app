@@ -101,6 +101,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `docs/etap-8l.md` – etap 8L (Laboratorium wyglądu): decyzje, jak uruchomić, dziennik;
   `docs/design/prosby-ukladu.md` – prośby o zmiany układu dopisywane przyciskiem „Notatka do elementu” (powstaje przy pierwszej).
 - `docs/etap-4w.md` – etap 4W: pełne polecenie, ustalenia, kroki W1–W5, postęp i dziennik decyzji.
+- `docs/partyjka.md` – etap 5 PARTYJKA: plan kroków, decyzje, pliki, co sprawdzić na iPhonie.
 - `docs/etap-4k.md` – etap 4K (punkty ze zdjęcia kart): zasady, przepływ, decyzje i kroki.
 - `docs/design/` – materiały do etapu 4W (nowy wygląd): `specyfikacja_wizualna.md`
   i wzór ekranu głównego `wzor-ekran-glowny.jpeg`.
@@ -113,7 +114,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   `Przycisk` / `PrzyciskPliku`, `Karta`, `Chip`, `ChipStatusu`, `ChipyWyboru`, `PrzelacznikSegmentowy`,
   `PigulkaWyboru` (pigułka z listą rozwijaną), `Okno` (szczegóły nad ekranem).
 - Nowe ekrany tylko z komponentów wspólnych, bez kolorów na sztywno.
-- **Ustawienia zostają w starym wyglądzie** (decyzja właściciela) – ich restyling dopiero w etapie 8. Od 8L (krok L4)
+- **Ustawienia zostają w starym wyglądzie** (decyzja właściciela) – ich restyling dopiero w etapie 7 (wersja 1.0). Od 8L (krok L4)
   ich style (klasy `w-us-…`: Ustawienia, Pasek stanu, Strefa ryzyka) są w `komponenty.css` (sekcja na końcu pliku),
   na tokenach, więc Laboratorium może je edytować. `index.css` ma tylko style bazowe (reset, tło, `h1`/`h2`) – nic tam nie dodajemy.
 - Rozmiary tekstu, odstępy, wysokości i zaokrąglenia powtarzane w wielu klasach to tokeny w `tokeny.css`
@@ -183,7 +184,7 @@ Pełny projekt: [`docs/model-danych.md`](docs/model-danych.md) (typy TS, Indexed
 
 | Tabela | Pola |
 |---|---|
-| `grupy` | id, nazwa, progi (zakresy punktów statusów) |
+| `grupy` | id, nazwa, progi (zakresy punktów statusów), typ (`stala` \| `partyjka`; od etapu 5, brak = `stala`) |
 | `gracze` | id, imię |
 | `grupa_gracze` | grupa, gracz, kolejność (wyświetlania) |
 | `lokalizacje` | id, nazwa – wspólny słownik dla wszystkich grup |
@@ -366,8 +367,9 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   - inne wartości → blokować.
 - W każdej rundzie dokładnie jeden gracz ma win albo super win (oba = wygrana runda,
   różnią się sposobem wygrania i punktami).
-- Progi statusów są ustawieniem grupy organizującej grę (powyżej wartości domyślne); ekranu do ich
-  zmiany jeszcze nie ma (etap 5).
+- Progi statusów są **globalne** (decyzja z 16.12.2026): wartości domyślne powyżej (`DOMYSLNE_PROGI`), bez wyboru
+  w aplikacji. Pole `grupy.progi` zostaje w modelu i arkuszu (każda grupa, także partyjka, ma kopię domyślnych),
+  a kod gry czyta `grupa.progi`. Ekran zmiany progów – lista życzeń po 1.0.
 - Status ustawia aplikacja na podstawie punktów – nie wybiera się go ręcznie.
 - Poprawna runda: każdy gracz gry ma dokładnie jeden wynik (liczba całkowita), numery rund 1, 2, 3… bez luk.
 - Rozdający: kolejność przy stole wpisywana **przy zakładaniu gry**, w kierunku rozdawania;
@@ -444,7 +446,7 @@ Definicje zatwierdzone przez właściciela. Statystyki i ekrany tylko je liczą 
   pulpitu: średnia i mediana czasu gry i rundy, podpis „z N gier / rund”, „—” i „brak czasów” bez danych; `tempoGry` w `pulpit.ts`)
   i dokumentacja – etap 4i zamknięty. Wdrożenie skryptu: `apps-script/README.md`, sekcja J.
 
-## Role: Admin i Gracz (PLAN – etap 7, niezaimplementowane)
+## Role: Admin i Gracz (PLAN – etap 8, niezaimplementowane)
 
 Dziś w kodzie: jeden klucz bez ról, konflikt rozstrzyga nowszy `zmieniono`, `pobierz` zwraca wszystko.
 Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
@@ -453,6 +455,32 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
   w toku zapisuje, poprawia i cofa rundy oraz kończy grę. Reszta tylko admin. Role sprawdza serwer.
 - Kod zaproszenia (adres API + klucz), osobny klucz na osobę (imię i rola), unieważniany pojedynczo.
 - Zmiany w grze: zapis warunkowy na serwerze (`gry.wersja`, blokada, `idOperacji`), tylko z internetem.
+
+## Partyjka (etap 5)
+
+Decyzje właściciela z 16.12.2026. Plan krok po kroku i rejestr decyzji: [`docs/partyjka.md`](docs/partyjka.md).
+
+- **Partyjka** = gry ze znajomymi spoza grup (np. wakacje); wyniki i statystyki tylko dla niej. To grupa z nowym polem
+  `grupy.typ` (`'stala'` | `'partyjka'`; brak pola = `'stala'`). Bez podbijania wersji IndexedDB (jak `gry.zakonczono`);
+  kolumna `typ` w arkuszu dokłada się sama. Silnik statystyk bez zmian – partyjka to zwykły filtr zbioru gier.
+- **Seria:** partyjka ma jedną lub kilka gier, statystyki łączne dla wszystkich jej gier.
+- **Liczy się tylko w sobie:** partyjki nie wchodzą do zakresów grup stałych w WYNIKACH (chipy = tylko grupy stałe;
+  partyjkę wybiera osobna pigułka „Partyjki ▾” i jest jedynym zakresem).
+- **Gracze:** znajomi wpisywani samym imieniem – nowe rekordy `gracze` + `grupa_gracze` tylko tej partyjki. Nie pojawiają
+  się w NOWEJ GRZE grup stałych ani innych partyjek (`graczeDoWyboru`). Do partyjki można dodać też graczy grup stałych.
+  Ta sama osoba w dwóch partyjkach = dwa rekordy (brak statystyk łącznych między partyjkami). 2–8 graczy; duplikat imienia
+  w składzie, imię równe graczowi grupy stałej albo tej partyjki – zablokowane.
+- **Zasady i progi:** globalne (`DOMYSLNE_PROGI`, kopia w `grupy.progi`), bez wyboru. Nazwy partyjek nie powtarzają się
+  (bez względu na wielkość liter); domyślna nazwa „Partyjka <data>”.
+- **NOWA GRA:** przełącznik GRUPA | PARTYJKA; partyjka nowa albo kontynuowana. **KOLEJNA GRA** po zakończeniu gry partyjki:
+  ta sama partyjka, skład i kolejność przy stole (kolejność do zmiany), data = dziś, miejsce jak poprzednio.
+- **HISTORIA:** „Wszystkie” obejmuje też partyjki; filtr ma osobną sekcję „Partyjki”.
+- **Udostępnij wynik** (Web Share API, bez obsługi – schowek; działa offline): zakończona gra partyjki i pulpit WYNIKI przy
+  wybranej partyjce (nazwa, okres, miejsce, ranking łączny, wyniki kolejnych gier).
+- **Kroki** (po każdym commit, push po zgodzie): 5-0 dokumentacja ✅; 5-1 model, API, filtry, testy; 5-2 NOWA GRA;
+  5-3 WYNIKI, HISTORIA, Udostępnij; 5-4 „+ Nowa grupa stała” i zamknięcie (0.19.0).
+  Kryterium: partyjka z 2 grami i nowymi graczami → łączne WYNIKI, udostępniony tekst, statystyki grup stałych bez zmian,
+  znajomi niewidoczni przy zakładaniu gry grupy stałej.
 
 ## BEZPIECZEŃSTWO (repo jest publiczne)
 
@@ -481,18 +509,22 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
    4P przebudowa WYNIKI: pulpit i ekrany szczegółów (4P-1…4P-4, `docs/wyniki.md`, rozdz. 9),
    4h nowe statystyki (`docs/wyniki.md`, rozdz. 8): 4h-1 silnik ✅, 4h-2 widoki ✅ (0.16.1), 4h-3 Pojedynki ✅ (0.17.0).
    Kolejność: 4.0, 4a, 4b, 4c, W1, W2, W3–W5 (etap 4W, nowy wygląd), 4d–4g, 4P, 4h.
-   Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 8) – dziennik decyzji
-   w `docs/etap-4w.md`. Po nim etap 4K, potem **etap 5** (zarządzanie grupami).
+   Etap 4W ✅ (0.11.0; sprawdzony na iPhonie, Ustawienia przeniesione do etapu 7) – dziennik decyzji
+   w `docs/etap-4w.md`. Po nim etap 4K, potem **etap 5** (PARTYJKA).
 
 4K. Punkty karne ze zdjęcia kart ✅ (0.18.0; sprawdzony na iPhonie) – 4K-1 logika, 4K-2 Apps Script
    (API Claude), 4K-3 interfejs, 4K-4 zamknięcie (`docs/etap-4k.md`).
 4i. Czas gry i czas rundy ✅ (0.18.8, zamknięty) – 4i-1 ✅ (skrypt wdrożony w arkuszu TEST i „Remik”, bez zmian widocznych – wersja zostaje 0.18.5),
    4i-2 ✅ (silnik i testy, bez zmian widocznych), 4i-3 ✅ (0.18.6), 4i-4 ✅ (0.18.7), 4i-5 ✅ (0.18.8)
    (definicje: rozdział „Czas gry i czas rundy”).
-5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
-   „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)
+5. **PARTYJKA** (16.12.2026; zastępuje dawny etap „Zarządzanie grupami” i „Szybką grę”) – gry ze znajomymi spoza
+   grup, wyniki i statystyki tylko dla nich; „+ Nowa grupa stała”. Rozdział „Partyjka (etap 5)”, kroki 5-0…5-4.
 6. Kreator statystyk (w tym filtr po okresie)
-7. Gra na wielu telefonach (role Admin / Gracz) + eksport CSV/JSON
-8. Dopieszczenie (wykresy, „Pobierz kopię”, poprawki wyglądu, w tym Ustawienia w nowym stylu)
+7. Wersja 1.0 (dawny etap 8): dopieszczenie, „Pobierz kopię”, poprawki wyglądu, Ustawienia w nowym stylu;
+   wykresy opcjonalnie na końcu
+8. Gra na wielu telefonach (role Admin / Gracz) + eksport CSV/JSON (dawny etap 7, **po** wersji 1.0)
+
+Lista życzeń po 1.0: ekran progów (progi są globalne), edycja lokalizacji, zmiana nazwy grupy.
+Dzienniki sprzed 16.12.2026 (`docs/etap-4w.md` itd.) używają starej numeracji: ich „etap 8” = dzisiejszy etap 7.
 8L. Laboratorium wyglądu ✅ (L1 tablica ekranów, L2 panel tokenów, L3 inspektor, L4 porządki; `docs/etap-8l.md`) –
    narzędzie do zmian wyglądu przez właściciela; robione przed etapem 5.

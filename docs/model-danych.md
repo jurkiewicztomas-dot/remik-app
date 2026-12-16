@@ -31,6 +31,10 @@ dzięki temu działają statystyki globalne.
 
 Do gry można dodać **dowolnego** gracza, nie tylko członka grupy.
 
+**PLAN (etap 5):** **partyjka** to grupa z `typ: 'partyjka'` (gry ze znajomymi spoza grup, własne statystyki). Jej znajomi
+należą tylko do niej (`grupa_gracze` partyjki) i nie są oferowani przy zakładaniu gier grup stałych ani innych partyjek;
+gracze grup stałych mogą grać w partyjce (`partyjka.md`, rozdz. 3).
+
 ---
 
 ## 2. Identyfikatory
@@ -128,9 +132,14 @@ export interface RundaWynik extends Rekord {     // id: `${graId}:${nrRundy}:${g
 Tabele w arkuszu Google mają te same nazwy pól. Puste komórki = `null`,
 wartości logiczne = `TRUE`/`FALSE`.
 
-Progi (`Grupa.progi`) to ustawienie grupy; ekranu do ich zmiany jeszcze nie ma (etap 5).
+Progi są **globalne** (decyzja z 16.12.2026): `DOMYSLNE_PROGI`, bez wyboru w aplikacji; `Grupa.progi` zostaje w modelu
+i arkuszu (każda grupa ma kopię domyślnych), a kod gry czyta `grupa.progi`. Ekran progów – lista życzeń po 1.0.
 
-**PLAN (etap 7), dziś tych pól nie ma:** licznik `gry.wersja` oraz `kto` (imię z klucza) i `zapisano`
+**PLAN (etap 5, PARTYJKA – [`partyjka.md`](partyjka.md)), dziś tego pola nie ma:** `Grupa.typ?: 'stala' | 'partyjka'`
+(brak pola = `'stala'`). Bez podbijania wersji IndexedDB; kolumna `typ` w arkuszu dokłada się sama; konwersja z arkusza:
+pusta komórka = `stala`, nieznana wartość = odrzucony wiersz.
+
+**PLAN (etap 8), dziś tych pól nie ma:** licznik `gry.wersja` oraz `kto` (imię z klucza) i `zapisano`
 (czas serwera) – [`synchronizacja.md`](synchronizacja.md), rozdz. 11. W których tabelach znajdą się
 `kto` i `zapisano` – do sprawdzenia.
 
@@ -189,7 +198,7 @@ Progi (`Grupa.progi`) to ustawienie grupy; ekranu do ich zmiany jeszcze nie ma (
 
 **Zakładanie gry:** grupa → data → lokalizacja (na górze miejsca, w których grupa już grała,
 można dodać nowe) → gracze (domyślnie członkowie grupy, można dodać innego gracza)
-→ kolejność przy stole. Gracze: 2–8, tylko istniejący (nowych dodaje się w etapie 5).
+→ kolejność przy stole. Gracze: 2–8, tylko istniejący (w etapie 5 dojdzie tryb PARTYJKA z nowymi znajomymi – `partyjka.md`).
 Szczegóły: `docs/synchronizacja.md`, „Nowa gra (krok 3.4)”.
 
 **Wpisywanie rundy:**
