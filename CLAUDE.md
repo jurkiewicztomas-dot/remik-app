@@ -59,7 +59,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
   `silnik.ts`: `policzStatystyki`, `skrot.ts`: remis „+N”, `forma.ts`: forma z 3 gier i trend, `rozdawanie.ts`: „gdy rozdawał”, `comeback.ts`: comebacki, `pojedynki.ts`: bilans każdy z każdym, `pulpit.ts`: dane kafelków pulpitu i karty „Tempo gry”, `zakres.ts`: chipy grup, linia o zbiorze i losowanie ciekawostki, `rekordyGier.ts`: rekordy jednej gry (w tym długość), `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale filtra „Miejsce”, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
   `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów; kreator – etap 6: `definicja.ts`: typy, walidator, odczyt z `meta`,
-  podpowiedź kierunku, `definicje.ts`: `policzDefinicje`).
+  podpowiedź kierunku, `definicje.ts`: `policzDefinicje`, `kreator.ts`: szkic formularza, dopasowanie pól, niedostępne opcje, teksty podglądu).
 - `src/model/czasGry.ts` – czas gry i rund (`czasyGry`, `formatCzasu`, `zapisyRund`), czysta logika etapu 4i; `src/model/statystyki/czasy.ts` –
   rekordy najdłuższej/najkrótszej gry i rundy oraz średnia i mediana dla zbioru gier (`czasyZbioru`); `przygotujGry` dodaje do gry
   `czasGry`, a do rundy `czas`.
@@ -72,7 +72,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/Statystyki.tsx` – ekran „Wyniki” (chipy grup, pigułka „Miejsce”, przełączanie podekranów; domyślna
   grupa = grupa ostatniej gry); `src/Pulpit.tsx` – ranking z formą, kafelki, linki; `src/TabelaGraczy.tsx` –
   ekran Porównanie; `src/KartaGracza.tsx` – Karta gracza;
-  `src/Pojedynki.tsx` – ekran Pojedynki, `src/ListaRywali.tsx` – bilans z rywalami (Pojedynki i Karta); `src/SzczegolyStatystyki.tsx` – okno szczegółów
+  `src/Kreator.tsx` – Kreator statystyk (podekran WYNIKÓW, etap 6); `src/Pojedynki.tsx` – ekran Pojedynki, `src/ListaRywali.tsx` – bilans z rywalami (Pojedynki i Karta); `src/SzczegolyStatystyki.tsx` – okno szczegółów
   rekordu, passy i gier na pozycji (wspólne dla obu); `src/KropkiFormy.tsx` – kropki formy; `src/Ogolne.tsx` – ekran Rekordy i passy.
 - `src/NowaGra.tsx` – ekran zakładania gry: przełącznik GRUPA | PARTYJKA (logika: `src/model/nowaGra.ts` dla grupy,
   `src/model/nowaPartyjka.ts` dla partyjki – nowa albo kontynuowana, znajomi wpisywani imieniem; tryb GRUPA nie oferuje
@@ -122,7 +122,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - Kolory i czcionki tylko jako zmienne w `src/wyglad/tokeny.css`; style komponentów: `komponenty.css` (klasy `w-`).
 - Komponenty wspólne w `src/wyglad/`: `Ekran` (tło + strefy bezpieczne), `NaglowekPodstrony`,
   `Przycisk` / `PrzyciskPliku`, `Karta`, `Chip`, `ChipStatusu`, `ChipyWyboru`, `PrzelacznikSegmentowy`,
-  `PigulkaWyboru` (pigułka z listą rozwijaną), `Okno` (szczegóły nad ekranem).
+  `PigulkaWyboru` (pigułka z listą rozwijaną), `Okno` (szczegóły nad ekranem). Opcje `ChipyWyboru` i `PrzelacznikSegmentowy` mogą być
+  `wylaczona` (wyszarzone).
 - Nowe ekrany tylko z komponentów wspólnych, bez kolorów na sztywno.
 - **Ustawienia zostają w starym wyglądzie** (decyzja właściciela) – ich restyling dopiero w etapie 7 (wersja 1.0). Od 8L (krok L4)
   ich style (klasy `w-us-…`: Ustawienia, Pasek stanu, Strefa ryzyka) są w `komponenty.css` (sekcja na końcu pliku),
@@ -501,7 +502,7 @@ Decyzje właściciela z 16.12.2026. Plan krok po kroku i rejestr decyzji: [`docs
 ## Kreator statystyk (etap 6)
 
 Pełny projekt, format JSON, przykłady i pytania otwarte: [`docs/kreator.md`](docs/kreator.md). Krok 6-0 (dokumentacja) ✅, krok 6-1 (silnik)
-✅ – bez zmian widocznych, wersja zostaje 0.19.0. Praca na branchu `etap-6-kreator`; `main` = publikacja.
+✅ – bez zmian widocznych, wersja zostaje 0.19.0; krok 6-2 (formularz z podglądem) – 0.19.1. Praca na branchu `etap-6-kreator`; `main` = publikacja.
 
 - **Cel:** użytkownik definiuje własną statystykę w formularzu; definicja to JSON, przeliczany na żywo na tych samych klockach co WYNIKI
   (`przygotujGry`, `filtrujGry`, `pozycjaWGrze`, `porownajChronologicznie`, `progPorownan`). **Kryterium:** definicja „wygrane rundy
@@ -529,7 +530,14 @@ Pełny projekt, format JSON, przykłady i pytania otwarte: [`docs/kreator.md`](d
   `okres`), `ostatnieGry` (też w `policzForme`), `liczPasse`, `wyroznieniaWartosci` / `pozycjeWartosci` (`opisy.ts`). Przedrostek ID `sd_`.
 - Testy kreatora WYŁĄCZNIE na danych fikcyjnych (jak testy statystyk); `definicje.test.ts` pilnuje kryterium etapu i parytetu z silnikiem
   (każda statystyka liczbowa gracza wyrażalna w kreatorze musi dawać tę samą liczbę co `policzStatystyki`).
-- Kroki: 6-0 dokumentacja ✅; 6-1 silnik ✅ (definicja → filtr z okresem → wynik, testy); 6-2 formularz z podglądem na żywo (nawigacja – pytać);
+- **Ekran (6-2, 0.19.1):** `src/Kreator.tsx` = podekran WYNIKÓW (`Podekran` `'kreator'`, przycisk „Kreator statystyk” pod Pojedynkami na pulpicie),
+  bez zmian w `App.tsx`. Pasek grup i miejsca WYNIKÓW jest na nim schowany – kreator ma własny zakres w formularzu, startujący od zakresu
+  WYNIKÓW (`nowySzkic`). Szkic (`SzkicKreatora`, bez ID i nazwy) leży w `StanWynikow.kreator`, więc przeżywa wyjście do gry (pasek WRÓĆ DO GRY);
+  „Zacznij od nowa” wraca do zakresu WYNIKÓW. Kolejność: Co liczymy (jednostka, metryka, wartość, warunek) → Zakres (grupy / partyjka, miejsca,
+  okres, ostatnie N, gracze w wyniku) → Kierunek → Podgląd (tabela: pozycja, gracz, wartość z dopiskiem „k z n” przy % i datami przy passie).
+  Niedostępne opcje wyszarzone (`ChipyWyboru` / `PrzelacznikSegmentowy` z `wylaczona`), powód = komunikat walidatora pod spodem. Grupowanie
+  w 6-2 zawsze po graczu (rok / miejsce – krok 6-4). Laboratorium: scenariusz „Kreator statystyk”.
+- Kroki: 6-0 dokumentacja ✅; 6-1 silnik ✅ (definicja → filtr z okresem → wynik, testy); 6-2 formularz z podglądem na żywo ✅ (0.19.1);
   6-3 zapis jako karty, edycja, usuwanie; 6-4 grupowanie rok / lokalizacja i szablon „Wyniki w podziale na rok”; 6-5 zamknięcie.
   Każdy krok zlecany osobno, po „OK” właściciela.
 
@@ -570,7 +578,7 @@ Pełny projekt, format JSON, przykłady i pytania otwarte: [`docs/kreator.md`](d
    (definicje: rozdział „Czas gry i czas rundy”).
 5. **PARTYJKA** ✅ (0.19.0; 16.12.2026; zastępuje dawny etap „Zarządzanie grupami” i „Szybką grę”) – gry ze znajomymi spoza
    grup, wyniki i statystyki tylko dla nich; „+ Nowa grupa stała”. Rozdział „Partyjka (etap 5)”, kroki 5-0…5-4.
-6. **Kreator statystyk** (w tym filtr po okresie) – w toku: 6-0 dokumentacja ✅, 6-1 silnik ✅ (oba bez zmian widocznych, 0.19.0), 6-2…6-5 do zrobienia.
+6. **Kreator statystyk** (w tym filtr po okresie) – w toku: 6-0 dokumentacja ✅, 6-1 silnik ✅ (oba bez zmian widocznych, 0.19.0), 6-2 formularz ✅ (0.19.1), 6-3…6-5 do zrobienia.
    Rozdział „Kreator statystyk (etap 6)”, `docs/kreator.md`.
 7. Wersja 1.0 (dawny etap 8): dopieszczenie, „Pobierz kopię”, poprawki wyglądu, Ustawienia w nowym stylu;
    wykresy opcjonalnie na końcu

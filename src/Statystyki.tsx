@@ -16,6 +16,8 @@ import type { Podekran, StanWynikow, Zakres } from './model/statystyki/zakres.ts
 import { filtrujGry, przygotujGry } from './model/statystyki/zbiorGier.ts'
 import type { DaneRemika } from './model/typy.ts'
 import KartaGracza from './KartaGracza.tsx'
+import Kreator from './Kreator.tsx'
+import { nowySzkic } from './model/statystyki/kreator.ts'
 import PrzyciskUdostepnij from './PrzyciskUdostepnij.tsx'
 import Ogolne from './Ogolne.tsx'
 import Pojedynki from './Pojedynki.tsx'
@@ -26,7 +28,7 @@ import Ekran from './wyglad/Ekran.tsx'
 import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
 import PigulkaWyboru from './wyglad/PigulkaWyboru.tsx'
 
-const TYTULY = { porownanie: 'Porównanie', rekordy: 'Rekordy i passy', pojedynki: 'Pojedynki' }
+const TYTULY = { porownanie: 'Porównanie', rekordy: 'Rekordy i passy', pojedynki: 'Pojedynki', kreator: 'Kreator statystyk' }
 
 interface Props {
   dane: DaneRemika
@@ -39,7 +41,7 @@ interface Props {
 
 function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
   const [stan, setStan] = useState<StanWynikow>(() => stanPoczatkowy ?? nowyStanWynikow())
-  const { podekran, wybrany, graczId, los } = stan
+  const { podekran, wybrany, graczId, los, kreator } = stan
   const setPodekran = (p: Podekran) => setStan((s) => ({ ...s, podekran: p }))
   const setWybrany = (w: Zakres | null) => setStan((s) => ({ ...s, wybrany: w }))
   const setGraczId = (id: string) => setStan((s) => ({ ...s, graczId: id }))
@@ -111,6 +113,11 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
     setGraczId(id)
     otworz('karta')
   }
+  // Kreator zaczyna od zakresu wybranego w WYNIKACH; później ma własny (szkic pamięta App)
+  const otworzKreator = () => {
+    if (!kreator) setStan((s) => ({ ...s, kreator: nowySzkic(grupaIds, lokalId) }))
+    otworz('kreator')
+  }
   const tabela = bezPassow ? bezSekcji(wyniki.tabela, 'passy') : wyniki.tabela
 
   return (
@@ -120,6 +127,14 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
       <div className="w-wyniki">
         {dane.grupy.length === 0 ? (
           <p className="w-pusto">Nie ma jeszcze żadnej grupy.</p>
+        ) : podekran === 'kreator' && kreator ? (
+          // Kreator ma własny zakres w formularzu – pasek grup i miejsca WYNIKÓW jest tu schowany
+          <>
+            <h2 className="w-podtytul">{TYTULY.kreator}</h2>
+            <Kreator dane={dane} gry={wszystkie} szkic={kreator}               onSzkic={(k) => setStan((s) => ({ ...s, kreator: k }))}
+              onOdNowa={() => setStan((s) => ({ ...s, kreator: nowySzkic(grupaIds, lokalId) }))}
+            />
+          </>
         ) : (
           <>
             {/* Wybrana partyjka jest jedynym zakresem – chipy grup stałych znikają */}
@@ -177,6 +192,7 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
                     onPorownanie={() => otworz('porownanie')}
                     onRekordy={() => otworz('rekordy')}
                     onPojedynki={() => otworz('pojedynki')}
+                    onKreator={otworzKreator}
                   />
                 ) : podekran === 'karta' ? (
                   // Zmiana gracza nie przewija ekranu – można porównać tę samą sekcję u kolejnych osób

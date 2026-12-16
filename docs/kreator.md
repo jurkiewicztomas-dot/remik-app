@@ -1,6 +1,7 @@
 # Etap 6: Kreator statystyk
 
-Plan i rejestr decyzji. Krok 6-0 (dokumentacja) ✅, krok 6-1 (silnik, bez zmian widocznych, wersja zostaje 0.19.0) ✅ – stan w rozdz. 13.
+Plan i rejestr decyzji. Krok 6-0 (dokumentacja) ✅, krok 6-1 (silnik, bez zmian widocznych, wersja zostaje 0.19.0) ✅, krok 6-2
+(formularz z podglądem, 0.19.1) ✅ – stan w rozdz. 13, ustalenia ekranu w rozdz. 18.
 Skrót w `CLAUDE.md`, rozdział „Kreator statystyk (etap 6)”. Definicje statystyk wbudowanych: [`statystyki.md`](statystyki.md),
 układ ekranu WYNIKI: [`wyniki.md`](wyniki.md), partyjki: [`partyjka.md`](partyjka.md).
 
@@ -361,7 +362,7 @@ Drobne ustalenia z implementacji (zgodne z K9):
 |---|---|---|---|
 | 6-0 | Dokumentacja: ten plik, `CLAUDE.md`, oznaczenia w `statystyki.md`. Bez kodu. | 0.19.0 | ✅ |
 | 6-1 | Silnik: typy i walidator definicji, filtr z lokalizacjami i okresem, wspólne „ostatnie N”, `policzDefinicje` (metryki, passy, grupowanie), testy tylko na danych fikcyjnych, w tym test kryterium etapu (parytet z kafelkiem) i parytet z silnikiem. Bez zmian widocznych. | 0.19.0 | ✅ |
-| 6-2 | Formularz z podglądem na żywo (jednostka, metryka, wartość, warunek, filtry, kierunek); wejście do kreatora i nawigacja – po zgodzie właściciela (`App.tsx`) [O-16]. | 0.19.1 | |
+| 6-2 | Formularz z podglądem na żywo (jednostka, metryka, wartość, warunek, filtry, kierunek); wejście do kreatora i nawigacja – po zgodzie właściciela (`App.tsx`) [O-16]. | 0.19.1 | ✅ (rozdz. 18) |
 | 6-3 | Zapis jako karty (`meta`), edycja, usuwanie, powielanie; wyniki zapisanych statystyk. | 0.19.2 | |
 | 6-4 | Grupowanie rok / lokalizacja (także dwa poziomy) i szablon „Wyniki w podziale na rok”. | 0.19.3 | |
 | 6-5 | Zamknięcie: sprawdzenie kryterium na iPhonie, dokumentacja, porządki. | 0.20.0 | |
@@ -513,3 +514,43 @@ o jedno miejsce (w teście: gra z sumami −30 i −10 i graczem bez rund – gr
 sprzed etapu 6; kreator je dziedziczy (parytet). W poprawnych danych nie występuje (aplikacja nie kończy gry bez rund, a runda wymaga wyniku
 każdego gracza). *Propozycja:* zostawić; ewentualna poprawka w silniku (pozycje tylko wśród graczy z rundami) – osobnym krokiem, bo zmienia
 liczby WYNIKÓW na niespójnych danych.
+
+## 18. Krok 6-2: formularz z podglądem (0.19.1)
+
+Ustalenia z implementacji – do potwierdzenia przez właściciela na iPhonie (pytania na końcu).
+
+**Wejście i nawigacja [O-16]:** podekran WYNIKÓW `'kreator'` – przycisk „Kreator statystyk” pod „Pojedynkami” na pulpicie, strzałka wstecz wraca
+na pulpit. `App.tsx` bez zmian: szkic leży w `StanWynikow.kreator` (App już pamięta ten stan), więc po wyjściu do gry paskiem WRÓĆ DO GRY i powrocie
+formularz jest taki, jak był. Pasek WRÓĆ DO GRY działa jak na innych podekranach WYNIKÓW.
+
+**Zakres:** pasek chipów grup i pigułki PARTYJKA / MIEJSCA ALL z WYNIKÓW są w kreatorze schowane – formularz ma własne pola zakresu (miejsca
+wielokrotnie, okres, ostatnie N, gracze), a dwa paski zakresu na jednym ekranie myliłyby. Przy pierwszym otwarciu szkic bierze grupy i miejsce
+wybrane w WYNIKACH (`nowySzkic`); „Zacznij od nowa” robi to samo jeszcze raz. Zmiana grup usuwa z filtra miejsca spoza nowych grup i wraca do
+„wszyscy gracze”.
+
+**Pola (kolejność na ekranie):**
+
+1. *Co liczymy:* jednostka (RUNDA | GRA), metryka (chipy: Liczba, Suma, Średnia, %, Max, Min, Passa), wartość (tylko przy sumie, średniej,
+   max i min; runda – „Punkty w rundzie”, gra – SUMA W GRZE | POZYCJA W GRZE), warunek (chipy statusów albo pozycji 1. … do największego składu
+   w grach wybranych grup i „Ostatnia”; kilka = którykolwiek, bez zaznaczenia = wszystkie jednostki).
+2. *Zakres:* grupy stałe (chipy, min. jedna) albo partyjka (pigułka), miejsca (Wszystkie / lokale / „Bez miejsca”), okres (CAŁY | ROK | MIES. |
+   OD–DO; nowy okres startuje od najnowszej gry zakresu, OD–DO od pierwszej do ostatniej), „Tylko ostatnie gry” (pole liczby, puste = wszystkie),
+   gracze w wyniku (chipy; tylko gdy da się policzyć).
+3. *Kierunek:* MNIEJ LEPIEJ | WIĘCEJ LEPIEJ | NEUTRALNY; idzie za podpowiedzią (`podpowiedzKierunku`), dopóki użytkownik go nie wybierze.
+4. *Podgląd:* linia „N gier · M rund · od – do”, tabela: pozycja („k” z „k z n”; poniżej progu „—”, przy neutralnym pusto), gracz, wartość
+   (format z rozdz. 10) z dopiskiem „6 z 16” przy % i datami passy. Granat / czerwień = najlepszy / najgorszy, szary = poniżej progu.
+
+**Dopasowanie pól (`kreator.ts`):** zmiana jednostki zamienia warunek na warunek jej rodzaju (runda – wygrane, gra – 1. pozycja) i wartość na
+dozwoloną; % i passa bez warunku dostają warunek domyślny; przejście z liczby / % / passy na sumę, średnią, max albo min **zaczyna bez warunku**
+(inaczej „średnia pozycja” odziedziczyłaby „1. pozycja” i dała same 1,0); suma nie zostaje przy pozycji. Niedostępne opcje (passa przy filtrze
+miejsca, suma pozycji) są wyszarzone, powód = komunikat `bledyDefinicji` pod chipami – ten sam walidator co przy liczeniu. Błędy szkicu (np. pusty
+zakres dat, 0 ostatnich gier) i ostrzeżenia `sprawdzOdwolania` pokazuje czerwona karta zamiast tabeli.
+
+**Start:** szkic = wygrane rundy (super win + win), liczba, więcej lepiej – po wpisaniu „3” w „Tylko ostatnie gry” to kryterium etapu (te same liczby
+co kafelek; sprawdzone w Laboratorium i testem `kreator.test.ts`).
+
+**Pytania do właściciela (po obejrzeniu na iPhonie):**
+
+- Podgląd jest na dole – po zmianie pola u góry trzeba przewinąć. Zostawić, czy przenieść podgląd nad formularz?
+- Etykiety kierunku łamią się w dwie linie („MNIEJ / LEPIEJ”). Zostawić, czy skrócić (np. MNIEJ | WIĘCEJ | OBOJĘTNE)?
+

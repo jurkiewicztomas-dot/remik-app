@@ -177,6 +177,15 @@ export const SCENARIUSZE: Scenariusz[] = [
     sync: 'ok',
     kroki: [{ tekst: 'Porównanie graczy' }, { tekst: 'Rekordy' }, { w: 'td button' }],
   },
+  {
+    id: 'wyniki-kreator',
+    ekran: 'Wyniki',
+    tytul: 'Kreator statystyk',
+    widok: 'statystyki',
+    dane: BEZ_GRY_W_TOKU,
+    sync: 'ok',
+    kroki: [{ tekst: 'Kreator statystyk' }],
+  },
   { id: 'wyniki-brak-gier', ekran: 'Wyniki', tytul: 'Brak gier w zakresie', widok: 'statystyki', dane: { bezGier: true }, sync: 'ok' },
 
   // --- Ustawienia ---

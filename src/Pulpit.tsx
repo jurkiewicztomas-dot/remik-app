@@ -29,6 +29,7 @@ interface Props {
   onPorownanie: () => void
   onRekordy: () => void
   onPojedynki: () => void
+  onKreator: () => void
 }
 
 const imiona = ({ lista, reszta }: Skrocona<GraczKafelka>) =>
@@ -135,6 +136,9 @@ export default function Pulpit(props: Props) {
         </Przycisk>
         <Przycisk wariant="drugorzedny" onClick={props.onPojedynki}>
           Pojedynki
+        </Przycisk>
+        <Przycisk wariant="drugorzedny" onClick={props.onKreator}>
+          Kreator statystyk
         </Przycisk>
       </div>
     </>

@@ -2,6 +2,7 @@
 // ekran (Statystyki.tsx) tylko trzyma stan i wyświetla.
 import type { DaneRemika } from '../typy.ts'
 import { dataPL } from './karty.ts'
+import type { SzkicKreatora } from './kreator.ts'
 import { listaLokali, okresGier } from './lokale.ts'
 import type { Ciekawostka } from './pulpit.ts'
 import { filtrujGry } from './zbiorGier.ts'
@@ -59,7 +60,7 @@ export function wybierzCiekawostke(kandydaci: Ciekawostka[], los: number, bezPas
 }
 
 /** Podekrany ekranu Wyniki */
-export type Podekran = 'pulpit' | 'karta' | 'porownanie' | 'rekordy' | 'pojedynki'
+export type Podekran = 'pulpit' | 'karta' | 'porownanie' | 'rekordy' | 'pojedynki' | 'kreator'
 
 /** Stan ekranu Wyniki: podekran, zakres, czyja Karta i los ciekawostki – App go pamięta, gdy ekran znika (pasek WRÓĆ DO GRY) */
 export interface StanWynikow {
@@ -69,6 +70,8 @@ export interface StanWynikow {
   graczId: string
   /** Losowane raz, przy pierwszym otwarciu – ciekawostka nie przeskakuje przy odrysowaniu ani po powrocie */
   los: number
+  /** Szkic kreatora statystyk (etap 6); null = kreator jeszcze nie otwierany – zacznie od zakresu z WYNIKÓW */
+  kreator: SzkicKreatora | null
 }
 
-export const nowyStanWynikow = (): StanWynikow => ({ podekran: 'pulpit', wybrany: null, graczId: '', los: Math.random() })
+export const nowyStanWynikow = (): StanWynikow => ({ podekran: 'pulpit', wybrany: null, graczId: '', los: Math.random(), kreator: null })

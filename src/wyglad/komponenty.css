@@ -925,6 +925,12 @@
   color: var(--bialy);
 }
 
+/* Opcja niedostępna (np. passa przy filtrze miejsca) – powód pokazuje ekran pod chipami */
+.w-chipy button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* --- WYNIKI --- */
 
 .w-wyniki {
@@ -1405,6 +1411,42 @@
 .w-pojedynki .w-rywale-uwaga {
   margin: 8px 0 0;
   font-size: var(--rozmiar-podpisu);
+}
+
+/* --- Kreator statystyk (etap 6): formularz z podglądem --- */
+
+/* Nagłówki części formularza („Co liczymy”, „Zakres”…) wprost na zielonym tle */
+.w-kreator-sekcja {
+  margin: var(--odstep-duzy) 0 0;
+  padding-top: var(--odstep-duzy);
+  border-top: 1px solid var(--bialy-60);
+  font-family: var(--czcionka-wyswietlacz);
+  font-size: var(--rozmiar-naglowka);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.w-kreator > .w-kreator-sekcja:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* Dwa pola obok siebie (rok i miesiąc, od i do) */
+.w-kreator-wiersz {
+  display: flex;
+  gap: var(--odstep);
+}
+
+.w-kreator-wiersz > .w-pole {
+  flex: 1 1 0;
+}
+
+/* Podgląd: liczba z dopiskiem („6 z 16”, daty passy) pod spodem */
+.w-kreator-wynik td small {
+  display: block;
+  font-size: var(--rozmiar-podpisu);
+  line-height: 1.2;
 }
 
 /* --- Rekordy i passy: karty rekordów oraz „najwięcej / najmniej” --- */
