@@ -20,6 +20,7 @@ import {
   zbudujPoprawkeRundy,
 } from './model/zmianyGry.ts'
 import { czasyGry, formatCzasu } from './model/czasGry.ts'
+import { propozycjaZGry } from './model/partyjka.ts'
 import type { DaneRemika } from './model/typy.ts'
 import KartyZeZdjecia from './KartyZeZdjecia.tsx'
 import { useInternet } from './useInternet.ts'
@@ -49,9 +50,11 @@ interface Props {
   dane: DaneRemika
   graId: string
   onWroc: () => void
+  /** KOLEJNA GRA na zakończonej grze partyjki: App otwiera „Nową grę” wypełnioną składem i miejscem tej gry (etap 5) */
+  onKolejnaGra?: (graId: string) => void
 }
 
-export default function EkranGry({ dane, graId, onWroc }: Props) {
+export default function EkranGry({ dane, graId, onWroc, onKolejnaGra }: Props) {
   const widok = useMemo(() => widokGry(dane, graId), [dane, graId])
   // Dwa osobne formularze: wpisane punkty nowej rundy nie przepadają, gdy poprawiamy starszą rundę
   const [tekstyNowej, setTekstyNowej] = useState<Record<string, string>>({})
@@ -86,6 +89,7 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
   }
 
   const wTrakcie = widok.gra.status === 'w_toku'
+  const czyPartyjkaGry = propozycjaZGry(dane, graId) !== null // gra w partyjce (grupa z typem „partyjka”)
   const ostatnia = widok.rundy.at(-1)
   // Czas gry i rund (etap 4i): liczony z `utworzono` / `zakonczono`, nigdzie nie zapisywany.
   // Widok gry istnieje tylko dla gry z kolejnością przy stole, więc kolejność jest zawsze znana.
@@ -490,6 +494,15 @@ export default function EkranGry({ dane, graId, onWroc }: Props) {
                 {!ostatnia && (
                   <p className="w-podpowiedz">Gra nie ma rund, więc nie ma czego kończyć – możesz ją usunąć niżej.</p>
                 )}
+              </>
+            )}
+
+            {!wTrakcie && onKolejnaGra && czyPartyjkaGry && (
+              <>
+                <Przycisk onClick={() => onKolejnaGra(graId)} disabled={zapisuje}>
+                  KOLEJNA GRA
+                </Przycisk>
+                <p className="w-podpowiedz">Ta sama partyjka, skład i miejsce – kolejność przy stole zmienisz przed startem.</p>
               </>
             )}
 

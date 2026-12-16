@@ -635,6 +635,18 @@
   color: var(--zielen-tekst);
 }
 
+/* Nowa gra → PARTYJKA: pole z imieniem znajomego i przycisk „Dodaj” w jednym wierszu */
+.w-dodaj-znajomego {
+  display: flex;
+  gap: var(--odstep);
+  align-items: stretch;
+}
+
+.w-dodaj-znajomego .w-pole {
+  flex: 1;
+  min-width: 0;
+}
+
 /* --- Pomocnicze --- */
 
 .w-odstep {

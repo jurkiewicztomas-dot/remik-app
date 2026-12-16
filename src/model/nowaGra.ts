@@ -3,7 +3,7 @@
 import { idGraGracz, losoweId } from './id.ts'
 import { listaGier } from './listaGier.ts'
 import type { PrzedrostekId } from './id.ts'
-import type { DaneRemika, Gra, GraGracz, Lokalizacja } from './typy.ts'
+import type { DaneRemika, Gra, GraGracz, Gracz, Grupa, GrupaGracz, Lokalizacja } from './typy.ts'
 
 export const MIN_GRACZY = 2
 export const MAX_GRACZY = 8
@@ -25,8 +25,8 @@ export interface WejscieNowejGry {
 
 /** Zmiana gotowa dla `zapiszRekordy` (src/db/baza.ts) */
 export interface ZmianaNowejGry {
-  tabela: 'gry' | 'gra_gracze' | 'lokalizacje'
-  rekord: Gra | GraGracz | Lokalizacja
+  tabela: 'gry' | 'gra_gracze' | 'lokalizacje' | 'grupy' | 'gracze' | 'grupa_gracze'
+  rekord: Gra | GraGracz | Lokalizacja | Grupa | Gracz | GrupaGracz
 }
 
 /** Data lokalna "RRRR-MM-DD" (nie UTC – wieczorem ma być jeszcze „dzisiaj”) */

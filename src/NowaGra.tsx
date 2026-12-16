@@ -1,7 +1,8 @@
-// Ekran „Nowa gra” (docs/synchronizacja.md, krok 3.4): grupa, data, miejsce, gracze i kolejność przy stole.
-// Cała logika (walidacja, budowa rekordów) jest w src/model/nowaGra.ts i ma testy.
+// Ekran „Nowa gra” (docs/synchronizacja.md, krok 3.4; od etapu 5 także PARTYJKA – docs/partyjka.md): grupa albo partyjka,
+// data, miejsce, gracze i kolejność przy stole. Cała logika (walidacja, budowa rekordów) jest w src/model/nowaGra.ts
+// i src/model/nowaPartyjka.ts i ma testy.
 import { useMemo, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, KeyboardEvent } from 'react'
 import { zapiszRekordy } from './db/baza.ts'
 import {
   MAX_GRACZY,
@@ -14,41 +15,72 @@ import {
   zbudujNowaGre,
 } from './model/nowaGra.ts'
 import type { WejscieNowejGry, WyborMiejsca } from './model/nowaGra.ts'
-import { domyslnaGrupaStala, graczeDoWyboru, grupyStale } from './model/partyjka.ts'
+import { bladNowegoImienia, normalizujTekst, sprawdzNowaPartyjke, zbudujNowaPartyjke } from './model/nowaPartyjka.ts'
+import type { PozycjaSkladu, WejscieNowejPartyjki } from './model/nowaPartyjka.ts'
+import {
+  domyslnaGrupaStala,
+  domyslnaNazwaPartyjki,
+  graczeDoWyboru,
+  grupyStale,
+  partyjki,
+  propozycjaDlaPartyjki,
+  trybStartowy,
+} from './model/partyjka.ts'
+import type { PropozycjaNowejGry, TrybNowejGry } from './model/partyjka.ts'
 import type { DaneRemika } from './model/typy.ts'
 import Chip from './wyglad/Chip.tsx'
 import Ekran from './wyglad/Ekran.tsx'
 import Karta from './wyglad/Karta.tsx'
 import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
+import PrzelacznikSegmentowy from './wyglad/PrzelacznikSegmentowy.tsx'
 import { Przycisk } from './wyglad/Przycisk.tsx'
 
 const WYBOR_BRAK = ''
 const WYBOR_NOWE = '__nowe__'
+const PARTYJKA_NOWA = ''
 
 interface Props {
   dane: DaneRemika
   onWroc: () => void
   onUtworzono: (graId: string) => void
+  /** Wypełnienie formularza partyjki (KOLEJNA GRA na zakończonej grze partyjki) */
+  propozycja?: PropozycjaNowejGry | null
 }
 
-export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
+const istniejacy = (ids: string[]): PozycjaSkladu[] => ids.map((id) => ({ rodzaj: 'istniejacy', id }))
+const kluczPozycji = (p: PozycjaSkladu) => (p.rodzaj === 'istniejacy' ? p.id : `n:${normalizujTekst(p.imie).toLocaleLowerCase('pl-PL')}`)
+
+export default function NowaGra({ dane, onWroc, onUtworzono, propozycja = null }: Props) {
+  const [tryb, setTryb] = useState<TrybNowejGry>(() => (propozycja ? 'partyjka' : trybStartowy(dane)))
   const [grupaId, setGrupaId] = useState<string | null>(() => domyslnaGrupaStala(dane))
   const [data, setData] = useState(() => dzisiaj(new Date()))
-  const [wyborMiejsca, setWyborMiejsca] = useState(WYBOR_BRAK)
+  const [wyborMiejsca, setWyborMiejsca] = useState(() => propozycja?.lokalizacjaId ?? WYBOR_BRAK)
   const [nowaNazwa, setNowaNazwa] = useState('')
-  const [gracze, setGracze] = useState<string[]>(() => graczeGrupy(dane, domyslnaGrupaStala(dane)))
+  // Skład w kolejności przy stole: w trybie GRUPA sami istniejący gracze, w PARTYJCE także znajomi wpisani imieniem
+  const [sklad, setSklad] = useState<PozycjaSkladu[]>(() =>
+    propozycja ? istniejacy(propozycja.gracze) : istniejacy(graczeGrupy(dane, domyslnaGrupaStala(dane))),
+  )
+  const [wyborPartyjki, setWyborPartyjki] = useState(() => propozycja?.partyjkaId ?? PARTYJKA_NOWA)
+  const [nazwaPartyjki, setNazwaPartyjki] = useState<string | null>(null) // null = domyślna z datą
+  const [nowyZnajomy, setNowyZnajomy] = useState('')
+  const [bladZnajomego, setBladZnajomego] = useState<string | null>(null)
   const [zapisuje, setZapisuje] = useState(false)
   const [blad, setBlad] = useState<string | null>(null)
   const wToku = useRef(false) // zabezpieczenie przed podwójnym kliknięciem (stan Reacta odświeża się z opóźnieniem)
 
-  const grupy = useMemo(() => grupyStale(dane), [dane]) // partyjki mają własny tryb (etap 5)
+  const grupy = useMemo(() => grupyStale(dane), [dane]) // partyjki mają własny tryb
+  const listaPartyjek = useMemo(() => partyjki(dane), [dane])
   const imiona = useMemo(() => new Map(dane.gracze.map((g) => [g.id, g.imie])), [dane.gracze])
-  const miejsca = useMemo(() => miejscaDlaGrupy(dane, grupaId), [dane, grupaId])
-  // Znajomi z partyjek nie są oferowani przy grze grupy stałej
-  const dostepni = useMemo(
-    () => graczeDoWyboru(dane, 'grupa').filter((g) => !gracze.includes(g.id)),
-    [dane, gracze],
+  const partyjkaId = tryb === 'partyjka' && wyborPartyjki !== PARTYJKA_NOWA ? wyborPartyjki : null
+  const miejsca = useMemo(
+    () => miejscaDlaGrupy(dane, tryb === 'grupa' ? grupaId : partyjkaId),
+    [dane, tryb, grupaId, partyjkaId],
   )
+  // Znajomi z partyjek nie są oferowani przy grze grupy stałej ani w cudzej partyjce
+  const dostepni = useMemo(() => {
+    const wSkladzie = new Set(sklad.flatMap((p) => (p.rodzaj === 'istniejacy' ? [p.id] : [])))
+    return graczeDoWyboru(dane, tryb, partyjkaId).filter((g) => !wSkladzie.has(g.id))
+  }, [dane, tryb, partyjkaId, sklad])
 
   const miejsce: WyborMiejsca =
     wyborMiejsca === WYBOR_BRAK
@@ -56,17 +88,66 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
       : wyborMiejsca === WYBOR_NOWE
         ? { rodzaj: 'nowe', nazwa: nowaNazwa }
         : { rodzaj: 'istniejace', id: wyborMiejsca }
-  const wejscie: WejscieNowejGry = { grupaId, data, miejsce, gracze }
-  const bledy = sprawdzNowaGre(dane, wejscie)
+  const wejscieGrupy: WejscieNowejGry = {
+    grupaId,
+    data,
+    miejsce,
+    gracze: sklad.flatMap((p) => (p.rodzaj === 'istniejacy' ? [p.id] : [])),
+  }
+  const wejsciePartyjki: WejscieNowejPartyjki = {
+    partyjka:
+      partyjkaId !== null
+        ? { rodzaj: 'istniejaca', id: partyjkaId }
+        : { rodzaj: 'nowa', nazwa: nazwaPartyjki ?? domyslnaNazwaPartyjki(data) },
+    data,
+    miejsce,
+    sklad,
+  }
+  const bledy = tryb === 'grupa' ? sprawdzNowaGre(dane, wejscieGrupy) : sprawdzNowaPartyjke(dane, wejsciePartyjki)
+  const nazwaPozycji = (p: PozycjaSkladu) => (p.rodzaj === 'istniejacy' ? (imiona.get(p.id) ?? '?') : normalizujTekst(p.imie))
+
+  function zmienTryb(nowy: TrybNowejGry) {
+    if (nowy === tryb) return
+    setTryb(nowy)
+    setWyborMiejsca(WYBOR_BRAK)
+    setBladZnajomego(null)
+    // GRUPA: skład podpowiadany z grupy; PARTYJKA: zaczynamy od nowej partyjki z pustym składem
+    setSklad(nowy === 'grupa' ? istniejacy(graczeGrupy(dane, grupaId)) : [])
+    setWyborPartyjki(PARTYJKA_NOWA)
+  }
 
   function zmienGrupe(id: string) {
     setGrupaId(id || null)
-    setGracze(graczeGrupy(dane, id || null)) // skład podpowiadany z grupy; potem można go zmienić
+    setSklad(istniejacy(graczeGrupy(dane, id || null))) // skład podpowiadany z grupy; potem można go zmienić
     setWyborMiejsca(WYBOR_BRAK)
   }
 
+  function zmienPartyjke(id: string) {
+    setWyborPartyjki(id)
+    setBladZnajomego(null)
+    // Kontynuacja: skład, kolejność i miejsce z ostatniej gry tej partyjki (do zmiany); nowa: czysty formularz
+    const p = id === PARTYJKA_NOWA ? null : propozycjaDlaPartyjki(dane, id)
+    setSklad(p ? istniejacy(p.gracze) : [])
+    setWyborMiejsca(p?.lokalizacjaId ?? WYBOR_BRAK)
+  }
+
+  function dodajZnajomego() {
+    const imie = normalizujTekst(nowyZnajomy)
+    const problem = bladNowegoImienia(dane, imie, partyjkaId, sklad)
+    setBladZnajomego(problem)
+    if (problem) return
+    setSklad((l) => [...l, { rodzaj: 'nowy', imie }])
+    setNowyZnajomy('')
+  }
+
+  function wpisanoWPoluZnajomego(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key !== 'Enter') return
+    e.preventDefault() // Enter w tym polu dodaje znajomego, nie rozpoczyna gry
+    dodajZnajomego()
+  }
+
   function przesun(i: number, o: number) {
-    setGracze((lista) => {
+    setSklad((lista) => {
       const j = i + o
       if (j < 0 || j >= lista.length) return lista
       const kopia = [...lista]
@@ -82,8 +163,9 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
     setZapisuje(true)
     setBlad(null)
     try {
-      const { graId, zmiany } = zbudujNowaGre(dane, wejscie)
-      await zapiszRekordy(zmiany) // gra + skład (+ miejsce) i wpisy kolejki w jednej transakcji
+      const { graId, zmiany } =
+        tryb === 'grupa' ? zbudujNowaGre(dane, wejscieGrupy) : zbudujNowaPartyjke(dane, wejsciePartyjki)
+      await zapiszRekordy(zmiany) // (partyjka, znajomi,) gra + skład (+ miejsce) i wpisy kolejki w jednej transakcji
       onUtworzono(graId)
     } catch (e2) {
       setBlad(`Nie udało się zapisać gry: ${e2 instanceof Error ? e2.message : String(e2)}`)
@@ -96,20 +178,67 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
     <Ekran klasa="w-ekran-nowa-gra">
       <NaglowekPodstrony tytul="Nowa gra" onWroc={onWroc} wsteczWylaczony={zapisuje} />
 
-      {grupy.length === 0 ? (
+      <PrzelacznikSegmentowy
+        etykieta="Rodzaj gry"
+        opcje={[
+          { wartosc: 'grupa', napis: 'GRUPA' },
+          { wartosc: 'partyjka', napis: 'PARTYJKA' },
+        ]}
+        wartosc={tryb}
+        onZmiana={zmienTryb}
+      />
+
+      {tryb === 'grupa' && grupy.length === 0 ? (
         <p className="w-pusto">Nie ma jeszcze żadnej grupy. Wczytaj dane (HISTORIA → IMPORT) albo pobierz je z arkusza.</p>
       ) : (
         <form className="w-formularz" onSubmit={utworz}>
-          <label className="w-etykieta" htmlFor="ng-grupa">
-            Grupa
-          </label>
-          <select id="ng-grupa" className="w-pole" value={grupaId ?? ''} onChange={(e) => zmienGrupe(e.target.value)}>
-            {grupy.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.nazwa}
-              </option>
-            ))}
-          </select>
+          {tryb === 'grupa' ? (
+            <>
+              <label className="w-etykieta" htmlFor="ng-grupa">
+                Grupa
+              </label>
+              <select id="ng-grupa" className="w-pole" value={grupaId ?? ''} onChange={(e) => zmienGrupe(e.target.value)}>
+                {grupy.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.nazwa}
+                  </option>
+                ))}
+              </select>
+            </>
+          ) : (
+            <>
+              <label className="w-etykieta" htmlFor="ng-partyjka">
+                Partyjka
+              </label>
+              <select
+                id="ng-partyjka"
+                className="w-pole"
+                value={wyborPartyjki}
+                onChange={(e) => zmienPartyjke(e.target.value)}
+              >
+                <option value={PARTYJKA_NOWA}>+ Nowa partyjka</option>
+                {listaPartyjek.length > 0 && (
+                  <optgroup label="Kolejna gra w partyjce">
+                    {listaPartyjek.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.nazwa}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+              {partyjkaId === null && (
+                <input
+                  className="w-pole"
+                  type="text"
+                  value={nazwaPartyjki ?? domyslnaNazwaPartyjki(data)}
+                  onChange={(e) => setNazwaPartyjki(e.target.value)}
+                  aria-label="Nazwa nowej partyjki"
+                  autoComplete="off"
+                />
+              )}
+            </>
+          )}
 
           <label className="w-etykieta" htmlFor="ng-data">
             Data
@@ -166,19 +295,20 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
           )}
 
           <h2 className="w-podtytul">
-            Gracze ({gracze.length}/{MAX_GRACZY})
+            Gracze ({sklad.length}/{MAX_GRACZY})
           </h2>
           <p className="w-podpowiedz">
             Kolejność przy stole, w kierunku rozdawania. Pierwszy rozdaje w rundzie 1 (znaczek R).
           </p>
-          {gracze.length > 0 && (
+          {sklad.length > 0 && (
             <Karta className="w-sklad">
               <ol>
-                {gracze.map((id, i) => (
-                  <li key={id}>
+                {sklad.map((pozycja, i) => (
+                  <li key={kluczPozycji(pozycja)}>
                     <span>{i + 1}.</span>
                     <span className="w-sklad-imie">
-                      {imiona.get(id) ?? '?'}
+                      {nazwaPozycji(pozycja)}
+                      {pozycja.rodzaj === 'nowy' && ' · nowy'}
                       {i === 0 && (
                         <Chip kolor="zielen" kolko title="Rozdaje w rundzie 1">
                           R
@@ -189,22 +319,22 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
                       wariant="ikona"
                       onClick={() => przesun(i, -1)}
                       disabled={i === 0}
-                      aria-label={`Przesuń wyżej: ${imiona.get(id) ?? ''}`}
+                      aria-label={`Przesuń wyżej: ${nazwaPozycji(pozycja)}`}
                     >
                       ▲
                     </Przycisk>
                     <Przycisk
                       wariant="ikona"
                       onClick={() => przesun(i, 1)}
-                      disabled={i === gracze.length - 1}
-                      aria-label={`Przesuń niżej: ${imiona.get(id) ?? ''}`}
+                      disabled={i === sklad.length - 1}
+                      aria-label={`Przesuń niżej: ${nazwaPozycji(pozycja)}`}
                     >
                       ▼
                     </Przycisk>
                     <Przycisk
                       wariant="ikona"
-                      onClick={() => setGracze((l) => l.filter((x) => x !== id))}
-                      aria-label={`Usuń z gry: ${imiona.get(id) ?? ''}`}
+                      onClick={() => setSklad((l) => l.filter((x) => kluczPozycji(x) !== kluczPozycji(pozycja)))}
+                      aria-label={`Usuń z gry: ${nazwaPozycji(pozycja)}`}
                     >
                       ✕
                     </Przycisk>
@@ -213,12 +343,12 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
               </ol>
             </Karta>
           )}
-          {gracze.length < MAX_GRACZY && dostepni.length > 0 && (
+          {sklad.length < MAX_GRACZY && dostepni.length > 0 && (
             <select
               className="w-pole"
               aria-label="Dodaj gracza"
               value=""
-              onChange={(e) => e.target.value && setGracze((l) => [...l, e.target.value])}
+              onChange={(e) => e.target.value && setSklad((l) => [...l, { rodzaj: 'istniejacy', id: e.target.value }])}
             >
               <option value="">+ Dodaj gracza…</option>
               {dostepni.map((g) => (
@@ -227,6 +357,34 @@ export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
                 </option>
               ))}
             </select>
+          )}
+
+          {tryb === 'partyjka' && sklad.length < MAX_GRACZY && (
+            <div className="w-dodaj-znajomego">
+              <input
+                className="w-pole"
+                type="text"
+                placeholder="Nowy znajomy – samo imię"
+                value={nowyZnajomy}
+                onChange={(e) => {
+                  setNowyZnajomy(e.target.value)
+                  setBladZnajomego(null)
+                }}
+                onKeyDown={wpisanoWPoluZnajomego}
+                aria-label="Imię nowego znajomego"
+                aria-invalid={bladZnajomego !== null}
+                autoComplete="off"
+                enterKeyHint="done"
+              />
+              <Przycisk wariant="drugorzedny" onClick={dodajZnajomego} disabled={nowyZnajomy.trim() === ''}>
+                Dodaj
+              </Przycisk>
+            </div>
+          )}
+          {bladZnajomego && (
+            <p className="w-podpowiedz" role="alert">
+              {bladZnajomego}
+            </p>
           )}
 
           {(bledy.length > 0 || blad) && (

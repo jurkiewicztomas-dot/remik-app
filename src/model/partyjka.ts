@@ -89,3 +89,32 @@ export function nazwaPartyjkiZajeta(dane: DaneRemika, nazwa: string): boolean {
   const szukana = nazwaDoPorownania(nazwa)
   return szukana !== '' && partyjki(dane).some((p) => nazwaDoPorownania(p.nazwa) === szukana)
 }
+
+/** Co ekran „Nowa gra” ma wypełnić na starcie (np. po KOLEJNEJ GRZE) */
+export interface PropozycjaNowejGry {
+  partyjkaId: string
+  /** Gracze w kolejności przy stole */
+  gracze: string[]
+  lokalizacjaId: string | null
+}
+
+/** Skład i miejsce istniejącej gry jako propozycja następnej gry tej samej partyjki (null – to nie gra partyjki) */
+export function propozycjaZGry(dane: DaneRemika, graId: string): PropozycjaNowejGry | null {
+  const gra = dane.gry.find((g) => g.id === graId)
+  const grupa = gra && dane.grupy.find((g) => g.id === gra.grupaId)
+  if (!gra || !grupa || !czyPartyjka(grupa)) return null
+  const istnieja = new Set(dane.gracze.map((g) => g.id))
+  const gracze = dane.graGracze
+    .filter((gg) => gg.graId === graId && istnieja.has(gg.graczId))
+    .sort((a, b) => (a.miejscePrzyStole ?? Infinity) - (b.miejscePrzyStole ?? Infinity) || a.graczId.localeCompare(b.graczId))
+    .map((gg) => gg.graczId)
+  return { partyjkaId: grupa.id, gracze, lokalizacjaId: gra.lokalizacjaId }
+}
+
+/** Propozycja z ostatniej gry partyjki (przy wyborze istniejącej partyjki w „Nowej grze”); null – brak gier */
+export function propozycjaDlaPartyjki(dane: DaneRemika, partyjkaId: string): PropozycjaNowejGry | null {
+  const ostatnia = dane.gry
+    .filter((g) => g.grupaId === partyjkaId)
+    .sort((a, b) => b.data.localeCompare(a.data) || b.utworzono.localeCompare(a.utworzono))[0]
+  return ostatnia ? propozycjaZGry(dane, ostatnia.id) : null
+}

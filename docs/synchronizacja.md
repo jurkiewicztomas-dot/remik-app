@@ -304,6 +304,8 @@ Klucze w `meta`:
 
 ### Nowa gra (krok 3.4)
 
+> Od etapu 5 (0.18.9) ekran ma przełącznik GRUPA | PARTYJKA; partyjka: [`partyjka.md`](partyjka.md). Poniżej opis trybu GRUPA.
+
 - Ekran `src/NowaGra.tsx` (przycisk „Nowa gra”), logika w `src/model/nowaGra.ts` (testy w `nowaGra.test.ts`).
 - Grupa domyślnie = grupa ostatniej gry; data = dziś (lokalna), w jednym dniu może być wiele gier;
   miejsce nieobowiązkowe – na górze miejsca, w których grupa już grała (najczęstsze pierwsze),

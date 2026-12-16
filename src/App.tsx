@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { naZmianieDanych, pobierzDane, poprosOPamiecTrwala, wczytajImport } from './db/baza.ts'
 import { graDlaPaska } from './model/graDoPowrotu.ts'
+import { propozycjaZGry } from './model/partyjka.ts'
+import type { PropozycjaNowejGry } from './model/partyjka.ts'
 import { sprawdzPlikImportu } from './model/scalanie.ts'
 import type { DaneRemika } from './model/typy.ts'
 import { opisAktualizacji } from './sync/pobieranie.ts'
@@ -25,6 +27,8 @@ function App() {
   const [komunikat, setKomunikat] = useState<string | null>(null)
   const [trwa, setTrwa] = useState(false)
   const [widok, setWidok] = useState<Widok>('start')
+  // Wypełnienie „Nowej gry” po KOLEJNEJ GRZE (etap 5); null = zwykłe otwarcie formularza
+  const [propozycja, setPropozycja] = useState<PropozycjaNowejGry | null>(null)
   const [otwartaGra, setOtwartaGra] = useState<string | null>(null)
   // Skąd otwarto grę – tam wraca przycisk wstecz (także po usunięciu gry)
   const [powrotZGry, setPowrotZGry] = useState<Exclude<Widok, 'gra'>>('start')
@@ -83,7 +87,17 @@ function App() {
     setWidok('gra')
   }
 
-  const naStart = () => setWidok('start')
+  const naStart = () => {
+    setPropozycja(null)
+    setWidok('start')
+  }
+
+  /** KOLEJNA GRA: ten sam skład i miejsce, ale formularz „Nowej gry” – kolejność przy stole można jeszcze zmienić */
+  function kolejnaGra(graId: string) {
+    if (!dane) return
+    setPropozycja(propozycjaZGry(dane, graId))
+    setWidok('nowaGra')
+  }
 
   function widokEkranu() {
     if (widok === 'ustawienia') return <Ustawienia onWroc={naStart} />
@@ -92,10 +106,20 @@ function App() {
     }
     if (widok === 'nowaGra' && dane) {
       // po założeniu gry od razu otwieramy jej ekran – można wpisywać pierwszą rundę
-      return <NowaGra dane={dane} onWroc={naStart} onUtworzono={(graId) => otworzGre(graId, 'start')} />
+      return (
+        <NowaGra
+          dane={dane}
+          propozycja={propozycja}
+          onWroc={naStart}
+          onUtworzono={(graId) => {
+            setPropozycja(null)
+            otworzGre(graId, 'start')
+          }}
+        />
+      )
     }
     if (widok === 'gra' && dane && otwartaGra) {
-      return <EkranGry dane={dane} graId={otwartaGra} onWroc={() => setWidok(powrotZGry)} />
+      return <EkranGry dane={dane} graId={otwartaGra} onWroc={() => setWidok(powrotZGry)} onKolejnaGra={kolejnaGra} />
     }
     if (widok === 'historia') {
       return (
@@ -116,7 +140,10 @@ function App() {
     return (
       <EkranGlowny
         dane={dane}
-        onNowaGra={() => setWidok('nowaGra')}
+        onNowaGra={() => {
+          setPropozycja(null)
+          setWidok('nowaGra')
+        }}
         onWrocDoGry={(graId) => otworzGre(graId, 'start')}
         onWyniki={() => {
           setStanWynikow(nowyStanWynikow()) // z ekranu głównego Wyniki zawsze startują od pulpitu
