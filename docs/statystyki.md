@@ -6,6 +6,10 @@ Wszystkie przykłady są fikcyjne (Gracz A–F, Grupa 1–2, Miejsce X–Y).
 
 **Nazewnictwo:** „miejsce” = lokal (miejsce rozgrywek), „pozycja” = lokata w grze albo w rankingu.
 
+**Kreator statystyk (etap 6):** własne statystyki liczy ten sam zbiór gier i te same reguły ([`kreator.md`](kreator.md)). Statystyki oznaczone
+**„wbudowane, poza kreatorem”** (decyzja K7: Pojedynki, rekordy jednej gry z datą i miejscem, comebacki) zostają wyłącznie wbudowane; Pojedynki w kreatorze
+to lista życzeń. Czy pozostałe wiersze da się zapisać jako definicja – tabela w [`kreator.md`](kreator.md), rozdz. 14.
+
 ---
 
 ## 1. Zasada: jeden silnik, różne zbiory gier
@@ -29,7 +33,7 @@ Filtr (od kroku 4P-1): `{ grupaIds?: string[], lokalizacjaId?: string | null }`.
 - `grupaIds` pominięte = bez ograniczenia; **pusta lista = brak gier**.
 - Gracz grający w kilku zaznaczonych grupach ma **jeden rekord** z sumami ze wszystkich tych grup.
 
-Kod (bez Reacta – w etapie 6 zbudujemy na nim kreator statystyk):
+Kod (bez Reacta – na nim stoi kreator statystyk, etap 6, [`kreator.md`](kreator.md)):
 
 | Plik | Co robi |
 |---|---|
@@ -304,6 +308,8 @@ Kroki: **4g-1** passy (1–7) ✅; **4g-2** rekordy jednej gry (8–10 i 19–21
 
 ### Rekordy jednej gry (8–10, 19–21) – zrobione w 4g-2
 
+**Wbudowane, poza kreatorem** (etap 6, decyzja K7: rekordy gry z datą i miejscem).
+
 Tylko w OGÓLNE, w części „Rekordy” (po trzech kartach z 4f). Kod: `src/model/statystyki/rekordyGier.ts`.
 
 - **% w jednej grze (8–10):** wygrane, wyjście, bez wyjścia; udział = takie rundy gracza / rundy gry.
@@ -379,7 +385,7 @@ w Excelu), bo liczymy wszystkie rundy gracza, nie próbkę. Od 2 rund, inaczej �
 Przy równej liczbie rund pokazujemy wszystkich. To surowe liczby: kto częściej siedzi przy stole, ma więcej
 okazji. Liczymy tylko rundy ze znanym rozdającym (gry z aplikacji; historia z Excela się nie liczy).
 
-**Comeback.** Gracz **ostatni po rundzie ⌊n/2⌋** (n = liczba rund gry; przy 5 rundach po 2.) kończy grę na
+**Comeback** (**wbudowane, poza kreatorem**, etap 6, K7). Gracz **ostatni po rundzie ⌊n/2⌋** (n = liczba rund gry; przy 5 rundach po 2.) kończy grę na
 **1. pozycji**.
 
 - „Ostatni” = najwyższa suma po tych rundach, także ex aequo. „1. pozycja” też może być ex aequo.
@@ -387,7 +393,7 @@ okazji. Liczymy tylko rundy ze znanym rozdającym (gry z aplikacji; historia z E
 - Gra z jedną rundą nie ma połowy.
 - Na liście comebacków: gracz, data, miejsce, liczba rund, suma po połowie i na koniec; od najnowszej.
 
-**Najdłuższa i najkrótsza gra.** Liczba rund gry; bez minimum (liczy się każda zakończona gra z co najmniej
+**Najdłuższa i najkrótsza gra** (rekord jednej gry – **wbudowane, poza kreatorem**, K7). Liczba rund gry; bez minimum (liczy się każda zakończona gra z co najmniej
 jedną rundą). Remis → wszystkie takie gry od najnowszej (na ekranie do 3, potem „+N”). Bez progu porównań.
 
 ### Na ekranie (4h-2)
@@ -408,6 +414,8 @@ jedną rundą). Remis → wszystkie takie gry od najnowszej (na ekranie do 3, po
 
 ### Bilans każdy z każdym (4h-3)
 
+**Wbudowane, poza kreatorem** (etap 6, K7); Pojedynki w kreatorze = lista życzeń.
+
 W ilu wspólnych grach który z dwóch graczy był wyżej. Kod: `src/model/statystyki/pojedynki.ts`.
 
 - **Wspólna gra** = obaj mają w niej co najmniej jedną rundę (gry 3- i więcej osobowe liczą się dla każdej pary).
@@ -419,6 +427,8 @@ W ilu wspólnych grach który z dwóch graczy był wyżej. Kod: `src/model/staty
 - Chipy grup i filtr „Miejsce” działają jak wszędzie.
 
 ### Rekordy czasu gry i rundy (krok 4i-4)
+
+Rekordy jednej gry i rundy – **wbudowane, poza kreatorem** (K7; brak wartości „czas” w formacie kreatora).
 
 W „Rekordach i passach”, po kartach „Najdłuższa / Najkrótsza gra (rundy)”: cztery karty **Najdłuższa gra (czas)**,
 **Najkrótsza gra (czas)**, **Najdłuższa runda (czas)**, **Najkrótsza runda (czas)**. To rekordy surowe, bez progu.
@@ -449,7 +459,7 @@ Liczy `czasyZbioru` (`czasy.ts`), teksty składa `tempoGry` (`pulpit.ts`), czas 
 
 - „% gier na 1. i na ostatnim miejscu” → sekcja POZYCJE W GRACH (krok 4e).
 - „Najlepsza gra” → rekord „Najmniej punktów w jednej grze” w OGÓLNE (krok 4f).
-- „Wyniki w podziale na rok” → etap 6 (filtr okresu).
+- „Wyniki w podziale na rok” → etap 6: szablon kreatora, grupowanie gracz × rok ([`kreator.md`](kreator.md), przykład 5.3).
 - Usunięte: „% rund zakończonych” (te same dane co „Wygrane”) i „najgorsza gra” (to „Najwięcej pkt
   w grze”).
 
@@ -503,3 +513,4 @@ Liczy `czasyZbioru` (`czasy.ts`), teksty składa `tempoGry` (`pulpit.ts`), czas 
 | 42 | 2026-12-07 | Pojedynki: układ | Wybrany gracz (chipy) i lista jego rywali; ta sama lista na Karcie gracza. |
 | 43 | 2026-12-07 | Pojedynki: remis | Liczony osobno („12 : 8, remisy 1”). |
 | 44 | 2026-12-07 | Pojedynki: mało gier | Poniżej 5 wspólnych gier szaro, bez koloru, na końcu. |
+| 45 | etap 6, 6-0 | Kreator a wbudowane | Pojedynki, rekordy jednej gry (z datą i miejscem) i comebacki są wbudowane, poza kreatorem; Pojedynki w kreatorze = lista życzeń. Pozostałe decyzje: [`kreator.md`](kreator.md), rozdz. 3. |

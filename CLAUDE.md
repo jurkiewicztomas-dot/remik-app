@@ -109,6 +109,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   `docs/design/prosby-ukladu.md` – prośby o zmiany układu dopisywane przyciskiem „Notatka do elementu” (powstaje przy pierwszej).
 - `docs/etap-4w.md` – etap 4W: pełne polecenie, ustalenia, kroki W1–W5, postęp i dziennik decyzji.
 - `docs/partyjka.md` – etap 5 PARTYJKA: plan kroków, decyzje, pliki, co sprawdzić na iPhonie.
+- `docs/kreator.md` – etap 6 Kreator statystyk: decyzje, format definicji (JSON), filtry, passy, grupowanie, kroki 6-1…6-5,
+  tabela „wbudowane a kreator”, pytania otwarte.
 - `docs/etap-4k.md` – etap 4K (punkty ze zdjęcia kart): zasady, przepływ, decyzje i kroki.
 - `docs/design/` – materiały do etapu 4W (nowy wygląd): `specyfikacja_wizualna.md`
   i wzór ekranu głównego `wzor-ekran-glowny.jpeg`.
@@ -494,6 +496,34 @@ Decyzje właściciela z 16.12.2026. Plan krok po kroku i rejestr decyzji: [`docs
   Kryterium: partyjka z 2 grami i nowymi graczami → łączne WYNIKI, udostępniony tekst, statystyki grup stałych bez zmian,
   znajomi niewidoczni przy zakładaniu gry grupy stałej.
 
+## Kreator statystyk (etap 6)
+
+Pełny projekt, format JSON, przykłady i pytania otwarte: [`docs/kreator.md`](docs/kreator.md). Krok 6-0 (sama dokumentacja) ✅ – kodu jeszcze
+nie ma, wersja zostaje 0.19.0. Praca na branchu `etap-6-kreator`; `main` = publikacja.
+
+- **Cel:** użytkownik definiuje własną statystykę w formularzu; definicja to JSON, przeliczany na żywo na tych samych klockach co WYNIKI
+  (`przygotujGry`, `filtrujGry`, `pozycjaWGrze`, `porownajChronologicznie`, `progPorownan`). **Kryterium:** definicja „wygrane rundy
+  (win + super win) z 3 ostatnich gier” daje te same liczby co kafelek na pulpicie WYNIKI.
+- **Definicja** (`wersja: 1`): jednostka (`runda` | `gra`), metryka (liczba / suma / średnia / % / max / min / passa), wartość (punkty w rundzie,
+  suma punktów w grze, pozycja w grze), warunek (status rundy albo pozycja w grze), filtr, grupowanie, kierunek (mniej / więcej lepiej / neutralny).
+  % = jednostki spełniające warunek / wszystkie jednostki gracza w zbiorze.
+- **Filtry** w tej kolejności: zakończone i nieusunięte → grupy (≥ 1) → lokalizacje → okres (rok / miesiąc / od–do) → ostatnie N gier całego
+  zbioru (sortowanie jak w kafelku). Filtr graczy ogranicza tylko wiersze wyniku. „Miejsce” = lokal, „pozycja” = lokata w grze.
+- **Passy** tylko gdy filtr nie rozrywa ciągłości gier: dozwolone grupa, okres, ostatnie N (okres i N tną passę na granicach); przy filtrze
+  lokalizacji metryka passa niedostępna (wyszarzona z wyjaśnieniem).
+- **Partyjka:** filtr grup pokazuje grupy stałe i partyjki; partyjkę wybiera się tylko samą (jak chipy w WYNIKACH).
+- **Grupowanie:** gracz / lokalizacja / rok, opcjonalnie drugi poziom (np. gracz × rok = „Wyniki w podziale na rok”). Zasady bez gracza
+  w grupowaniu – tylko **propozycja do zatwierdzenia** (`docs/kreator.md`, rozdz. 9).
+- **Format i progi** jak w `docs/statystyki.md` (przecinek, minus „−”, 1 miejsce po przecinku, „—”, próg porównań 20% rund najaktywniejszego gracza);
+  kierunek wybiera użytkownik (z podpowiedzią).
+- **Poza kreatorem (wbudowane):** Pojedynki, rekordy jednej gry (z datą i miejscem), comebacki; Pojedynki w kreatorze = lista życzeń.
+- **Zapis:** IndexedDB, `meta`, klucz `statystykiWlasne` (tablica definicji, `wersja: 1`); baza zostaje w wersji 1. Od etapu 7 definicje wchodzą do
+  „Pobierz kopię”; synchronizacja z arkuszem = lista życzeń. Filtr okresu tylko w kreatorze (bez pigułki w WYNIKACH przed 1.0).
+- Testy kreatora WYŁĄCZNIE na danych fikcyjnych (jak testy statystyk).
+- Kroki: 6-0 dokumentacja ✅; 6-1 silnik (definicja → filtr z okresem → wynik, testy); 6-2 formularz z podglądem na żywo (nawigacja – pytać);
+  6-3 zapis jako karty, edycja, usuwanie; 6-4 grupowanie rok / lokalizacja i szablon „Wyniki w podziale na rok”; 6-5 zamknięcie.
+  Każdy krok zlecany osobno, po „OK” właściciela. Otwarte pytania (O-1…O-16) czekają na odpowiedzi w `docs/kreator.md`, rozdz. 16.
+
 ## BEZPIECZEŃSTWO (repo jest publiczne)
 
 - Nigdy nie commituj kluczy dostępu, haseł ani adresu API z kluczem – klucz użytkownik wpisuje w aplikacji.
@@ -531,7 +561,8 @@ Decyzje właściciela z 16.12.2026. Plan krok po kroku i rejestr decyzji: [`docs
    (definicje: rozdział „Czas gry i czas rundy”).
 5. **PARTYJKA** ✅ (0.19.0; 16.12.2026; zastępuje dawny etap „Zarządzanie grupami” i „Szybką grę”) – gry ze znajomymi spoza
    grup, wyniki i statystyki tylko dla nich; „+ Nowa grupa stała”. Rozdział „Partyjka (etap 5)”, kroki 5-0…5-4.
-6. Kreator statystyk (w tym filtr po okresie)
+6. **Kreator statystyk** (w tym filtr po okresie) – w toku: 6-0 dokumentacja ✅ (0.19.0, bez kodu), 6-1…6-5 do zrobienia.
+   Rozdział „Kreator statystyk (etap 6)”, `docs/kreator.md`.
 7. Wersja 1.0 (dawny etap 8): dopieszczenie, „Pobierz kopię”, poprawki wyglądu, Ustawienia w nowym stylu;
    wykresy opcjonalnie na końcu
 8. Gra na wielu telefonach (role Admin / Gracz) + eksport CSV/JSON (dawny etap 7, **po** wersji 1.0)
