@@ -53,8 +53,9 @@ Plan i rejestr decyzji (16.12.2026). Skrót w `CLAUDE.md`, rozdział „Partyjka
   miejsce jak poprzednio. Kolejność (i skład) do zmiany przed startem – ekran NOWEJ GRY z wypełnionym formularzem partyjki.
   Wymaga małej zmiany `App.tsx` (propozycja formularza przekazywana do `NowaGra`); właściciel zgodził się na zmianę.
 - **WYNIKI:** chipy grup = tylko grupy stałe; obok pigułka „Partyjki ▾” (najnowsza pierwsza). Wybrana partyjka = jedyny zakres
-  (nie łączy się z grupami stałymi); dotknięcie chipa grupy wraca do grup stałych. Domyślnie grupa ostatniej gry – także partyjka.
-  Pigułka „Miejsce” działa jak dotąd.
+  (nie łączy się z grupami stałymi); chipy grup stałych znikają, powrót przez „brak (grupy stałe)” na liście. **Zmiana 17.12.2026
+  (0.18.11):** pigułki PARTYJKA i MIEJSCA ALL w jednej linii, w stylu chipów (odznaczona = tylko napis, wybrana = tylko nazwa);
+  domyślnie odznaczone, zakres startowy = grupa stała ostatniej gry (zastępuje wcześniejsze „domyślnie także partyjka”).
 - **HISTORIA:** „Wszystkie” obejmuje też partyjki; filtr ma osobną sekcję „Partyjki”.
 - **Udostępnij wynik:** Web Share API (tekst), bez obsługi – kopiowanie do schowka; działa offline. Dwa miejsca: ekran
   zakończonej gry partyjki (wynik gry) i pulpit WYNIKI przy wybranej partyjce. Tekst: nazwa, okres, miejsce, ranking łączny

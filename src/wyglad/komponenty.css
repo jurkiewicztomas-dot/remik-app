@@ -963,6 +963,25 @@
   cursor: pointer;
 }
 
+/* Pigułki w trybie „chip” (PARTYJKA, MIEJSCA): odznaczona = zielony napis na bieli, wybrana = biały napis na zieleni */
+.w-pigulki {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--odstep);
+  align-items: flex-start;
+}
+
+.w-pigulka--chip,
+.w-pigulka--wybrana {
+  font-weight: 700;
+}
+
+.w-pigulka--wybrana {
+  background: var(--zielen-tekst);
+  color: var(--bialy);
+  box-shadow: inset 0 0 0 2px var(--bialy); /* pigułka leży na zielonym tle ekranu – ramka odcina ją od niego */
+}
+
 /* --- Pulpit: ranking z formą --- */
 
 .w-ranking th,

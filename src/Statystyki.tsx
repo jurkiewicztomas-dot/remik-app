@@ -2,7 +2,6 @@
 // Zakres liczy zakres.ts, statystyki – silnik (model/statystyki/silnik.ts).
 import { useEffect, useMemo, useState } from 'react'
 import { listaGier } from './model/listaGier.ts'
-import { domyslnaGrupa } from './model/nowaGra.ts'
 import { czyPartyjka, domyslnaGrupaStala, grupyStale, partyjki } from './model/partyjka.ts'
 import { rankingPartyjki, tekstPartyjki } from './model/udostepnij.ts'
 import { policzForme } from './model/statystyki/forma.ts'
@@ -49,8 +48,8 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
   const grupy = useMemo(() => grupyStale(dane), [dane]) // chipy: tylko grupy stałe; partyjki wybiera osobna pigułka
   const wszystkie = useMemo(() => przygotujGry(dane), [dane])
 
-  // Zanim coś zmienisz – grupa ostatniej gry (także partyjka, docs/partyjka.md rozdz. 4)
-  const domyslna = useMemo(() => domyslnaGrupa(dane), [dane])
+  // Zanim coś zmienisz – grupa stała ostatniej gry; pigułka „PARTYJKA” startuje odznaczona (decyzja z 17.12.2026)
+  const domyslna = useMemo(() => domyslnaGrupaStala(dane), [dane])
   const zaznaczone = wybrany?.grupaIds.filter((id) => dane.grupy.some((g) => g.id === id)) ?? []
   const grupaIds = zaznaczone.length ? zaznaczone : dane.grupy.filter((g) => g.id === domyslna).map((g) => g.id)
   const klucz = grupaIds.join()
@@ -123,38 +122,39 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
           <p className="w-pusto">Nie ma jeszcze żadnej grupy.</p>
         ) : (
           <>
-            {grupy.length > 0 && (
+            {/* Wybrana partyjka jest jedynym zakresem – chipy grup stałych znikają */}
+            {grupy.length > 0 && !partyjkaWybrana && (
               <ChipyWyboru
                 etykieta="Grupy"
                 opcje={grupy.map((g) => ({ wartosc: g.id, napis: g.nazwa }))}
-                wartosc={partyjkaWybrana ? [] : grupaIds}
-                // Z partyjki dotknięcie chipa wraca do grup stałych (zakresy się nie łączą)
-                onZmiana={(id) =>
-                  setWybrany(
-                    partyjkaWybrana
-                      ? { grupaIds: [id], lokalId: null }
-                      : przelaczGrupe({ grupaIds, lokalId }, id, wszystkie, dane.lokalizacje),
-                  )
-                }
+                wartosc={grupaIds}
+                onZmiana={(id) => setWybrany(przelaczGrupe({ grupaIds, lokalId }, id, wszystkie, dane.lokalizacje))}
               />
             )}
-            {listaPartyjek.length > 0 && (
+            <div className="w-pigulki">
+              {listaPartyjek.length > 0 && (
+                <PigulkaWyboru
+                  etykieta="Partyjka"
+                  napisPusty="PARTYJKA"
+                  opcje={[
+                    { wartosc: '', napis: 'brak (grupy stałe)' },
+                    ...listaPartyjek.map((p) => ({ wartosc: p.id, napis: p.nazwa })),
+                  ]}
+                  wartosc={partyjkaWybrana?.id ?? ''}
+                  onZmiana={(id) => {
+                    const stala = domyslnaGrupaStala(dane)
+                    setWybrany(id ? { grupaIds: [id], lokalId: null } : stala ? { grupaIds: [stala], lokalId: null } : null)
+                  }}
+                />
+              )}
               <PigulkaWyboru
-                etykieta="Partyjki"
-                opcje={[{ wartosc: '', napis: 'brak' }, ...listaPartyjek.map((p) => ({ wartosc: p.id, napis: p.nazwa }))]}
-                wartosc={partyjkaWybrana?.id ?? ''}
-                onZmiana={(id) => {
-                  const stala = domyslnaGrupaStala(dane)
-                  setWybrany(id ? { grupaIds: [id], lokalId: null } : stala ? { grupaIds: [stala], lokalId: null } : null)
-                }}
+                etykieta="Miejsce"
+                napisPusty="MIEJSCA ALL"
+                opcje={[{ wartosc: '', napis: 'wszystkie' }, ...lokale.map((l) => ({ wartosc: l.id, napis: l.nazwa }))]}
+                wartosc={lokalId ?? ''}
+                onZmiana={(id) => setWybrany({ grupaIds, lokalId: id || null })}
               />
-            )}
-            <PigulkaWyboru
-              etykieta="Miejsce"
-              opcje={[{ wartosc: '', napis: 'wszystkie' }, ...lokale.map((l) => ({ wartosc: l.id, napis: l.nazwa }))]}
-              wartosc={lokalId ?? ''}
-              onZmiana={(id) => setWybrany({ grupaIds, lokalId: id || null })}
-            />
+            </div>
 
             {gry.length === 0 ? (
               <p className="w-pusto">Brak zakończonych gier w wybranym zakresie – nie ma z czego liczyć.</p>

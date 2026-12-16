@@ -471,7 +471,10 @@ Decyzje właściciela z 16.12.2026. Plan krok po kroku i rejestr decyzji: [`docs
   kolumna `typ` w arkuszu dokłada się sama. Silnik statystyk bez zmian – partyjka to zwykły filtr zbioru gier.
 - **Seria:** partyjka ma jedną lub kilka gier, statystyki łączne dla wszystkich jej gier.
 - **Liczy się tylko w sobie:** partyjki nie wchodzą do zakresów grup stałych w WYNIKACH (chipy = tylko grupy stałe;
-  partyjkę wybiera osobna pigułka „Partyjki ▾” i jest jedynym zakresem).
+  partyjkę wybiera osobna pigułka i jest jedynym zakresem). Od 0.18.11 (decyzja 17.12.2026): pigułki PARTYJKA i MIEJSCA ALL są
+  w jednej linii i wyglądają jak chipy – odznaczona = sam napis „PARTYJKA” / „MIEJSCA ALL” (zielony na bieli), wybrana = sama nazwa
+  (biały napis na zieleni z białą ramką); domyślnie obie odznaczone, zakres startowy = grupa stała ostatniej gry; po wybraniu
+  partyjki chipy grup stałych znikają (powrót: „brak (grupy stałe)” na liście pigułki).
 - **Gracze:** znajomi wpisywani samym imieniem – nowe rekordy `gracze` + `grupa_gracze` tylko tej partyjki. Nie pojawiają
   się w NOWEJ GRZE grup stałych ani innych partyjek (`graczeDoWyboru`). Do partyjki można dodać też graczy grup stałych.
   Ta sama osoba w dwóch partyjkach = dwa rekordy (brak statystyk łącznych między partyjkami). 2–8 graczy; duplikat imienia

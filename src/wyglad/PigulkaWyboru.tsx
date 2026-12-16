@@ -6,13 +6,27 @@ interface Props {
   opcje: { wartosc: string; napis: string }[]
   wartosc: string
   onZmiana: (wartosc: string) => void
+  /**
+   * Tryb „chip”: pigułka pokazuje tylko napis – `napisPusty`, gdy wartość jest pusta (wygląd odznaczonego chipa),
+   * a przy wyborze samą nazwę wybranej opcji (wygląd zaznaczonego chipa). Bez tego: „Etykieta: wartość ▾”.
+   */
+  napisPusty?: string
 }
 
-export default function PigulkaWyboru({ etykieta, opcje, wartosc, onZmiana }: Props) {
+export default function PigulkaWyboru({ etykieta, opcje, wartosc, onZmiana, napisPusty }: Props) {
+  const wybrana = napisPusty !== undefined && wartosc !== ''
   return (
-    <label className="w-pigulka">
+    <label className={wybrana ? 'w-pigulka w-pigulka--wybrana' : napisPusty !== undefined ? 'w-pigulka w-pigulka--chip' : 'w-pigulka'}>
       <span aria-hidden="true">
-        {etykieta}: <strong>{opcje.find((o) => o.wartosc === wartosc)?.napis}</strong> ▾
+        {napisPusty === undefined ? (
+          <>
+            {etykieta}: <strong>{opcje.find((o) => o.wartosc === wartosc)?.napis}</strong> ▾
+          </>
+        ) : wartosc === '' ? (
+          napisPusty
+        ) : (
+          opcje.find((o) => o.wartosc === wartosc)?.napis
+        )}
       </span>
       <select aria-label={etykieta} value={wartosc} onChange={(e) => onZmiana(e.target.value)}>
         {opcje.map((o) => (
