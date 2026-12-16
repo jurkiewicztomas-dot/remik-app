@@ -966,9 +966,16 @@
 /* Pigułki w trybie „chip” (PARTYJKA, MIEJSCA): odznaczona = zielony napis na bieli, wybrana = biały napis na zieleni */
 .w-pigulki {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--odstep);
-  align-items: flex-start;
+  align-items: stretch;
+}
+
+/* Obie pigułki tej samej szerokości; razem zajmują szerokość tabeli z wynikami */
+.w-pigulki > .w-pigulka {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  text-align: center;
 }
 
 .w-pigulka--chip,
