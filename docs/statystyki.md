@@ -418,6 +418,20 @@ W ilu wspólnych grach który z dwóch graczy był wyżej. Kod: `src/model/staty
   tu nie działa – liczy się tylko liczba wspólnych gier pary.
 - Chipy grup i filtr „Miejsce” działają jak wszędzie.
 
+### Rekordy czasu gry i rundy (krok 4i-4)
+
+W „Rekordach i passach”, po kartach „Najdłuższa / Najkrótsza gra (rundy)”: cztery karty **Najdłuższa gra (czas)**,
+**Najkrótsza gra (czas)**, **Najdłuższa runda (czas)**, **Najkrótsza runda (czas)**. To rekordy surowe, bez progu.
+Definicje czasów: CLAUDE.md, rozdz. „Czas gry i czas rundy”; kod: `czasyZbioru` (`czasy.ts`), karty w `ogolne.ts`.
+
+- Wartość karty: czas w formacie „1 h 24 min” / „7 min” / „< 1 min”; wpis: data, miejsce, liczba rund gry
+  (dla rundy też numer: „10.01.2024 · runda 2”).
+- Remis po dokładnych milisekundach (nie po zaokrągleniu do minut): wszystkie takie gry / rundy, od najnowszej,
+  do 3 wpisów, potem „+N”.
+- Brak czasu = „—”: gry z importu, gry bez `zakonczono` (karty gier; rundy takiej gry mają czasy), pusty zbiór.
+- Karty dotyczą zbioru z filtrów ekranu (grupy, miejsce), tak jak reszta Rekordów. Nie zastępują kart „(rundy)” –
+  to inna miara (liczba rund, nie czas).
+
 ### Przeniesione albo usunięte z dawnej listy
 
 - „% gier na 1. i na ostatnim miejscu” → sekcja POZYCJE W GRACH (krok 4e).

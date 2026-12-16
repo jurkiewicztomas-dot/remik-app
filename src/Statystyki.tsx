@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { domyslnaGrupa } from './model/nowaGra.ts'
 import { policzForme } from './model/statystyki/forma.ts'
 import { listaLokali } from './model/statystyki/lokale.ts'
+import { czasyZbioru } from './model/statystyki/czasy.ts'
 import { zestawienieOgolne } from './model/statystyki/ogolne.ts'
 import { kandydaciCiekawostek, najlepszaForma, najwiecejWygranych, ostatniaGra } from './model/statystyki/pulpit.ts'
 import { policzStatystyki } from './model/statystyki/silnik.ts'
@@ -61,7 +62,7 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
   const wyniki = useMemo(() => {
     const statystyki = policzStatystyki(gry)
     const forma = policzForme(gry)
-    const ogolne = zestawienieOgolne(statystyki, dane)
+    const ogolne = zestawienieOgolne(statystyki, dane, czasyZbioru(gry))
     return {
       tabela: tabelaGraczy(statystyki, dane),
       ogolne,

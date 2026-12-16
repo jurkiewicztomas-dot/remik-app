@@ -440,7 +440,7 @@ Definicje zatwierdzone przez właściciela. Statystyki i ekrany tylko je liczą 
   Stary klient, który zakończył lub wznowił grę, zostawia w arkuszu starą wartość – stąd odrzucanie zakończenia
   wcześniejszego niż zapis rundy („—”) do czasu następnego zakończenia w nowej wersji.
 - Kroki: 4i-1 ✅ model, zapis `zakonczono`, backfill, API; 4i-2 ✅ silnik i testy (`czasGry.ts`, `statystyki/czasy.ts`); 4i-3 ✅ ekran gry (0.18.6: kolumna „Czas” w „Przebiegu gry” i wiersz „Czas gry” po zakończeniu);
-  4i-4 Rekordy i passy (najdłuższa/najkrótsza gra i runda – rekordy surowe); 4i-5 WYNIKI (karta „Tempo gry” pod kafelkami
+  4i-4 ✅ Rekordy i passy (0.18.7: cztery karty „Najdłuższa/Najkrótsza gra/runda (czas)” obok istniejących „(rundy)”, rekordy surowe, remis = wszystkie, do 3 i „+N”); 4i-5 WYNIKI (karta „Tempo gry” pod kafelkami
   pulpitu: średnia i mediana czasu gry i rundy, „z N gier”) i dokumentacja. Wdrożenie skryptu: `apps-script/README.md`, sekcja J.
 
 ## Role: Admin i Gracz (PLAN – etap 7, niezaimplementowane)
@@ -486,7 +486,7 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
 4K. Punkty karne ze zdjęcia kart ✅ (0.18.0; sprawdzony na iPhonie) – 4K-1 logika, 4K-2 Apps Script
    (API Claude), 4K-3 interfejs, 4K-4 zamknięcie (`docs/etap-4k.md`).
 4i. Czas gry i czas rundy – 4i-1 ✅ (skrypt wdrożony w arkuszu TEST i „Remik”, bez zmian widocznych – wersja zostaje 0.18.5),
-   4i-2 ✅ (silnik i testy, bez zmian widocznych), 4i-3 ✅ (0.18.6), 4i-4…4i-5 do zrobienia
+   4i-2 ✅ (silnik i testy, bez zmian widocznych), 4i-3 ✅ (0.18.6), 4i-4 ✅ (0.18.7), 4i-5 do zrobienia
    (definicje: rozdział „Czas gry i czas rundy”).
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)

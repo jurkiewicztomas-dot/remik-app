@@ -32,7 +32,7 @@ export default function Ogolne({ zestawienie, bezPassow }: { zestawienie: Zestaw
         </Karta>
       ))}
 
-      {[...zestawienie.rekordyGry, ...zestawienie.dlugosc].map((r) => (
+      {[...zestawienie.rekordyGry, ...zestawienie.dlugosc, ...zestawienie.czasy].map((r) => (
         <Karta key={r.klucz} className="w-rekord">
           <div className="w-rekord-naglowek">
             <h3>{r.tytul}</h3>

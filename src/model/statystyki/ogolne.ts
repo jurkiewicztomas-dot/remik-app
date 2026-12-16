@@ -1,10 +1,12 @@
 // Zakładka OGÓLNE (docs/wyniki.md, rozdz. 7; zasady: docs/statystyki.md, rozdz. 3): rekordy oraz „najwięcej / najmniej”. Nic nie liczy od nowa –
 // wartości bierze z silnika, teksty z kart (karty.ts), a to, kto się porównuje, z opisów (opisy.ts).
 import type { DaneRemika } from '../typy.ts'
+import { formatCzasu } from '../czasGry.ts'
 import { BRAK, dataPL, kartyGraczy, liczbaPL, procentPL } from './karty.ts'
 import type { KartaGracza } from './karty.ts'
 import { OPISY, porownywane } from './opisy.ts'
 import type { KluczStatystyki, Wyroznienie } from './opisy.ts'
+import type { CzasyZbioru } from './czasy.ts'
 import { MIN_RUND_W_GRZE, ROZNICE, UDZIALY_W_GRZE } from './rekordyGier.ts'
 import type { RekordRoznicy, RodzajRoznicy, RodzajUdzialu } from './rekordyGier.ts'
 import type { RodzajPassy, Statystyki, StatystykiGracza } from './silnik.ts'
@@ -78,8 +80,10 @@ export interface WpisRekordu {
   opis: string
 }
 
+export type RodzajCzasu = 'czas_najdluzsza_gra' | 'czas_najkrotsza_gra' | 'czas_najdluzsza_runda' | 'czas_najkrotsza_runda'
+
 export interface RekordJednejGry {
-  klucz: RodzajUdzialu | RodzajRoznicy | 'najdluzsza' | 'najkrotsza'
+  klucz: RodzajUdzialu | RodzajRoznicy | 'najdluzsza' | 'najkrotsza' | RodzajCzasu
   tytul: string
   /** Procent albo różnica punktów; „—”, gdy nie ma z czego policzyć */
   wartosc: string
@@ -91,6 +95,8 @@ export interface Ogolne {
   rekordyGry: RekordJednejGry[]
   /** Najdłuższa i najkrótsza gra; osobno, bo nie wchodzą do losowej ciekawostki */
   dlugosc: RekordJednejGry[]
+  /** Najdłuższa i najkrótsza gra oraz runda w czasie (etap 4i-4); „—”, gdy żadna nie ma czasu */
+  czasy: RekordJednejGry[]
   /** Wszystkie comebacki, od najnowszej gry */
   comebacki: WpisRekordu[]
   passy: RekordPassy[]
@@ -146,9 +152,12 @@ function tresc(k: KartaGracza, s: StatystykiGracza, klucz: KluczStatystyki): Pic
   return { tekst: sposob.procent, liczba: String(sposob.liczba) }
 }
 
+const BRAK_CZASOW = { najdluzszaGra: [], najkrotszaGra: [], najdluzszaRunda: [], najkrotszaRunda: [] }
+
 export function zestawienieOgolne(
   statystyki: Statystyki,
   slowniki: Pick<DaneRemika, 'gracze' | 'lokalizacje'>,
+  czasy: Pick<CzasyZbioru, 'najdluzszaGra' | 'najkrotszaGra' | 'najdluzszaRunda' | 'najkrotszaRunda'> = BRAK_CZASOW,
 ): Ogolne {
   const karty = new Map(kartyGraczy(statystyki, slowniki).map((k) => [k.graczId, k]))
   const gracze = new Map(statystyki.gracze.map((g) => [g.graczId, g]))
@@ -231,6 +240,30 @@ export function zestawienieOgolne(
     }
   })
 
+  // Czas gry i rundy (4i-4): wartość to najlepszy czas, wpis to data i miejsce (+ numer rundy); remis = wszystkie, do 3 i „+N”
+  const czasRekord = (
+    klucz: RodzajCzasu,
+    tytul: string,
+    lista: { graId: string; nrRundy?: number; data: string; lokalizacjaId: string | null; rundGry: number; czas: number }[],
+  ): RekordJednejGry => ({
+    klucz,
+    tytul,
+    wartosc: lista.length ? formatCzasu(lista[0].czas) : BRAK,
+    wpisy: skroc(
+      lista.map((r) => ({
+        id: r.nrRundy === undefined ? r.graId : `${r.graId}:${r.nrRundy}`,
+        kto: r.nrRundy === undefined ? dataPL(r.data) : `${dataPL(r.data)} · runda ${r.nrRundy}`,
+        opis: `${nazwaMiejsca(r.lokalizacjaId)} · rund: ${r.rundGry}`,
+      })),
+    ),
+  })
+  const rekordyCzasu = [
+    czasRekord('czas_najdluzsza_gra', 'Najdłuższa gra (czas)', czasy.najdluzszaGra),
+    czasRekord('czas_najkrotsza_gra', 'Najkrótsza gra (czas)', czasy.najkrotszaGra),
+    czasRekord('czas_najdluzsza_runda', 'Najdłuższa runda (czas)', czasy.najdluzszaRunda),
+    czasRekord('czas_najkrotsza_runda', 'Najkrótsza runda (czas)', czasy.najkrotszaRunda),
+  ]
+
   const powroty = statystyki.comebacki.map((c): WpisRekordu => ({
     id: `${c.graId}:${c.graczId}`,
     kto: imie(c.graczId),
@@ -281,5 +314,5 @@ export function zestawienieOgolne(
     return { klucz, etykieta, najwiecej: strona(max, wiecejLepiej), najmniej: strona(min, !wiecejLepiej) }
   })
 
-  return { rekordy, rekordyGry: [...udzialy, ...roznice], dlugosc, comebacki: powroty, passy, skrajnosci }
+  return { rekordy, rekordyGry: [...udzialy, ...roznice], dlugosc, czasy: rekordyCzasu, comebacki: powroty, passy, skrajnosci }
 }
