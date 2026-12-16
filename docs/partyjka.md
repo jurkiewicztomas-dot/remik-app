@@ -87,7 +87,9 @@ niewidoczni przy zakładaniu gry grupy stałej.
 | 5-1 | Model (`typ`), konwersja, `remik-api.gs`, `model/partyjka.ts` (`graczeDoWyboru` itd.), testy; instrukcja wdrożenia skryptu (`apps-script/README.md`, sekcja K: arkusz TEST, potem „Remik”). Bez zmian widocznych. | 0.18.8 | ✅ |
 | 5-2 | NOWA GRA: przełącznik, partyjka (nowa / kontynuacja), nowi gracze, KOLEJNA GRA. Logika: `model/nowaPartyjka.ts`; `App.tsx` przekazuje `propozycja` do `NowaGra`, `EkranGry` ma przycisk KOLEJNA GRA. | 0.18.9 | ✅ |
 | 5-3 | WYNIKI („Partyjki ▾”), HISTORIA (sekcja Partyjki), Udostępnij wynik (`model/udostepnij.ts`: ranking łączny bez progu porównań – w małej partyjce widać wszystkich). | 0.18.10 | ✅ |
-| 5-4 | „+ Nowa grupa stała”, zamknięcie etapu, dokumentacja, ewentualnie scenariusze Laboratorium. | 0.19.0 | |
+| 5-4 | „+ Nowa grupa stała” (`model/nowaGrupa.ts`; opcja na końcu listy grup w NOWEJ GRZE: nazwa unikalna wśród grup stałych, gracze tylko istniejący – bez znajomych z partyjek, pierwsza gra od razu), zamknięcie etapu, dokumentacja. Scenariuszy Laboratorium nie dodawano. | 0.19.0 | ✅ |
+
+Ograniczenie (lista życzeń po 1.0): w grupie stałej nie wpisze się nowego gracza – nowi gracze trafiają do bazy z importu albo jako znajomi partyjki.
 
 Po każdym kroku: build bez błędów, testy przechodzą, commit; push dopiero po zgodzie właściciela, następny krok po „OK”.
 

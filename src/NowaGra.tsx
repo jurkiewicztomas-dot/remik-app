@@ -15,6 +15,7 @@ import {
   zbudujNowaGre,
 } from './model/nowaGra.ts'
 import type { WejscieNowejGry, WyborMiejsca } from './model/nowaGra.ts'
+import { sprawdzNowaGrupe, zbudujNowaGrupe } from './model/nowaGrupa.ts'
 import { bladNowegoImienia, normalizujTekst, sprawdzNowaPartyjke, zbudujNowaPartyjke } from './model/nowaPartyjka.ts'
 import type { PozycjaSkladu, WejscieNowejPartyjki } from './model/nowaPartyjka.ts'
 import {
@@ -38,6 +39,7 @@ import { Przycisk } from './wyglad/Przycisk.tsx'
 const WYBOR_BRAK = ''
 const WYBOR_NOWE = '__nowe__'
 const PARTYJKA_NOWA = ''
+const GRUPA_NOWA = '__nowa_grupa__' // „+ Nowa grupa stała” na liście grup (etap 5-4)
 
 interface Props {
   dane: DaneRemika
@@ -53,6 +55,7 @@ const kluczPozycji = (p: PozycjaSkladu) => (p.rodzaj === 'istniejacy' ? p.id : `
 export default function NowaGra({ dane, onWroc, onUtworzono, propozycja = null }: Props) {
   const [tryb, setTryb] = useState<TrybNowejGry>(() => (propozycja ? 'partyjka' : trybStartowy(dane)))
   const [grupaId, setGrupaId] = useState<string | null>(() => domyslnaGrupaStala(dane))
+  const [nazwaGrupy, setNazwaGrupy] = useState('')
   const [data, setData] = useState(() => dzisiaj(new Date()))
   const [wyborMiejsca, setWyborMiejsca] = useState(() => propozycja?.lokalizacjaId ?? WYBOR_BRAK)
   const [nowaNazwa, setNowaNazwa] = useState('')
@@ -103,7 +106,14 @@ export default function NowaGra({ dane, onWroc, onUtworzono, propozycja = null }
     miejsce,
     sklad,
   }
-  const bledy = tryb === 'grupa' ? sprawdzNowaGre(dane, wejscieGrupy) : sprawdzNowaPartyjke(dane, wejsciePartyjki)
+  // Brak wybranej grupy w trybie GRUPA = formularz nowej grupy stałej (nazwa i gracze; pierwsza gra powstaje od razu)
+  const nowaGrupa = tryb === 'grupa' && grupaId === null
+  const wejscieNowejGrupy = { nazwa: nazwaGrupy, data, miejsce, gracze: wejscieGrupy.gracze }
+  const bledy = nowaGrupa
+    ? sprawdzNowaGrupe(dane, wejscieNowejGrupy)
+    : tryb === 'grupa'
+      ? sprawdzNowaGre(dane, wejscieGrupy)
+      : sprawdzNowaPartyjke(dane, wejsciePartyjki)
   const nazwaPozycji = (p: PozycjaSkladu) => (p.rodzaj === 'istniejacy' ? (imiona.get(p.id) ?? '?') : normalizujTekst(p.imie))
 
   function zmienTryb(nowy: TrybNowejGry) {
@@ -117,7 +127,7 @@ export default function NowaGra({ dane, onWroc, onUtworzono, propozycja = null }
   }
 
   function zmienGrupe(id: string) {
-    setGrupaId(id || null)
+    setGrupaId(id && id !== GRUPA_NOWA ? id : null)
     setSklad(istniejacy(graczeGrupy(dane, id || null))) // skład podpowiadany z grupy; potem można go zmienić
     setWyborMiejsca(WYBOR_BRAK)
   }
@@ -163,8 +173,11 @@ export default function NowaGra({ dane, onWroc, onUtworzono, propozycja = null }
     setZapisuje(true)
     setBlad(null)
     try {
-      const { graId, zmiany } =
-        tryb === 'grupa' ? zbudujNowaGre(dane, wejscieGrupy) : zbudujNowaPartyjke(dane, wejsciePartyjki)
+      const { graId, zmiany } = nowaGrupa
+        ? zbudujNowaGrupe(dane, wejscieNowejGrupy)
+        : tryb === 'grupa'
+          ? zbudujNowaGre(dane, wejscieGrupy)
+          : zbudujNowaPartyjke(dane, wejsciePartyjki)
       await zapiszRekordy(zmiany) // (partyjka, znajomi,) gra + skład (+ miejsce) i wpisy kolejki w jednej transakcji
       onUtworzono(graId)
     } catch (e2) {
@@ -188,220 +201,228 @@ export default function NowaGra({ dane, onWroc, onUtworzono, propozycja = null }
         onZmiana={zmienTryb}
       />
 
-      {tryb === 'grupa' && grupy.length === 0 ? (
-        <p className="w-pusto">Nie ma jeszcze żadnej grupy. Wczytaj dane (HISTORIA → IMPORT) albo pobierz je z arkusza.</p>
-      ) : (
-        <form className="w-formularz" onSubmit={utworz}>
-          {tryb === 'grupa' ? (
-            <>
-              <label className="w-etykieta" htmlFor="ng-grupa">
-                Grupa
-              </label>
-              <select id="ng-grupa" className="w-pole" value={grupaId ?? ''} onChange={(e) => zmienGrupe(e.target.value)}>
-                {grupy.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.nazwa}
-                  </option>
-                ))}
-              </select>
-            </>
-          ) : (
-            <>
-              <label className="w-etykieta" htmlFor="ng-partyjka">
-                Partyjka
-              </label>
-              <select
-                id="ng-partyjka"
-                className="w-pole"
-                value={wyborPartyjki}
-                onChange={(e) => zmienPartyjke(e.target.value)}
-              >
-                <option value={PARTYJKA_NOWA}>+ Nowa partyjka</option>
-                {listaPartyjek.length > 0 && (
-                  <optgroup label="Kolejna gra w partyjce">
-                    {listaPartyjek.map((g) => (
-                      <option key={g.id} value={g.id}>
-                        {g.nazwa}
-                      </option>
-                    ))}
-                  </optgroup>
-                )}
-              </select>
-              {partyjkaId === null && (
-                <input
-                  className="w-pole"
-                  type="text"
-                  value={nazwaPartyjki ?? domyslnaNazwaPartyjki(data)}
-                  onChange={(e) => setNazwaPartyjki(e.target.value)}
-                  aria-label="Nazwa nowej partyjki"
-                  autoComplete="off"
-                />
-              )}
-            </>
-          )}
-
-          <label className="w-etykieta" htmlFor="ng-data">
-            Data
-          </label>
-          <input
-            id="ng-data"
-            className="w-pole"
-            type="date"
-            value={data}
-            onChange={(e) => setData(e.target.value)}
-            aria-invalid={!czyPoprawnaData(data)}
-          />
-
-          <label className="w-etykieta" htmlFor="ng-miejsce">
-            Miejsce (nieobowiązkowo)
-          </label>
-          <select
-            id="ng-miejsce"
-            className="w-pole"
-            value={wyborMiejsca}
-            onChange={(e) => setWyborMiejsca(e.target.value)}
-          >
-            <option value={WYBOR_BRAK}>— bez miejsca —</option>
-            {miejsca.uzywane.length > 0 && (
-              <optgroup label="Tu już graliście">
-                {miejsca.uzywane.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.nazwa}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {miejsca.pozostale.length > 0 && (
-              <optgroup label="Inne miejsca">
-                {miejsca.pozostale.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.nazwa}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            <option value={WYBOR_NOWE}>+ Nowe miejsce…</option>
-          </select>
-          {wyborMiejsca === WYBOR_NOWE && (
-            <input
-              className="w-pole"
-              type="text"
-              placeholder="Nazwa nowego miejsca"
-              value={nowaNazwa}
-              onChange={(e) => setNowaNazwa(e.target.value)}
-              aria-label="Nazwa nowego miejsca"
-              autoComplete="off"
-            />
-          )}
-
-          <h2 className="w-podtytul">
-            Gracze ({sklad.length}/{MAX_GRACZY})
-          </h2>
-          <p className="w-podpowiedz">
-            Kolejność przy stole, w kierunku rozdawania. Pierwszy rozdaje w rundzie 1 (znaczek R).
-          </p>
-          {sklad.length > 0 && (
-            <Karta className="w-sklad">
-              <ol>
-                {sklad.map((pozycja, i) => (
-                  <li key={kluczPozycji(pozycja)}>
-                    <span>{i + 1}.</span>
-                    <span className="w-sklad-imie">
-                      {nazwaPozycji(pozycja)}
-                      {pozycja.rodzaj === 'nowy' && ' · nowy'}
-                      {i === 0 && (
-                        <Chip kolor="zielen" kolko title="Rozdaje w rundzie 1">
-                          R
-                        </Chip>
-                      )}
-                    </span>
-                    <Przycisk
-                      wariant="ikona"
-                      onClick={() => przesun(i, -1)}
-                      disabled={i === 0}
-                      aria-label={`Przesuń wyżej: ${nazwaPozycji(pozycja)}`}
-                    >
-                      ▲
-                    </Przycisk>
-                    <Przycisk
-                      wariant="ikona"
-                      onClick={() => przesun(i, 1)}
-                      disabled={i === sklad.length - 1}
-                      aria-label={`Przesuń niżej: ${nazwaPozycji(pozycja)}`}
-                    >
-                      ▼
-                    </Przycisk>
-                    <Przycisk
-                      wariant="ikona"
-                      onClick={() => setSklad((l) => l.filter((x) => kluczPozycji(x) !== kluczPozycji(pozycja)))}
-                      aria-label={`Usuń z gry: ${nazwaPozycji(pozycja)}`}
-                    >
-                      ✕
-                    </Przycisk>
-                  </li>
-                ))}
-              </ol>
-            </Karta>
-          )}
-          {sklad.length < MAX_GRACZY && dostepni.length > 0 && (
-            <select
-              className="w-pole"
-              aria-label="Dodaj gracza"
-              value=""
-              onChange={(e) => e.target.value && setSklad((l) => [...l, { rodzaj: 'istniejacy', id: e.target.value }])}
-            >
-              <option value="">+ Dodaj gracza…</option>
-              {dostepni.map((g) => (
+      <form className="w-formularz" onSubmit={utworz}>
+        {tryb === 'grupa' ? (
+          <>
+            <label className="w-etykieta" htmlFor="ng-grupa">
+              Grupa
+            </label>
+            <select id="ng-grupa" className="w-pole" value={grupaId ?? GRUPA_NOWA} onChange={(e) => zmienGrupe(e.target.value)}>
+              {grupy.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.imie}
+                  {g.nazwa}
                 </option>
               ))}
+              <option value={GRUPA_NOWA}>+ Nowa grupa stała…</option>
             </select>
-          )}
-
-          {tryb === 'partyjka' && sklad.length < MAX_GRACZY && (
-            <div className="w-dodaj-znajomego">
+            {nowaGrupa && (
               <input
                 className="w-pole"
                 type="text"
-                placeholder="Nowy znajomy – samo imię"
-                value={nowyZnajomy}
-                onChange={(e) => {
-                  setNowyZnajomy(e.target.value)
-                  setBladZnajomego(null)
-                }}
-                onKeyDown={wpisanoWPoluZnajomego}
-                aria-label="Imię nowego znajomego"
-                aria-invalid={bladZnajomego !== null}
+                placeholder="Nazwa nowej grupy"
+                value={nazwaGrupy}
+                onChange={(e) => setNazwaGrupy(e.target.value)}
+                aria-label="Nazwa nowej grupy"
                 autoComplete="off"
-                enterKeyHint="done"
               />
-              <Przycisk wariant="drugorzedny" onClick={dodajZnajomego} disabled={nowyZnajomy.trim() === ''}>
-                Dodaj
-              </Przycisk>
-            </div>
-          )}
-          {bladZnajomego && (
-            <p className="w-podpowiedz" role="alert">
-              {bladZnajomego}
-            </p>
-          )}
+            )}
+          </>
+        ) : (
+          <>
+            <label className="w-etykieta" htmlFor="ng-partyjka">
+              Partyjka
+            </label>
+            <select
+              id="ng-partyjka"
+              className="w-pole"
+              value={wyborPartyjki}
+              onChange={(e) => zmienPartyjke(e.target.value)}
+            >
+              <option value={PARTYJKA_NOWA}>+ Nowa partyjka</option>
+              {listaPartyjek.length > 0 && (
+                <optgroup label="Kolejna gra w partyjce">
+                  {listaPartyjek.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.nazwa}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+            {partyjkaId === null && (
+              <input
+                className="w-pole"
+                type="text"
+                value={nazwaPartyjki ?? domyslnaNazwaPartyjki(data)}
+                onChange={(e) => setNazwaPartyjki(e.target.value)}
+                aria-label="Nazwa nowej partyjki"
+                autoComplete="off"
+              />
+            )}
+          </>
+        )}
 
-          {(bledy.length > 0 || blad) && (
-            <Karta className="w-bledy">
-              {bledy.map((b) => (
-                <p key={b}>{b}</p>
+        <label className="w-etykieta" htmlFor="ng-data">
+          Data
+        </label>
+        <input
+          id="ng-data"
+          className="w-pole"
+          type="date"
+          value={data}
+          onChange={(e) => setData(e.target.value)}
+          aria-invalid={!czyPoprawnaData(data)}
+        />
+
+        <label className="w-etykieta" htmlFor="ng-miejsce">
+          Miejsce (nieobowiązkowo)
+        </label>
+        <select
+          id="ng-miejsce"
+          className="w-pole"
+          value={wyborMiejsca}
+          onChange={(e) => setWyborMiejsca(e.target.value)}
+        >
+          <option value={WYBOR_BRAK}>— bez miejsca —</option>
+          {miejsca.uzywane.length > 0 && (
+            <optgroup label="Tu już graliście">
+              {miejsca.uzywane.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.nazwa}
+                </option>
               ))}
-              {blad && <p role="alert">{blad}</p>}
-            </Karta>
+            </optgroup>
           )}
+          {miejsca.pozostale.length > 0 && (
+            <optgroup label="Inne miejsca">
+              {miejsca.pozostale.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.nazwa}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          <option value={WYBOR_NOWE}>+ Nowe miejsce…</option>
+        </select>
+        {wyborMiejsca === WYBOR_NOWE && (
+          <input
+            className="w-pole"
+            type="text"
+            placeholder="Nazwa nowego miejsca"
+            value={nowaNazwa}
+            onChange={(e) => setNowaNazwa(e.target.value)}
+            aria-label="Nazwa nowego miejsca"
+            autoComplete="off"
+          />
+        )}
 
-          <Przycisk type="submit" disabled={bledy.length > 0 || zapisuje}>
-            {zapisuje ? 'Zapisuję…' : 'Rozpocznij'}
-          </Przycisk>
-          <p className="w-podpowiedz">Minimum graczy: {MIN_GRACZY}.</p>
-        </form>
-      )}
+        <h2 className="w-podtytul">
+          Gracze ({sklad.length}/{MAX_GRACZY})
+        </h2>
+        <p className="w-podpowiedz">
+          Kolejność przy stole, w kierunku rozdawania. Pierwszy rozdaje w rundzie 1 (znaczek R).
+        </p>
+        {sklad.length > 0 && (
+          <Karta className="w-sklad">
+            <ol>
+              {sklad.map((pozycja, i) => (
+                <li key={kluczPozycji(pozycja)}>
+                  <span>{i + 1}.</span>
+                  <span className="w-sklad-imie">
+                    {nazwaPozycji(pozycja)}
+                    {pozycja.rodzaj === 'nowy' && ' · nowy'}
+                    {i === 0 && (
+                      <Chip kolor="zielen" kolko title="Rozdaje w rundzie 1">
+                        R
+                      </Chip>
+                    )}
+                  </span>
+                  <Przycisk
+                    wariant="ikona"
+                    onClick={() => przesun(i, -1)}
+                    disabled={i === 0}
+                    aria-label={`Przesuń wyżej: ${nazwaPozycji(pozycja)}`}
+                  >
+                    ▲
+                  </Przycisk>
+                  <Przycisk
+                    wariant="ikona"
+                    onClick={() => przesun(i, 1)}
+                    disabled={i === sklad.length - 1}
+                    aria-label={`Przesuń niżej: ${nazwaPozycji(pozycja)}`}
+                  >
+                    ▼
+                  </Przycisk>
+                  <Przycisk
+                    wariant="ikona"
+                    onClick={() => setSklad((l) => l.filter((x) => kluczPozycji(x) !== kluczPozycji(pozycja)))}
+                    aria-label={`Usuń z gry: ${nazwaPozycji(pozycja)}`}
+                  >
+                    ✕
+                  </Przycisk>
+                </li>
+              ))}
+            </ol>
+          </Karta>
+        )}
+        {sklad.length < MAX_GRACZY && dostepni.length > 0 && (
+          <select
+            className="w-pole"
+            aria-label="Dodaj gracza"
+            value=""
+            onChange={(e) => e.target.value && setSklad((l) => [...l, { rodzaj: 'istniejacy', id: e.target.value }])}
+          >
+            <option value="">+ Dodaj gracza…</option>
+            {dostepni.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.imie}
+              </option>
+            ))}
+          </select>
+        )}
+
+        {tryb === 'partyjka' && sklad.length < MAX_GRACZY && (
+          <div className="w-dodaj-znajomego">
+            <input
+              className="w-pole"
+              type="text"
+              placeholder="Nowy znajomy – samo imię"
+              value={nowyZnajomy}
+              onChange={(e) => {
+                setNowyZnajomy(e.target.value)
+                setBladZnajomego(null)
+              }}
+              onKeyDown={wpisanoWPoluZnajomego}
+              aria-label="Imię nowego znajomego"
+              aria-invalid={bladZnajomego !== null}
+              autoComplete="off"
+              enterKeyHint="done"
+            />
+            <Przycisk wariant="drugorzedny" onClick={dodajZnajomego} disabled={nowyZnajomy.trim() === ''}>
+              Dodaj
+            </Przycisk>
+          </div>
+        )}
+        {bladZnajomego && (
+          <p className="w-podpowiedz" role="alert">
+            {bladZnajomego}
+          </p>
+        )}
+
+        {(bledy.length > 0 || blad) && (
+          <Karta className="w-bledy">
+            {bledy.map((b) => (
+              <p key={b}>{b}</p>
+            ))}
+            {blad && <p role="alert">{blad}</p>}
+          </Karta>
+        )}
+
+        <Przycisk type="submit" disabled={bledy.length > 0 || zapisuje}>
+          {zapisuje ? 'Zapisuję…' : 'Rozpocznij'}
+        </Przycisk>
+        <p className="w-podpowiedz">Minimum graczy: {MIN_GRACZY}.</p>
+      </form>
     </Ekran>
   )
 }

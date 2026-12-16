@@ -431,7 +431,7 @@ dokłada się sama).
 |---|---|---|
 | 1 | Nowy gracz przy zakładaniu gry | **Etap 5 (5-2):** w trybie PARTYJKA znajomy wpisywany samym imieniem (rekord `gracze` + `grupa_gracze` partyjki w tej samej transakcji co gra). W trybie GRUPA nadal tylko istniejący gracze. |
 | 2 | „Szybka gra” | **Zastąpiona partyjką** (partyjka = grupa z `typ: 'partyjka'`, jedna lub kilka gier, własny skład i statystyki; nie miesza się z grupami stałymi). |
-| 3 | „+ Dodaj grupę” | **Etap 5 (5-4):** „+ Nowa grupa stała” w NOWEJ GRZE (nazwa i gracze, `typ: 'stala'`, domyślne progi). |
+| 3 | „+ Dodaj grupę” | **Zrobione w 5-4 (0.19.0):** „+ Nowa grupa stała” w NOWEJ GRZE (nazwa i gracze istniejący, `typ: 'stala'`, domyślne progi, pierwsza gra od razu). |
 | 4 | Zmiana nazwy grupy | **Lista życzeń po 1.0.** Do tego czasu: lokalny `import-config.json` i ponowny import; przed użyciem sprawdzić, czy import ustawia `zmieniono` tak, by nowa nazwa wygrała z telefonem i arkuszem (`czyNadpisac`, `czyNowszy`). |
 | 5 | Ekran progów statusów | **Lista życzeń po 1.0.** Progi są **globalne** (`DOMYSLNE_PROGI`); pole `grupy.progi` zostaje w modelu i arkuszu. |
 | 6 | Edycja lokalizacji | **Lista życzeń po 1.0.** |

@@ -118,3 +118,9 @@ export function propozycjaDlaPartyjki(dane: DaneRemika, partyjkaId: string): Pro
     .sort((a, b) => b.data.localeCompare(a.data) || b.utworzono.localeCompare(a.utworzono))[0]
   return ostatnia ? propozycjaZGry(dane, ostatnia.id) : null
 }
+
+/** Czy jest już grupa stała o tej nazwie (bez względu na wielkość liter i nadmiarowe spacje); partyjki nie liczą się */
+export function nazwaGrupyStalejZajeta(dane: DaneRemika, nazwa: string): boolean {
+  const szukana = nazwaDoPorownania(nazwa)
+  return szukana !== '' && grupyStale(dane).some((g) => nazwaDoPorownania(g.nazwa) === szukana)
+}

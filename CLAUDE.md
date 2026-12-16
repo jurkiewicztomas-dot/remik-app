@@ -78,6 +78,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   znajomych z partyjek).
 - `src/model/partyjka.ts` – etap 5: rodzaj grupy (`typGrupy`, `grupyStale`, `partyjki`), `graczeDoWyboru`, domyślna grupa stała,
   tryb startowy, nazwa partyjki (testy `partyjka.test.ts`, regresja statystyk `statystyki/partyjkaStatystyki.test.ts`).
+- `src/model/nowaGrupa.ts` – „+ Nowa grupa stała” (walidacja, budowa rekordów, testy `nowaGrupa.test.ts`).
 - `src/model/udostepnij.ts` (tekst wyniku gry i partyjki, ranking łączny, testy) + `src/udostepnij.ts` (Web Share, a bez niego
   schowek) + `src/PrzyciskUdostepnij.tsx` – „Udostępnij wynik” na zakończonej grze partyjki i na pulpicie WYNIKI przy wybranej partyjce.
 - `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
@@ -488,7 +489,8 @@ Decyzje właściciela z 16.12.2026. Plan krok po kroku i rejestr decyzji: [`docs
   wybranej partyjce (nazwa, okres, miejsce, ranking łączny, wyniki kolejnych gier).
 - **Kroki** (po każdym commit, push po zgodzie): 5-0 dokumentacja ✅; 5-1 model, API, filtry, testy ✅ (wdrożenie skryptu: `apps-script/README.md`, sekcja K); 5-2 NOWA GRA ✅ (0.18.9: przełącznik,
   partyjka nowa / kontynuowana, nowi znajomi, KOLEJNA GRA otwiera formularz wypełniony składem i miejscem);
-  5-3 WYNIKI, HISTORIA, Udostępnij ✅ (0.18.10: pigułka „Partyjki”, `model/udostepnij.ts`, `src/udostepnij.ts`, `PrzyciskUdostepnij.tsx`); 5-4 „+ Nowa grupa stała” i zamknięcie (0.19.0).
+  5-3 WYNIKI, HISTORIA, Udostępnij ✅ (0.18.10: pigułka „Partyjki”, `model/udostepnij.ts`, `src/udostepnij.ts`, `PrzyciskUdostepnij.tsx`); 5-4 „+ Nowa grupa stała” ✅ (0.19.0: opcja na liście grup w NOWEJ GRZE – nazwa i gracze, `typ: 'stala'`, domyślne progi, pierwsza
+  gra od razu; `model/nowaGrupa.ts`) – **etap 5 zamknięty**; do sprawdzenia na iPhonie kryterium poniżej.
   Kryterium: partyjka z 2 grami i nowymi graczami → łączne WYNIKI, udostępniony tekst, statystyki grup stałych bez zmian,
   znajomi niewidoczni przy zakładaniu gry grupy stałej.
 
@@ -527,7 +529,7 @@ Decyzje właściciela z 16.12.2026. Plan krok po kroku i rejestr decyzji: [`docs
 4i. Czas gry i czas rundy ✅ (0.18.8, zamknięty) – 4i-1 ✅ (skrypt wdrożony w arkuszu TEST i „Remik”, bez zmian widocznych – wersja zostaje 0.18.5),
    4i-2 ✅ (silnik i testy, bez zmian widocznych), 4i-3 ✅ (0.18.6), 4i-4 ✅ (0.18.7), 4i-5 ✅ (0.18.8)
    (definicje: rozdział „Czas gry i czas rundy”).
-5. **PARTYJKA** (16.12.2026; zastępuje dawny etap „Zarządzanie grupami” i „Szybką grę”) – gry ze znajomymi spoza
+5. **PARTYJKA** ✅ (0.19.0; 16.12.2026; zastępuje dawny etap „Zarządzanie grupami” i „Szybką grę”) – gry ze znajomymi spoza
    grup, wyniki i statystyki tylko dla nich; „+ Nowa grupa stała”. Rozdział „Partyjka (etap 5)”, kroki 5-0…5-4.
 6. Kreator statystyk (w tym filtr po okresie)
 7. Wersja 1.0 (dawny etap 8): dopieszczenie, „Pobierz kopię”, poprawki wyglądu, Ustawienia w nowym stylu;
