@@ -17,7 +17,6 @@
   --tlo-naglowka: rgba(4, 34, 11, 0.9); /* --tlo-brzeg, krycie 90% */
   --tlo-wzor-krycie: 0.6;
   --granat-jasny: #dde1ef; /* tło poprawianej rundy; nieprzezroczyste, bo kolumna jest przyklejona */
-  --pasek-powrotu-tlo: #094eb9; /* pasek WRÓĆ DO GRY */
   --pasek-powrotu-ramka: #da25b5; /* obramowanie przycisku na pasku */
   --cien: 0 4px 14px rgba(0, 0, 0, 0.3);
   --cien-logo: 0 6px 8px rgba(0, 0, 0, 0.55); /* parametry drop-shadow pod logo */

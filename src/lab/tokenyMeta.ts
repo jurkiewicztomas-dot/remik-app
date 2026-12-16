@@ -46,8 +46,7 @@ export const META: MetaTokenu[] = [
   kolor('bialy-60', 'Tekst pomocniczy', G_KOLORY, 'Stopka i podpisy na zielonym tle'),
 
   kolor('tlo-naglowka', 'Tło nagłówka podstrony', G_POCHODNE, 'Warto, żeby zgadzało się z „Tło: brzeg”'),
-  kolor('pasek-powrotu-tlo', 'Pasek WRÓĆ DO GRY: tło', G_POCHODNE, 'Tło paska na dole ekranów (musi być nieprzezroczyste)'),
-  kolor('pasek-powrotu-ramka', 'Pasek WRÓĆ DO GRY: ramka przycisku', G_POCHODNE),
+  kolor('pasek-powrotu-ramka', 'Pasek WRÓĆ DO GRY: ramka przycisku', G_POCHODNE, 'Pasek jest przezroczysty, kolor ma tylko ramka przycisku'),
   kolor('granat-jasny', 'Granat jasny', G_POCHODNE, 'Tło poprawianej rundy (musi być nieprzezroczyste)'),
 
   { nazwa: 'tlo-wzor-krycie', etykieta: 'Krycie wzoru kart', grupa: G_TLO, typ: 'liczba', min: 0, max: 1, krok: 0.05, podpowiedz: 'Specyfikacja: 0,15–0,20; w aplikacji 0,6' },

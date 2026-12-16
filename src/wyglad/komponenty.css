@@ -48,7 +48,7 @@
   right: 0;
   bottom: 0;
   z-index: 10;
-  background: var(--pasek-powrotu-tlo);
+  /* bez tła: pasek jest przezroczysty, widać tylko przycisk */
   padding: var(--odstep-duzy) calc(env(safe-area-inset-right) + 16px)
     calc(env(safe-area-inset-bottom) + var(--odstep-duzy)) calc(env(safe-area-inset-left) + 16px);
 }
@@ -58,9 +58,10 @@
   margin: 0 auto;
 }
 
-/* Przycisk paska: wariant drugorzędny (jak „Porównanie graczy” w Wynikach), tylko ramka w kolorze paska */
+/* Przycisk paska: wariant drugorzędny (jak „Porównanie graczy” w Wynikach), ramka 6 px w kolorze `--pasek-powrotu-ramka` */
 .w-pasek-powrotu .w-przycisk {
   width: 100%;
+  border-width: 6px; /* 3 × zwykłe 2 px */
   border-color: var(--pasek-powrotu-ramka);
 }
 

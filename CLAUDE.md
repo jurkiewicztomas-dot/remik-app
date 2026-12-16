@@ -133,7 +133,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   Wstecz z gry wraca na widok, z którego kliknięto; stan Wyników (podekran, grupy, miejsce, gracz) pamięta `App.tsx`
   (`StanWynikow` w `zakres.ts`), więc wraca ten sam podekran z tymi samymi filtrami. Nowy ekran z własnym stanem lokalnym
   odtworzy się od początku – jeśli ma wracać dokładnie, podnieś jego stan do `App.tsx` jak Wyniki.
-  Wygląd (0.18.3): tło paska `--pasek-powrotu-tlo`, przycisk w wariancie `drugorzedny` (jak „Porównanie graczy”) z ramką
+  Wygląd (0.18.4): pasek przezroczysty (bez tła), przycisk w wariancie `drugorzedny` (jak „Porównanie graczy”) z ramką 6 px
   `--pasek-powrotu-ramka`. Laboratorium
   odtwarza pasek (`RamkaEkranu.tsx`), scenariusze „Pasek WRÓĆ DO GRY” w `scenariusze.ts`.
 - **WRÓĆ DO GRY** zastępuje NOWĄ GRĘ, gdy jest gra w toku: otwiera tę z najnowszym `gra.zmieniono`
