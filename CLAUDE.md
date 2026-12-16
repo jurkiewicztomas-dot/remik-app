@@ -59,6 +59,9 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
   `silnik.ts`: `policzStatystyki`, `skrot.ts`: remis „+N”, `forma.ts`: forma z 3 gier i trend, `rozdawanie.ts`: „gdy rozdawał”, `comeback.ts`: comebacki, `pojedynki.ts`: bilans każdy z każdym, `pulpit.ts`: dane kafelków pulpitu, `zakres.ts`: chipy grup, linia o zbiorze i losowanie ciekawostki, `rekordyGier.ts`: rekordy jednej gry (w tym długość), `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale filtra „Miejsce”, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
   `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
+- `src/model/czasGry.ts` – czas gry i rund (`czasyGry`, `formatCzasu`, `zapisyRund`), czysta logika etapu 4i; `src/model/statystyki/czasy.ts` –
+  rekordy najdłuższej/najkrótszej gry i rundy oraz średnia i mediana dla zbioru gier (`czasyZbioru`); `przygotujGry` dodaje do gry
+  `czasGry`, a do rundy `czas`.
 - `src/model/uzupelnienieZakonczono.ts` + `src/db/uzupelnienie.ts` – jednorazowe uzupełnienie `gry.zakonczono` w grach zakończonych
   przed 4i (etap 4i; uruchamiane w `src/sync/synchronizacja.ts`: przy starcie i po pobraniu z arkusza).
 - `src/model/punktyKart.ts` – punkty karne z listy kart: suma, dopłata od 13 kart, duplikaty i poprawianie
@@ -436,7 +439,7 @@ Definicje zatwierdzone przez właściciela. Statystyki i ekrany tylko je liczą 
   lub niepoprawny `zakonczono` jako `null`, a serwer przy rekordzie bez tego pola zostawia komórkę bez zmian.
   Stary klient, który zakończył lub wznowił grę, zostawia w arkuszu starą wartość – stąd odrzucanie zakończenia
   wcześniejszego niż zapis rundy („—”) do czasu następnego zakończenia w nowej wersji.
-- Kroki: 4i-1 model, zapis `zakonczono`, backfill, API; 4i-2 silnik i testy; 4i-3 ekran gry (czas gry i rund w „Przebiegu gry”);
+- Kroki: 4i-1 ✅ model, zapis `zakonczono`, backfill, API; 4i-2 ✅ silnik i testy (`czasGry.ts`, `statystyki/czasy.ts`); 4i-3 ekran gry (czas gry i rund w „Przebiegu gry”);
   4i-4 Rekordy i passy (najdłuższa/najkrótsza gra i runda – rekordy surowe); 4i-5 WYNIKI (karta „Tempo gry” pod kafelkami
   pulpitu: średnia i mediana czasu gry i rundy, „z N gier”) i dokumentacja. Wdrożenie skryptu: `apps-script/README.md`, sekcja J.
 
@@ -483,7 +486,7 @@ Pełny plan: [`docs/synchronizacja.md`](docs/synchronizacja.md), rozdz. 11.
 4K. Punkty karne ze zdjęcia kart ✅ (0.18.0; sprawdzony na iPhonie) – 4K-1 logika, 4K-2 Apps Script
    (API Claude), 4K-3 interfejs, 4K-4 zamknięcie (`docs/etap-4k.md`).
 4i. Czas gry i czas rundy – 4i-1 ✅ (skrypt wdrożony w arkuszu TEST i „Remik”, bez zmian widocznych – wersja zostaje 0.18.5),
-   4i-2…4i-5 do zrobienia
+   4i-2 ✅ (silnik i testy, bez zmian widocznych), 4i-3…4i-5 do zrobienia
    (definicje: rozdział „Czas gry i czas rundy”).
 5. Zarządzanie grupami + ekran progów statusów grupy (w tym odłożone: nowy gracz, „Szybka gra”,
    „+ Dodaj grupę”, zmiana nazwy grupy – `docs/synchronizacja.md`, rozdz. 10)

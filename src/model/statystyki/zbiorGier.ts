@@ -3,6 +3,8 @@
 //
 // Jak w Excelu: `przygotujGry` to „tabela z danymi”, `filtrujGry` to wybór zakresu do formuły
 // (wszystkie gry / jedna grupa / jedno miejsce), a `policzStatystyki` (silnik.ts) to formuły.
+import { czasyGry } from '../czasGry.ts'
+import type { ZapisRundy } from '../czasGry.ts'
 import { miejsca } from '../obliczenia.ts'
 import type { DaneRemika, StatusRundy } from '../typy.ts'
 
@@ -15,6 +17,8 @@ export interface WynikWRundzie {
 
 export interface RundaDoStatystyk {
   nr: number
+  /** Czas rundy w ms (docs: CLAUDE.md, „Czas gry i czas rundy”); null = brak danych */
+  czas: number | null
   /** graczId → wynik */
   wyniki: Map<string, WynikWRundzie>
 }
@@ -25,6 +29,8 @@ export interface GraDoStatystyk {
   lokalizacjaId: string | null
   data: string // RRRR-MM-DD
   utworzono: string
+  /** Czas gry w ms (zakończenie − utworzenie); null = brak danych (m.in. gry z importu) */
+  czasGry: number | null
   /** Skład gry: wg miejsca przy stole, gdy znane; inaczej wg ID */
   gracze: string[]
   /** Kolejność przy stole (graczId wg miejsca 1, 2, …) albo null, gdy nieznana (historia) */
@@ -59,8 +65,12 @@ export function przygotujGry(dane: DaneRemika): GraDoStatystyk[] {
     sklady.set(gg.graId, lista)
   }
   const rundyGier = new Map<string, Map<number, Map<string, WynikWRundzie>>>()
+  const zapisyGier = new Map<string, ZapisRundy[]>()
   for (const w of dane.rundyWyniki) {
     if (w.usunieto) continue
+    const zapisy = zapisyGier.get(w.graId) ?? []
+    zapisy.push({ nrRundy: w.nrRundy, utworzono: w.utworzono })
+    zapisyGier.set(w.graId, zapisy)
     const rundy = rundyGier.get(w.graId) ?? new Map<number, Map<string, WynikWRundzie>>()
     const wyniki = rundy.get(w.nrRundy) ?? new Map<string, WynikWRundzie>()
     wyniki.set(w.graczId, { punkty: w.punkty, status: w.status, rozdawal: w.rozdawal, joker: w.joker ?? null })
@@ -72,9 +82,16 @@ export function przygotujGry(dane: DaneRemika): GraDoStatystyk[] {
     .filter((g) => !g.usunieto && g.status === 'zakonczona')
     .map((g): GraDoStatystyk => {
       const sklad = sklady.get(g.id) ?? []
+      const czasy = czasyGry({
+        utworzono: g.utworzono,
+        zakonczono: g.zakonczono,
+        zakonczona: true,
+        kolejnoscZnana: sklad.length > 0 && sklad.every((s) => s.miejsce !== null),
+        zapisy: zapisyGier.get(g.id) ?? [],
+      })
       const rundy = [...(rundyGier.get(g.id) ?? new Map<number, Map<string, WynikWRundzie>>())]
         .sort(([a], [b]) => a - b)
-        .map(([nr, wyniki]) => ({ nr, wyniki }))
+        .map(([nr, wyniki]) => ({ nr, czas: czasy.rundy.get(nr) ?? null, wyniki }))
 
       const znanaKolejnosc = sklad.length > 0 && sklad.every((s) => s.miejsce !== null)
       const przyStole = znanaKolejnosc
@@ -92,6 +109,7 @@ export function przygotujGry(dane: DaneRemika): GraDoStatystyk[] {
         lokalizacjaId: g.lokalizacjaId,
         data: g.data,
         utworzono: g.utworzono,
+        czasGry: czasy.gra,
         gracze,
         przyStole,
         rundy,
