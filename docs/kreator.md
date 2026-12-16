@@ -1,13 +1,13 @@
 # Etap 6: Kreator statystyk
 
-Plan i rejestr decyzji (krok 6-0, tylko dokumentacja – bez zmian w kodzie i bez zmiany wersji, zostaje 0.19.0).
+Plan i rejestr decyzji. Krok 6-0 (dokumentacja) ✅, krok 6-1 (silnik, bez zmian widocznych, wersja zostaje 0.19.0) ✅ – stan w rozdz. 13.
 Skrót w `CLAUDE.md`, rozdział „Kreator statystyk (etap 6)”. Definicje statystyk wbudowanych: [`statystyki.md`](statystyki.md),
 układ ekranu WYNIKI: [`wyniki.md`](wyniki.md), partyjki: [`partyjka.md`](partyjka.md).
 
 Wszystkie przykłady są fikcyjne (Gracz A–F, Grupa 1–2, Miejsce X–Y; ID typu `gr_g1`).
 
-Oznaczenia: **[zatw.]** = decyzja właściciela (rozdz. 3), **[prop.]** = propozycja do zatwierdzenia, **[O-n]** = pytanie
-otwarte nr n (rozdz. 12) – tam, gdzie kod albo decyzje zostawiają wybór, niczego nie zgadujemy.
+Oznaczenia: **[zatw.]** = decyzja właściciela (rozdz. 3), **[O-n]** = pytanie z kroku 6-0 (rozdz. 16) – wszystkie propozycje O-1…O-16
+właściciel **przyjął** (decyzja K9), więc obowiązują jak decyzje; odnośnik prowadzi do uzasadnienia.
 
 ## 1. Cel i kryterium etapu
 
@@ -53,6 +53,7 @@ Nazwy statusów w JSON są nazwami z kodu: `super_win`, `win`, `wyjscie`, `bez_w
 | K6 | **Kierunek** statystyki wybiera się w definicji (z podpowiedzią domyślną). Format i progi jak w `statystyki.md`: przecinek, minus „−”, 1 miejsce po przecinku, brak danych „—”, próg porównań ≥ 20% rund najaktywniejszego gracza. |
 | K7 | **Poza kreatorem (wbudowane):** Pojedynki, rekordy gry (z datą i miejscem), comebacki. Oznaczone tak w `statystyki.md`. Pojedynki w kreatorze = lista życzeń. |
 | K8 | **Zapis:** IndexedDB, tabela `meta`, klucz `statystykiWlasne` (tablica definicji), pole `wersja: 1` w każdej definicji (pod migracje). Od etapu 7 definicje wchodzą do „Pobierz kopię”. Synchronizacja z arkuszem = lista życzeń. Filtr okresu tylko w kreatorze (bez pigułki okresu w WYNIKACH przed 1.0). |
+| K9 | **Propozycje z kroku 6-0 przyjęte** (O-1…O-16, rozdz. 16): m.in. kreator na wspólnych klockach (nowy `policzDefinicje`, wspólne „ostatnie N”, uogólnione wyróżnienia), warunek jako lista (LUB), niedozwolone „runda + pozycja” i „gra + status”, gra bez rund w mianowniku %, `liczba`/`suma` = 0 i reszta „—” bez jednostek, lista miejsc z „bez miejsca”, okres po `gra.data` z końcami włącznie, passa z datami, rozdz. 9 (bez gracza; filtr graczy zawęża jednostki – wyjątek od K2), próg w obrębie wycinka, ID `sd_`, definicje przeżywają „Wyczyść dane”, kreator jako podekran WYNIKÓW. |
 
 ## 4. Format definicji
 
@@ -270,7 +271,7 @@ Zbiór bez gier po filtrach: komunikat zamiast tabeli (jak w WYNIKACH). Linia �
   graczami zbioru; filtr graczy oferuje tylko graczy zbioru.
 - Ta sama osoba w dwóch partyjkach = dwa rekordy `gracze` – brak statystyk łącznych między partyjkami (zgodnie z `partyjka.md`).
 
-## 9. Grupowanie (propozycja do zatwierdzenia – K5)
+## 9. Grupowanie (K5, zasady bez gracza zatwierdzone – K9)
 
 Wymiary: `gracz`, `lokalizacja` (gry bez miejsca → wiersz „—”), `rok` (z `gra.data`, rok założenia gry). Jeden albo dwa, bez powtórzeń;
 domyślnie `['gracz']`. Dwa poziomy = tabela: pierwszy wymiar to wiersze, drugi to kolumny (np. gracz × rok).
@@ -278,7 +279,7 @@ domyślnie `['gracz']`. Dwa poziomy = tabela: pierwszy wymiar to wiersze, drugi 
 **Liczenie, gdy grupowanie zawiera gracza [zatw. przez K1/K5]:** jednostki gracza w danym wycinku (np. gracz × rok = jego rundy z gier
 tego roku). Dla `procent` mianownik = jednostki tego gracza **w tym wycinku**.
 
-**Liczenie, gdy grupowanie NIE zawiera gracza (np. `['lokalizacja']`, `['rok']`) [prop.]:**
+**Liczenie, gdy grupowanie NIE zawiera gracza (np. `['lokalizacja']`, `['rok']`) [zatw. – K9]:**
 
 | Zasada | Szczegół |
 |---|---|
@@ -286,8 +287,9 @@ tego roku). Dla `procent` mianownik = jednostki tego gracza **w tym wycinku**.
 | Wyjątek: `liczba` bez warunku | liczy **unikalne** gry (jednostka `gra`) albo unikalne rundy (jednostka `runda`): „liczba gier w lokalu X” = gry, nie suma składów. |
 | Pozycja niedostępna | `pozycja_gry` i warunek pozycji bez gracza nic nie znaczą (w każdej grze ktoś jest 1.) – wyszarzone. |
 | Passa niedostępna | passa jest cechą gracza (rozdz. 7). |
-| Filtr graczy | zawęża jednostki do wybranych graczy (jedyny sposób zapytania „wygrane rundy Gracza A w każdym lokalu”) – **koliduje z brzmieniem K2** [O-9]. |
-| Próg porównań | nie ma graczy do porównania, więc bez progu i bez „k z n”; wyróżnienia najlepszy / najgorszy wiersz [O-10]. |
+| Filtr graczy | zawęża jednostki do wybranych graczy (jedyny sposób zapytania „wygrane rundy Gracza A w każdym lokalu”) – świadomy wyjątek od K2 (K9) [O-9]. |
+| Próg porównań | nie ma graczy do porównania, więc bez progu i bez „k z n”; wyróżnienia najlepszy / najgorszy wśród wszystkich wierszy wyniku [O-10]. |
+| Kolejność wierszy | według wartości wymiaru (lata rosnąco, miejsca po ID, „bez miejsca” na końcu), nie według wartości metryki. |
 
 ## 10. Wynik, próg, kierunek, format
 
@@ -317,29 +319,48 @@ tego roku). Dla `procent` mianownik = jednostki tego gracza **w tym wycinku**.
 - Definicje przechowują ID grup, miejsc i graczy; co z odwołaniami do nieistniejących rekordów i z „Wyczyść dane” – [O-12, O-13].
 - Zapis i usuwanie definicji nie dotyka `kolejka` ani danych gry; w odróżnieniu od `zapiszRekordy` nie trafia do synchronizacji.
 
-## 12. Silnik: jak spełnić „ten sam silnik”
+## 12. Silnik: jak spełnić „ten sam silnik” (zrobione w 6-1)
 
-`policzStatystyki(gry)` liczy **stały zestaw** statystyk, a nie definicje – nie da się go wywołać z definicją. „Ten sam silnik” oznacza tu
-**te same klocki**, na których zbudowany jest WYNIKI (krok 6-1, nowy plik obok `silnik.ts`, np. `definicje.ts`):
+`policzStatystyki(gry)` liczy **stały zestaw** statystyk, a nie definicje – nie da się go wywołać z definicją. „Ten sam silnik” oznacza
+**te same klocki**, na których zbudowany jest WYNIKI:
 
-| Klocek | Skąd |
+| Klocek | Skąd (stan po 6-1) |
 |---|---|
-| zbiór gier | `przygotujGry` + rozszerzony `filtrujGry` (lokalizacje, okres) + wspólna funkcja „ostatnie N gier” (wyciągnięta z `policzForme`) |
+| zbiór gier | `przygotujGry` + `filtrujGry` (nowe pola `lokalizacjaIds`, `okres`; funkcja `wOkresie`) + `ostatnieGry` – z niej korzysta też `policzForme` |
 | pozycja w grze | `pozycjaWGrze`, `miejsca` (`obliczenia.ts`) |
 | chronologia | `porownajChronologicznie` |
-| próg porównań | `progPorownan`, `porownajWRankingu` |
-| kierunek, wyróżnienia, „k z n” | `opisy.ts` (dziś zależne od `StatystykiGracza` [O-1]) |
-| formaty i teksty | `karty.ts`, `skrot.ts`, `opisZbioru` |
+| próg porównań | `progPorownan` |
+| passy | `liczPasse` (eksportowana z `silnik.ts`, typ `StanPassy`) – ta sama reguła remisu długości |
+| wyróżnienia, „k z n” | `wyroznieniaWartosci`, `pozycjeWartosci` (`opisy.ts`) – z nich korzystają też `wyroznienia` i `pozycjePrzyStatystyce` |
+| formaty i teksty | `karty.ts`, `skrot.ts`, `opisZbioru` (krok 6-2) |
 
-Funkcja `policzDefinicje(gry, definicja) → wynik` jest czysta, bez Reacta i bazy; test parytetu z rozdz. 1 pilnuje, że kreator i WYNIKI
-zgadzają się co do liczby. Ekran kreatora tylko pobiera dane i wyświetla (jak `Statystyki.tsx`).
+Pliki kreatora (`src/model/statystyki/`):
+
+- `definicja.ts` – typy z rozdz. 4, `bledyDefinicji` (lista `{ pole, komunikat }` – formularz wyszarza pole i pokazuje powód),
+  `podpowiedzKierunku`, `sprawdzOdwolania` (grupy, miejsca, gracze; partyjka sama; `blokuje` przy braku grupy), `odczytajDefinicje`
+  i `odczytajDefinicjeZMeta` (odczyt tablicy z `meta`: wpisy z błędem, nieznaną wersją albo powtórzonym ID pomijane i zgłaszane),
+  `KLUCZ_META_DEFINICJI = 'statystykiWlasne'`. Sam zapis do IndexedDB – krok 6-3.
+- `definicje.ts` – `zbiorGierDefinicji` (kolejność filtrów z rozdz. 6) i `policzDefinicje(gry, definicja) → { gry, gier, rund, wiersze }`.
+  Wiersz: klucz (gracz / miejsce / rok), wartość surowa (procent jako udział 0–1 + licznik i mianownik), passa z datami, liczba jednostek,
+  rundy gracza w wycinku, `porownywalny`, „k z n” i wyróżnienie. Niepoprawna definicja = wyjątek (formularz sprawdza wcześniej).
+- `id.ts` – przedrostek `sd_`.
+- Testy `definicje.test.ts` (dane fikcyjne): kryterium etapu (te same gry, liczby i najlepsi co kafelek), **parytet z silnikiem** dla każdego
+  gracza (rundy, gry, suma, średnia i ranking, cztery udziały i wygrane, średnie przy wyjściu / bez wyjścia, max w rundzie, max i min w grze,
+  średnia pozycja, cztery udziały pozycji, 7 pass), filtry, okres ucinający passę, gracz × rok z progiem w roku, grupowanie bez gracza,
+  walidator, podpowiedź kierunku, odwołania, odczyt z `meta`.
+
+Drobne ustalenia z implementacji (zgodne z K9):
+
+- Remis wartości w wierszach graczy – kolejność po ID; kolejność alfabetyczną po imieniu ustala widok (jak w silniku WYNIKÓW).
+- Wycinki (np. lata przy gracz × rok) idą w kolejności wartości wymiaru; w wycinku porównywalni przed resztą, potem wartość według kierunku
+  (neutralny – malejąco), brak wartości na końcu.
 
 ## 13. Plan kroków
 
 | Krok | Zakres | Wersja (plan) | Stan |
 |---|---|---|---|
 | 6-0 | Dokumentacja: ten plik, `CLAUDE.md`, oznaczenia w `statystyki.md`. Bez kodu. | 0.19.0 | ✅ |
-| 6-1 | Silnik: typy i walidator definicji, filtr z lokalizacjami i okresem, wspólne „ostatnie N”, `policzDefinicje` (metryki, passy, grupowanie), testy tylko na danych fikcyjnych, w tym test kryterium etapu (parytet z kafelkiem). Bez zmian widocznych. | 0.19.0 | |
+| 6-1 | Silnik: typy i walidator definicji, filtr z lokalizacjami i okresem, wspólne „ostatnie N”, `policzDefinicje` (metryki, passy, grupowanie), testy tylko na danych fikcyjnych, w tym test kryterium etapu (parytet z kafelkiem) i parytet z silnikiem. Bez zmian widocznych. | 0.19.0 | ✅ |
 | 6-2 | Formularz z podglądem na żywo (jednostka, metryka, wartość, warunek, filtry, kierunek); wejście do kreatora i nawigacja – po zgodzie właściciela (`App.tsx`) [O-16]. | 0.19.1 | |
 | 6-3 | Zapis jako karty (`meta`), edycja, usuwanie, powielanie; wyniki zapisanych statystyk. | 0.19.2 | |
 | 6-4 | Grupowanie rok / lokalizacja (także dwa poziomy) i szablon „Wyniki w podziale na rok”. | 0.19.3 | |
@@ -404,10 +425,11 @@ Poza nim zostają: rekordy jednej gry, comebacki, Pojedynki (K7), Joker i „roz
 - Dynamiczna lista grup („wszystkie grupy stałe”) [O-12].
 - Kontekst rekordu (data, miejsce) przy max / min [O-11].
 
-## 16. Pytania otwarte
+## 16. Pytania z kroku 6-0 (rozstrzygnięte – K9)
 
-Wszystko, co w kodzie silnika jest niejasne albo koliduje z decyzjami z kroku 6-0. Niczego nie rozstrzygałem po cichu; przy każdym
-pytaniu jest propozycja (nie decyzja). Odpowiedzi i zmiany – wpiszemy do rejestru (rozdz. 3).
+Wszystko, co w kodzie silnika było niejasne albo kolidowało z decyzjami z kroku 6-0. **Właściciel przyjął wszystkie propozycje** (K9) –
+„*Propozycja*” niżej to obowiązująca zasada. Dwa podpytania bez propozycji rozstrzygnięto w 6-1 najprostszą drogą: O-5 – bez „minimum
+jednostek” (nie dodajemy); O-14 – „karta czy formularz” zostaje do kroku 6-4. Nowe pytania: rozdz. 17.
 
 **O-1. Silnik a „ten sam silnik”.** `policzStatystyki` liczy stałą listę statystyk; nie przyjmuje definicji. `opisy.ts` (`OpisStatystyki.wartosc`,
 `porownywane`, `wyroznienia`, `pozycjePrzyStatystyce`) jest związany z typem `StatystykiGracza`. Okno „ostatnie N” istnieje tylko wewnątrz
@@ -482,3 +504,12 @@ i uwagi „Etap 6: przy filtrze okresu trzeba zdecydować, co z passami” – t
 **O-16. Wejście do kreatora i nawigacja (krok 6-2).** Skąd otwiera się Kreator (link na pulpicie WYNIKI, osobny przycisk na ekranie głównym)? `CLAUDE.md`: „Widoki
 przełącza `widok` w `App.tsx` – przed zmianą nawigacji pytaj”. Czy kreator jest podekranem WYNIKÓW (stan w `StanWynikow`), czy osobnym widokiem, i czy ma pasek
 WRÓĆ DO GRY? *Propozycja:* podekran WYNIKÓW (link obok Pojedynków), bez zmian w `App.tsx` poza stanem Wyników; pytanie wróci w kroku 6-2.
+
+## 17. Pytania otwarte (po kroku 6-1)
+
+**O-17. Gracz w składzie bez rund przesuwa pozycje innych.** `przygotujGry` daje takiemu graczowi sumę 0 w `gra.sumy`, więc `gra.miejsca`
+liczy go przy pozycjach. Sam nie dostaje pozycji (`pozycjaWGrze` → `null`), ale inni mogą przez niego stracić „ostatnią” pozycję albo spaść
+o jedno miejsce (w teście: gra z sumami −30 i −10 i graczem bez rund – gracz z −10 jest 2. z 3, nie ostatni). To zachowanie silnika WYNIKÓW
+sprzed etapu 6; kreator je dziedziczy (parytet). W poprawnych danych nie występuje (aplikacja nie kończy gry bez rund, a runda wymaga wyniku
+każdego gracza). *Propozycja:* zostawić; ewentualna poprawka w silniku (pozycje tylko wśród graczy z rundami) – osobnym krokiem, bo zmienia
+liczby WYNIKÓW na niespójnych danych.

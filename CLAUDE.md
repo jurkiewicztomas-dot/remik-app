@@ -58,7 +58,8 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   miejsca, ID, scalanie importu, lista gier, zakładanie gry, wpis rundy) + testy `*.test.ts`.
 - `src/model/statystyki/` – silnik statystyk bez Reacta (`zbiorGier.ts`: gry do statystyk i filtr,
   `silnik.ts`: `policzStatystyki`, `skrot.ts`: remis „+N”, `forma.ts`: forma z 3 gier i trend, `rozdawanie.ts`: „gdy rozdawał”, `comeback.ts`: comebacki, `pojedynki.ts`: bilans każdy z każdym, `pulpit.ts`: dane kafelków pulpitu i karty „Tempo gry”, `zakres.ts`: chipy grup, linia o zbiorze i losowanie ciekawostki, `rekordyGier.ts`: rekordy jednej gry (w tym długość), `ogolne.ts`: rekordy, skrajności i passy zakładki OGÓLNE, `lokale.ts`: lokale filtra „Miejsce”, `opisy.ts`: opisy statystyk i wyróżnienia, `karty.ts`: teksty o graczu,
-  `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów).
+  `tabela.ts`: tabela porównawcza, `daneTestowe.ts`: fikcyjne gry do testów; kreator – etap 6: `definicja.ts`: typy, walidator, odczyt z `meta`,
+  podpowiedź kierunku, `definicje.ts`: `policzDefinicje`).
 - `src/model/czasGry.ts` – czas gry i rund (`czasyGry`, `formatCzasu`, `zapisyRund`), czysta logika etapu 4i; `src/model/statystyki/czasy.ts` –
   rekordy najdłuższej/najkrótszej gry i rundy oraz średnia i mediana dla zbioru gier (`czasyZbioru`); `przygotujGry` dodaje do gry
   `czasGry`, a do rundy `czas`.
@@ -328,7 +329,8 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
   Karcie gracza. Remisy osobno; poniżej 5 wspólnych gier szaro na końcu (`docs/statystyki.md`, rozdz. 6).
 - Jeden silnik `policzStatystyki(gry)` w `src/model/statystyki/silnik.ts` (bez Reacta – baza pod kreator
   w etapie 6). Widoki różnią się TYLKO zbiorem gier: `filtrujGry(przygotujGry(dane), filtr)`
-  – od 4P-1 filtr to `{ grupaIds?, lokalizacjaId? }` (brak `grupaIds` = wszystkie, pusta lista = brak gier).
+  – od 4P-1 filtr to `{ grupaIds?, lokalizacjaId? }` (brak `grupaIds` = wszystkie, pusta lista = brak gier); od 6-1 także `lokalizacjaIds`
+  i `okres` (używa ich tylko kreator).
 - Definicje w skrócie: liczą się tylko gry zakończone i nieusunięte rundy; gry gracza = gry, w których jest
   w `gra_gracze`, rundy = jego wiersze `rundy_wyniki`; pozycja w rankingu = średnia na rundę rosnąco, remis
   1, 1, 3, 4 (we wszystkich widokach); cztery udziały sposobów = 100%, „wygrana” (super win + win) osobno;
@@ -498,8 +500,8 @@ Decyzje właściciela z 16.12.2026. Plan krok po kroku i rejestr decyzji: [`docs
 
 ## Kreator statystyk (etap 6)
 
-Pełny projekt, format JSON, przykłady i pytania otwarte: [`docs/kreator.md`](docs/kreator.md). Krok 6-0 (sama dokumentacja) ✅ – kodu jeszcze
-nie ma, wersja zostaje 0.19.0. Praca na branchu `etap-6-kreator`; `main` = publikacja.
+Pełny projekt, format JSON, przykłady i pytania otwarte: [`docs/kreator.md`](docs/kreator.md). Krok 6-0 (dokumentacja) ✅, krok 6-1 (silnik)
+✅ – bez zmian widocznych, wersja zostaje 0.19.0. Praca na branchu `etap-6-kreator`; `main` = publikacja.
 
 - **Cel:** użytkownik definiuje własną statystykę w formularzu; definicja to JSON, przeliczany na żywo na tych samych klockach co WYNIKI
   (`przygotujGry`, `filtrujGry`, `pozycjaWGrze`, `porownajChronologicznie`, `progPorownan`). **Kryterium:** definicja „wygrane rundy
@@ -512,17 +514,24 @@ nie ma, wersja zostaje 0.19.0. Praca na branchu `etap-6-kreator`; `main` = publi
 - **Passy** tylko gdy filtr nie rozrywa ciągłości gier: dozwolone grupa, okres, ostatnie N (okres i N tną passę na granicach); przy filtrze
   lokalizacji metryka passa niedostępna (wyszarzona z wyjaśnieniem).
 - **Partyjka:** filtr grup pokazuje grupy stałe i partyjki; partyjkę wybiera się tylko samą (jak chipy w WYNIKACH).
-- **Grupowanie:** gracz / lokalizacja / rok, opcjonalnie drugi poziom (np. gracz × rok = „Wyniki w podziale na rok”). Zasady bez gracza
-  w grupowaniu – tylko **propozycja do zatwierdzenia** (`docs/kreator.md`, rozdz. 9).
+- **Grupowanie:** gracz / lokalizacja / rok, opcjonalnie drugi poziom (np. gracz × rok = „Wyniki w podziale na rok”); próg porównań w obrębie
+  wycinka (np. roku). Bez gracza w grupowaniu: jednostką jest wiersz gracza, `liczba` bez warunku liczy unikalne gry / rundy, pozycja i passa
+  niedostępne, filtr graczy zawęża jednostki (wyjątek od zasady „tylko wiersze”) – `docs/kreator.md`, rozdz. 9.
+- **Propozycje O-1…O-16** z kroku 6-0 przyjęte (decyzja K9, `docs/kreator.md`, rozdz. 3 i 16). Nowe pytanie O-17 (gracz w składzie bez rund
+  przesuwa pozycje innych – zachowanie silnika sprzed etapu 6) – rozdz. 17.
 - **Format i progi** jak w `docs/statystyki.md` (przecinek, minus „−”, 1 miejsce po przecinku, „—”, próg porównań 20% rund najaktywniejszego gracza);
   kierunek wybiera użytkownik (z podpowiedzią).
 - **Poza kreatorem (wbudowane):** Pojedynki, rekordy jednej gry (z datą i miejscem), comebacki; Pojedynki w kreatorze = lista życzeń.
 - **Zapis:** IndexedDB, `meta`, klucz `statystykiWlasne` (tablica definicji, `wersja: 1`); baza zostaje w wersji 1. Od etapu 7 definicje wchodzą do
   „Pobierz kopię”; synchronizacja z arkuszem = lista życzeń. Filtr okresu tylko w kreatorze (bez pigułki w WYNIKACH przed 1.0).
-- Testy kreatora WYŁĄCZNIE na danych fikcyjnych (jak testy statystyk).
-- Kroki: 6-0 dokumentacja ✅; 6-1 silnik (definicja → filtr z okresem → wynik, testy); 6-2 formularz z podglądem na żywo (nawigacja – pytać);
+- **Kod (6-1):** `src/model/statystyki/definicja.ts` (typy, `bledyDefinicji` z polem i komunikatem, `podpowiedzKierunku`, `sprawdzOdwolania`,
+  `odczytajDefinicjeZMeta`) i `definicje.ts` (`zbiorGierDefinicji`, `policzDefinicje`). Wspólne z WYNIKAMI: `filtrujGry` (pola `lokalizacjaIds`,
+  `okres`), `ostatnieGry` (też w `policzForme`), `liczPasse`, `wyroznieniaWartosci` / `pozycjeWartosci` (`opisy.ts`). Przedrostek ID `sd_`.
+- Testy kreatora WYŁĄCZNIE na danych fikcyjnych (jak testy statystyk); `definicje.test.ts` pilnuje kryterium etapu i parytetu z silnikiem
+  (każda statystyka liczbowa gracza wyrażalna w kreatorze musi dawać tę samą liczbę co `policzStatystyki`).
+- Kroki: 6-0 dokumentacja ✅; 6-1 silnik ✅ (definicja → filtr z okresem → wynik, testy); 6-2 formularz z podglądem na żywo (nawigacja – pytać);
   6-3 zapis jako karty, edycja, usuwanie; 6-4 grupowanie rok / lokalizacja i szablon „Wyniki w podziale na rok”; 6-5 zamknięcie.
-  Każdy krok zlecany osobno, po „OK” właściciela. Otwarte pytania (O-1…O-16) czekają na odpowiedzi w `docs/kreator.md`, rozdz. 16.
+  Każdy krok zlecany osobno, po „OK” właściciela.
 
 ## BEZPIECZEŃSTWO (repo jest publiczne)
 
@@ -561,7 +570,7 @@ nie ma, wersja zostaje 0.19.0. Praca na branchu `etap-6-kreator`; `main` = publi
    (definicje: rozdział „Czas gry i czas rundy”).
 5. **PARTYJKA** ✅ (0.19.0; 16.12.2026; zastępuje dawny etap „Zarządzanie grupami” i „Szybką grę”) – gry ze znajomymi spoza
    grup, wyniki i statystyki tylko dla nich; „+ Nowa grupa stała”. Rozdział „Partyjka (etap 5)”, kroki 5-0…5-4.
-6. **Kreator statystyk** (w tym filtr po okresie) – w toku: 6-0 dokumentacja ✅ (0.19.0, bez kodu), 6-1…6-5 do zrobienia.
+6. **Kreator statystyk** (w tym filtr po okresie) – w toku: 6-0 dokumentacja ✅, 6-1 silnik ✅ (oba bez zmian widocznych, 0.19.0), 6-2…6-5 do zrobienia.
    Rozdział „Kreator statystyk (etap 6)”, `docs/kreator.md`.
 7. Wersja 1.0 (dawny etap 8): dopieszczenie, „Pobierz kopię”, poprawki wyglądu, Ustawienia w nowym stylu;
    wykresy opcjonalnie na końcu

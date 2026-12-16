@@ -22,7 +22,8 @@ który do niej trafia. Jak w Excelu: formuła jest jedna, zmienia się zakres
 DaneRemika ──przygotujGry──▶ gry do statystyk ──filtrujGry(filtr)──▶ wycinek ──policzStatystyki──▶ wynik
 ```
 
-Filtr (od kroku 4P-1): `{ grupaIds?: string[], lokalizacjaId?: string | null }`.
+Filtr (od kroku 4P-1): `{ grupaIds?: string[], lokalizacjaId?: string | null }`. Od kroku 6-1 dodatkowo `lokalizacjaIds` (lista miejsc,
+`null` = bez miejsca) i `okres` (rok / miesiąc / od–do po `gra.data`) – używa ich tylko kreator ([`kreator.md`](kreator.md)).
 
 | Wybór na ekranie | Filtr (zbiór gier) |
 |---|---|
@@ -37,7 +38,7 @@ Kod (bez Reacta – na nim stoi kreator statystyk, etap 6, [`kreator.md`](kreato
 
 | Plik | Co robi |
 |---|---|
-| `src/model/statystyki/zbiorGier.ts` | `przygotujGry` (gry do statystyk), `filtrujGry` (filtr), `pozycjaWGrze`, `porownajChronologicznie` |
+| `src/model/statystyki/zbiorGier.ts` | `przygotujGry` (gry do statystyk), `filtrujGry` (filtr), `wOkresie`, `ostatnieGry` (okno N gier – forma i kreator), `pozycjaWGrze`, `porownajChronologicznie` |
 | `src/model/statystyki/silnik.ts` | `policzStatystyki(gry)` → `{ gier, rund, gracze[], rekordyGier, comebacki[] }` |
 | `src/model/statystyki/rekordyGier.ts` | rekordy jednej gry: udziały (od 5 rund), różnice punktów, długość gry |
 | `src/model/statystyki/skrot.ts` | `skroc` – remis „do 3, potem +N” |
@@ -51,6 +52,7 @@ Kod (bez Reacta – na nim stoi kreator statystyk, etap 6, [`kreator.md`](kreato
 | `src/model/statystyki/karty.ts` | `kartyGraczy` – teksty o graczu na ekran |
 | `src/model/statystyki/tabela.ts` | `tabelaGraczy` – wiersze i komórki tabeli porównawczej |
 | `src/model/statystyki/ogolne.ts` | `zestawienieOgolne` – rekordy, „najwięcej / najmniej” i passy ekranu Rekordy i passy |
+| `src/model/statystyki/definicja.ts`, `definicje.ts` | kreator (etap 6): definicja, walidator, `policzDefinicje` – [`kreator.md`](kreator.md), rozdz. 12 |
 | `src/model/statystyki/daneTestowe.ts` | budowanie fikcyjnych gier do testów |
 | `*.test.ts` obok | testy z ręcznie policzonymi wynikami |
 

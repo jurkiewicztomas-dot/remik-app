@@ -135,18 +135,55 @@ export function pozycjaWGrze(gra: GraDoStatystyk, graczId: string): LokataWGrze 
 }
 
 /**
+ * Okres po dacie gry (`gra.data`, RRRR-MM-DD – data lokalna założenia gry), końce włącznie (docs/kreator.md, rozdz. 6).
+ * Zakres: co najmniej jeden z końców; brak końca = bez ograniczenia z tej strony.
+ */
+export type Okres =
+  | { rodzaj: 'rok'; rok: number }
+  | { rodzaj: 'miesiac'; rok: number; miesiac: number }
+  | { rodzaj: 'zakres'; od?: string; do?: string }
+
+/** Czy data gry (RRRR-MM-DD) mieści się w okresie. Daty w tym formacie porównujemy jak teksty. */
+export function wOkresie(data: string, okres: Okres): boolean {
+  switch (okres.rodzaj) {
+    case 'rok':
+      return data.slice(0, 4) === String(okres.rok).padStart(4, '0')
+    case 'miesiac':
+      return data.slice(0, 7) === `${String(okres.rok).padStart(4, '0')}-${String(okres.miesiac).padStart(2, '0')}`
+    case 'zakres':
+      return (okres.od === undefined || data >= okres.od) && (okres.do === undefined || data <= okres.do)
+  }
+}
+
+/**
  * Filtr zbioru gier – jak zakres w formule. Pole pominięte (undefined) = bez ograniczenia.
  * `grupaIds: []` = brak gier. `lokalizacjaId: null` = gry bez zapisanego miejsca rozgrywek.
+ * `lokalizacjaIds` (kreator, etap 6): gra z jednym z miejsc z listy; `null` w liście = gry bez miejsca.
+ * `okres` (kreator): po dacie gry.
  */
 export interface FiltrGier {
   grupaIds?: string[]
   lokalizacjaId?: string | null
+  lokalizacjaIds?: (string | null)[]
+  okres?: Okres
 }
 
 export function filtrujGry(gry: GraDoStatystyk[], filtr: FiltrGier): GraDoStatystyk[] {
   return gry.filter(
     (g) =>
       (filtr.grupaIds === undefined || filtr.grupaIds.includes(g.grupaId)) &&
-      (filtr.lokalizacjaId === undefined || g.lokalizacjaId === filtr.lokalizacjaId),
+      (filtr.lokalizacjaId === undefined || g.lokalizacjaId === filtr.lokalizacjaId) &&
+      (filtr.lokalizacjaIds === undefined || filtr.lokalizacjaIds.includes(g.lokalizacjaId)) &&
+      (filtr.okres === undefined || wOkresie(g.data, filtr.okres)),
   )
+}
+
+/**
+ * N najnowszych gier zbioru (data, `utworzono`, ID), chronologicznie od najstarszej. Okno wspólne dla wszystkich
+ * graczy – z tej samej funkcji korzysta forma z 3 gier (forma.ts) i filtr „ostatnie N” kreatora, więc kafelek
+ * „Wygrane rundy z 3 ostatnich gier” i własna statystyka zawsze biorą te same gry. Mniej gier niż N → wszystkie.
+ */
+export function ostatnieGry(gry: GraDoStatystyk[], n: number): GraDoStatystyk[] {
+  const chronologicznie = [...gry].sort(porownajChronologicznie)
+  return chronologicznie.slice(Math.max(0, chronologicznie.length - n))
 }

@@ -187,28 +187,51 @@ export function porownywane(gracze: StatystykiGracza[], o: OpisStatystyki): { gr
     })
 }
 
+/** Wartość jednego wiersza do porównań – gracz albo (w kreatorze) miejsce czy rok; `klucz` je rozróżnia */
+export interface WartoscDoPorownania {
+  klucz: string
+  wartosc: number
+}
+
+/**
+ * Wyróżnienia wśród podanych wartości (już tylko porównywane): klucz → najlepszy / najgorszy. Gdy wartości są mniej niż dwie,
+ * wszystkie równe albo kierunek neutralny – brak wyróżnień. Remis → wyróżnieni wszyscy. Wspólne dla WYNIKÓW i kreatora.
+ */
+export function wyroznieniaWartosci(wartosci: WartoscDoPorownania[], kierunek: Kierunek): Map<string, Wyroznienie> {
+  const wynik = new Map<string, Wyroznienie>()
+  if (kierunek === 'neutralny' || wartosci.length < 2) return wynik
+
+  const min = Math.min(...wartosci.map((w) => w.wartosc))
+  const max = Math.max(...wartosci.map((w) => w.wartosc))
+  if (min === max) return wynik
+
+  const [najlepsza, najgorsza] = kierunek === 'mniej_lepiej' ? [min, max] : [max, min]
+  for (const w of wartosci) {
+    if (w.wartosc === najlepsza) wynik.set(w.klucz, 'najlepszy')
+    else if (w.wartosc === najgorsza) wynik.set(w.klucz, 'najgorszy')
+  }
+  return wynik
+}
+
+/** Pozycje „k z n” wśród podanych wartości według kierunku, remis „1, 1, 3”; neutralny → brak. Wspólne dla WYNIKÓW i kreatora. */
+export function pozycjeWartosci(wartosci: WartoscDoPorownania[], kierunek: Kierunek): Map<string, PozycjaPrzyStatystyce> {
+  if (kierunek === 'neutralny') return new Map()
+  // `miejsca` daje ranking rosnący „1, 1, 3”; przy „więcej lepiej” odwracamy znak
+  const znak = kierunek === 'mniej_lepiej' ? 1 : -1
+  const ranking = miejsca(new Map(wartosci.map((w) => [w.klucz, znak * w.wartosc])))
+  return new Map([...ranking].map(([klucz, pozycja]) => [klucz, { pozycja, z: wartosci.length }]))
+}
+
+const doPorownania = (gracze: StatystykiGracza[], o: OpisStatystyki): WartoscDoPorownania[] =>
+  porownywane(gracze, o).map((w) => ({ klucz: w.graczId, wartosc: w.wartosc }))
+
 /**
  * Wyróżnienia w jednym wierszu: graczId → najlepszy / najgorszy. Porównujemy tylko graczy porównywalnych
  * (szara kolumna nigdy nie ma wyróżnień, także w Jokerze), gdy jest ich co najmniej dwóch z wartością
  * i nie mają wszyscy tej samej. Remis → wyróżnieni wszyscy.
  */
 export function wyroznienia(gracze: StatystykiGracza[], o: OpisStatystyki): Map<string, Wyroznienie> {
-  const wynik = new Map<string, Wyroznienie>()
-  if (o.kierunek === 'neutralny') return wynik
-
-  const wartosci = porownywane(gracze, o)
-  if (wartosci.length < 2) return wynik
-
-  const min = Math.min(...wartosci.map((w) => w.wartosc))
-  const max = Math.max(...wartosci.map((w) => w.wartosc))
-  if (min === max) return wynik
-
-  const [najlepsza, najgorsza] = o.kierunek === 'mniej_lepiej' ? [min, max] : [max, min]
-  for (const w of wartosci) {
-    if (w.wartosc === najlepsza) wynik.set(w.graczId, 'najlepszy')
-    else if (w.wartosc === najgorsza) wynik.set(w.graczId, 'najgorszy')
-  }
-  return wynik
+  return wyroznieniaWartosci(doPorownania(gracze, o), o.kierunek)
 }
 
 /**
@@ -216,10 +239,5 @@ export function wyroznienia(gracze: StatystykiGracza[], o: OpisStatystyki): Map<
  * neutralna, gracz poniżej progu albo bez danych). Kto się porównuje, rozstrzyga `porownywane`.
  */
 export function pozycjePrzyStatystyce(gracze: StatystykiGracza[], o: OpisStatystyki): Map<string, PozycjaPrzyStatystyce> {
-  if (o.kierunek === 'neutralny') return new Map()
-  const wartosci = porownywane(gracze, o)
-  // `miejsca` daje ranking rosnący „1, 1, 3”; przy „więcej lepiej” odwracamy znak
-  const znak = o.kierunek === 'mniej_lepiej' ? 1 : -1
-  const ranking = miejsca(new Map(wartosci.map((w) => [w.graczId, znak * w.wartosc])))
-  return new Map([...ranking].map(([graczId, pozycja]) => [graczId, { pozycja, z: wartosci.length }]))
+  return pozycjeWartosci(doPorownania(gracze, o), o.kierunek)
 }

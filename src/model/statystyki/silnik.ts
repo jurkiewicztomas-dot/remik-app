@@ -159,7 +159,7 @@ interface Licznik {
   losowal: number
   wylosowal: number
   pozycje: Record<RodzajPozycji, { gra: GraDoStatystyk; pozycja: number }[]>
-  passy: Record<RodzajPassy, { biezaca: Passa | null; najdluzsza: Passa | null }>
+  passy: Record<RodzajPassy, StanPassy>
 }
 
 const nowyLicznik = (): Licznik => ({
@@ -180,8 +180,17 @@ const nowyLicznik = (): Licznik => ({
   passy: Object.fromEntries(PASSY.map((p) => [p, { biezaca: null, najdluzsza: null }])) as Licznik['passy'],
 })
 
-/** Kolejna runda albo gra gracza: wydłuża passę albo ją przerywa. Wywoływane chronologicznie. */
-function liczPasse(stan: Licznik['passy'][RodzajPassy], trwa: boolean, data: string) {
+/** Stan liczenia jednej passy: trwająca seria i najdłuższa dotąd */
+export interface StanPassy {
+  biezaca: Passa | null
+  najdluzsza: Passa | null
+}
+
+/**
+ * Kolejna runda albo gra gracza: wydłuża passę albo ją przerywa. Wywoływane chronologicznie. Wspólne dla silnika
+ * i kreatora (definicje.ts) – ta sama reguła remisu długości (najnowsza passa).
+ */
+export function liczPasse(stan: StanPassy, trwa: boolean, data: string) {
   if (!trwa) {
     stan.biezaca = null
     return

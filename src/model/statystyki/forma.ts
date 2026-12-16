@@ -1,6 +1,6 @@
 // Forma z ostatnich N gier zbioru (docs/statystyki.md, rozdz. 3). Okno jest wspólne dla wszystkich graczy:
 // to N ostatnich gier zbioru, a nie N ostatnich gier każdego gracza.
-import { porownajChronologicznie, pozycjaWGrze } from './zbiorGier.ts'
+import { ostatnieGry, pozycjaWGrze } from './zbiorGier.ts'
 import type { GraDoStatystyk, LokataWGrze } from './zbiorGier.ts'
 
 export const OKNO_FORMY = 3
@@ -57,8 +57,7 @@ export function policzTrend(pozycje: number[]): Trend | null {
 }
 
 export function policzForme(gry: GraDoStatystyk[], n: number = OKNO_FORMY): Forma {
-  const chronologicznie = [...gry].sort(porownajChronologicznie)
-  const okno = chronologicznie.slice(Math.max(0, chronologicznie.length - n))
+  const okno = ostatnieGry(gry, n)
 
   const forma = (graczId: string): FormaGracza => {
     const pozycje = okno.map((g) => pozycjaWGrze(g, graczId))
@@ -88,7 +87,7 @@ export function policzForme(gry: GraDoStatystyk[], n: number = OKNO_FORMY): Form
     }
   }
 
-  const wszyscy = new Set(chronologicznie.flatMap((g) => g.gracze))
+  const wszyscy = new Set(gry.flatMap((g) => g.gracze))
   return {
     gry: okno.map((g) => ({ graId: g.id, data: g.data })),
     gracze: new Map([...wszyscy].map((id) => [id, forma(id)])),
