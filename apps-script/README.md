@@ -469,3 +469,36 @@ zmiana to jedna linijka w liście pól tabeli `gry`.
    **gry** w wierszu tej gry kolumna **zakonczono** ma czas zakończenia (UTC, np. `2026-12-16T19:42:10.000Z`).
    Dla starszych gier z aplikacji kolumna wypełni się po pierwszym starcie nowej wersji aplikacji (kopia czasu `zmieniono`).
 
+
+## K. Kolumna `typ` w zakładce `grupy` (etap 5-1, PARTYJKA)
+
+Partyjka to grupa z polem `typ` (`partyjka`; grupy stałe zostają z pustą komórką). Kolumna powstaje w arkuszu sama przy
+pierwszym zapisie partyjki, więc **aplikacja działa także bez tego wdrożenia** – ale nowy kod skryptu (`TABELE.grupy` ma `typ`)
+ustawia kolumnę na stałe, a `przygotuj` dopisuje ją od razu. **Najpierw arkusz TEST, właściwy arkusz „Remik” dopiero po
+potwierdzeniu.** Zawsze ten sam plik `remik-api.gs`; zmiana to jedna linijka w liście pól tabeli `grupy`.
+
+### K1. Arkusz TEST
+
+1. **Nowy kod:** w arkuszu TEST → **Rozszerzenia → Apps Script** → **Kod.gs** → **Ctrl+A**, **Delete**, wklej całą zawartość
+   `apps-script/remik-api.gs` (z repo, po wypchnięciu zmian z kroku 5-1) → **Ctrl+S** (kropka przy nazwie pliku znika).
+2. **Kolumna:** z listy funkcji nad kodem wybierz **przygotuj** → **Uruchom**. W Dzienniku wykonywania: „Klucz już
+   istniał – zostaje bez zmian.” i „Arkusz: … – zakładki gotowe.” (klucz zostaje ten sam). W zakładce **grupy** na końcu
+   nagłówków (wiersz 1) pojawia się **typ**; istniejące grupy mają w niej pustą komórkę – to znaczy „grupa stała”. Nic
+   innego się nie zmienia.
+3. **Nowa wersja wdrożenia:** **Wdróż → Zarządzaj wdrożeniami** → ołówek (**Edytuj**) → **Wersja → Nowa wersja** →
+   **Wdróż** → **Gotowe**. Adres się nie zmienia (nie wybieraj „Nowe wdrożenie”).
+4. **Sprawdzenie:** w aplikacji z adresem i kluczem TEST (`npm run dev`) w Ustawieniach **Sprawdź połączenie** → „Połączono
+   z arkuszem „Remik TEST””. Wykonaj **Pobierz z arkusza** – bez błędów, grupy i gry bez zmian. (Partyjkę założysz dopiero po
+   kroku 5-2; wtedy w zakładce **grupy** jej wiersz ma w kolumnie **typ** wartość `partyjka`.)
+
+### K2. Arkusz „Remik”
+
+Po potwierdzeniu, że K1 przeszło: te same cztery kroki w arkuszu **Remik** (kod wklejasz do projektu Apps Script tego
+arkusza, a w kroku 4 sprawdzasz połączenie na iPhonie: Ustawienia → **Sprawdź połączenie**). Kopie zapasowe (`remik-kopie.gs`)
+nie wymagają zmian.
+
+### Gdyby coś poszło nie tak
+
+Stary kod skryptu też działa: nieznana kolumna zostanie dołożona przy pierwszym zapisie, a nowa aplikacja czyta pustą kolumnę
+`typ` jako grupę stałą. Wiersz z inną wartością niż `stala` / `partyjka` (np. literówka wpisana ręcznie) aplikacja odrzuca
+i zgłasza przy pobieraniu – popraw komórkę w arkuszu.

@@ -73,7 +73,10 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
   ekran Porównanie; `src/KartaGracza.tsx` – Karta gracza;
   `src/Pojedynki.tsx` – ekran Pojedynki, `src/ListaRywali.tsx` – bilans z rywalami (Pojedynki i Karta); `src/SzczegolyStatystyki.tsx` – okno szczegółów
   rekordu, passy i gier na pozycji (wspólne dla obu); `src/KropkiFormy.tsx` – kropki formy; `src/Ogolne.tsx` – ekran Rekordy i passy.
-- `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`).
+- `src/NowaGra.tsx` – ekran zakładania gry (logika: `src/model/nowaGra.ts`; od 5-1 oferuje tylko grupy stałe i graczy bez
+  znajomych z partyjek).
+- `src/model/partyjka.ts` – etap 5: rodzaj grupy (`typGrupy`, `grupyStale`, `partyjki`), `graczeDoWyboru`, domyślna grupa stała,
+  tryb startowy, nazwa partyjki (testy `partyjka.test.ts`, regresja statystyk `statystyki/partyjkaStatystyki.test.ts`).
 - `src/EkranGry.tsx` – ekran gry: wpis i poprawka rundy, cofnięcie, koniec / wznowienie, usunięcie
   (logika: `src/model/wpisRundy.ts`, `src/model/zmianyGry.ts`).
 - `src/Ustawienia.tsx` – ekran ustawień (adres API, klucz, „Sprawdź połączenie”).
@@ -477,7 +480,7 @@ Decyzje właściciela z 16.12.2026. Plan krok po kroku i rejestr decyzji: [`docs
 - **HISTORIA:** „Wszystkie” obejmuje też partyjki; filtr ma osobną sekcję „Partyjki”.
 - **Udostępnij wynik** (Web Share API, bez obsługi – schowek; działa offline): zakończona gra partyjki i pulpit WYNIKI przy
   wybranej partyjce (nazwa, okres, miejsce, ranking łączny, wyniki kolejnych gier).
-- **Kroki** (po każdym commit, push po zgodzie): 5-0 dokumentacja ✅; 5-1 model, API, filtry, testy; 5-2 NOWA GRA;
+- **Kroki** (po każdym commit, push po zgodzie): 5-0 dokumentacja ✅; 5-1 model, API, filtry, testy ✅ (wdrożenie skryptu: `apps-script/README.md`, sekcja K); 5-2 NOWA GRA;
   5-3 WYNIKI, HISTORIA, Udostępnij; 5-4 „+ Nowa grupa stała” i zamknięcie (0.19.0).
   Kryterium: partyjka z 2 grami i nowymi graczami → łączne WYNIKI, udostępniony tekst, statystyki grup stałych bez zmian,
   znajomi niewidoczni przy zakładaniu gry grupy stałej.

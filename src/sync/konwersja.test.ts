@@ -112,3 +112,26 @@ describe('wierszNaRekord – gry.zakonczono (krok 4i)', () => {
     expect(zakonczono({ ...wiersz, zakonczono: 'wczoraj wieczorem' })).toBeNull()
   })
 })
+
+describe('wierszNaRekord – grupy.typ (etap 5, partyjka)', () => {
+  const wiersz = jakWArkuszu(PRZYKLADY.grupy[0])
+  const odczyt = (w: Record<string, string>) => wierszNaRekord('grupy', w)
+
+  it('brak kolumny albo pusta komórka (wiersze sprzed etapu 5) = grupa stała: pole `typ` pominięte', () => {
+    const { typ: _brak, ...bezKolumny } = wiersz
+    expect(odczyt(bezKolumny)).toEqual({ rekord: PRZYKLADY.grupy[0] })
+    const wynik = odczyt({ ...wiersz, typ: '' })
+    expect(wynik).toEqual({ rekord: PRZYKLADY.grupy[0] })
+    expect('rekord' in wynik && 'typ' in wynik.rekord).toBe(false)
+  })
+
+  it('stala i partyjka wchodzą bez zmian', () => {
+    expect(odczyt({ ...wiersz, typ: 'stala' })).toMatchObject({ rekord: { typ: 'stala' } })
+    expect(odczyt({ ...wiersz, typ: 'partyjka' })).toMatchObject({ rekord: { typ: 'partyjka' } })
+  })
+
+  it('nieznana wartość = odrzucony wiersz (partyjka nie może po cichu stać się grupą stałą)', () => {
+    const wynik = odczyt({ ...wiersz, typ: 'Partyjka' })
+    expect('blad' in wynik && wynik.blad).toMatch(/typ.*stala.*partyjka/)
+  })
+})

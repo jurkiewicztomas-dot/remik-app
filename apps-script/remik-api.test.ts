@@ -823,3 +823,58 @@ describe('zasady kodu', () => {
     expect(KOD).not.toMatch(/\.(clear|clearContent|clearContents|clearFormat|deleteRows?|deleteColumns?|deleteSheet|removeRows?)\(/)
   })
 })
+
+describe('grupy.typ (etap 5, partyjka) – stare arkusze i stare wersje aplikacji', () => {
+  const NAGLOWKI_STARE = ['id', 'nazwa', 'progi', 'utworzono', 'zmieniono', 'usunieto']
+  const PROGI = { superWin: -100, win: -50, wyjscieOd: 2, wyjscieDo: 80, bezWyjsciaOd: 81, bezWyjsciaDo: 300 }
+  const grupa = (id: string, zmieniono: string, dodatkowe: Record<string, unknown> = {}) => ({
+    id, nazwa: 'Paczka A', progi: PROGI, utworzono: T0, zmieniono, usunieto: false, ...dodatkowe,
+  })
+  const arkuszGrup = () => s.arkusze.get('grupy') as AtrapaArkusza
+  /** Arkusz „sprzed etapu 5”: zakładka grupy bez kolumny typ, z jedną grupą stałą */
+  function arkuszSprzedEtapu5() {
+    const a = arkuszGrup()
+    a.komorki.clear()
+    NAGLOWKI_STARE.forEach((h, j) => a.komorki.set(`1,${j + 1}`, h))
+    a.dopisz({ id: 'gr_stala', nazwa: 'Paczka A', progi: JSON.stringify(PROGI), utworzono: T0, zmieniono: T0, usunieto: 'FALSE' })
+    return a
+  }
+
+  it('nowy arkusz ma kolumnę typ w zakładce grupy', () => {
+    expect(arkuszGrup().naglowki()).toEqual(['id', 'nazwa', 'progi', 'typ', 'utworzono', 'zmieniono', 'usunieto'])
+  })
+
+  it('przygotuj() dopisuje typ na końcu starego arkusza i nie rusza istniejących grup', () => {
+    const a = arkuszSprzedEtapu5()
+    const przed = a.wiersze()
+    s.vmApi.przygotuj()
+    expect(a.naglowki()).toEqual([...NAGLOWKI_STARE, 'typ'])
+    expect(a.wiersze()).toEqual(przed.map((w) => ({ ...w, typ: '' })))
+  })
+
+  it('bez ponownego wdrożenia: zapis partyjki sam dokłada kolumnę, grupa stała zostaje bez typu', () => {
+    const a = arkuszSprzedEtapu5()
+    const o = wyslij([{ seq: 1, tabela: 'grupy', rekord: grupa('gr_partyjka', '2026-12-02T12:00:00.000Z', { typ: 'partyjka' }) }])
+    expect(o.wyniki).toEqual([{ seq: 1, wynik: 'przyjety' }])
+    expect(a.naglowki().at(-1)).toBe('typ')
+    const wiersze = a.wiersze()
+    expect(wiersze.find((w) => w.id === 'gr_stala')?.typ).toBe('')
+    expect(wiersze.find((w) => w.id === 'gr_partyjka')?.typ).toBe('partyjka')
+  })
+
+  it('pobierz zwraca typ; wiersz bez typu odczytuje się jako grupa stała', () => {
+    arkuszSprzedEtapu5()
+    wyslij([{ seq: 1, tabela: 'grupy', rekord: grupa('gr_partyjka', '2026-12-02T12:00:00.000Z', { typ: 'partyjka' }) }])
+    const dane = (wyslij(null, 'pobierz').dane as NonNullable<Odp['dane']>).grupy
+    const odczytane = Object.fromEntries(dane.map((w) => [w.id, wierszNaRekord('grupy', w)]))
+    expect(odczytane.gr_partyjka).toMatchObject({ rekord: { typ: 'partyjka' } })
+    expect('rekord' in odczytane.gr_stala && 'typ' in odczytane.gr_stala.rekord).toBe(false)
+  })
+
+  it('stary klient (rekord grupy bez pola typ) nie kasuje typu zapisanego w arkuszu', () => {
+    wyslij([{ seq: 1, tabela: 'grupy', rekord: grupa('gr_partyjka', '2026-12-02T12:00:00.000Z', { typ: 'partyjka' }) }])
+    wyslij([{ seq: 2, tabela: 'grupy', rekord: grupa('gr_partyjka', '2026-12-03T12:00:00.000Z', { nazwa: 'Wakacje' }) }])
+    expect(arkuszGrup().wiersze()).toHaveLength(1)
+    expect(arkuszGrup().wiersze()[0]).toMatchObject({ nazwa: 'Wakacje', typ: 'partyjka' })
+  })
+})

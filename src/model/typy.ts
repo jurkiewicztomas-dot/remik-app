@@ -33,9 +33,17 @@ export const DOMYSLNE_PROGI: ProgiPunktow = {
   bezWyjsciaDo: 300,
 }
 
+/** Rodzaj grupy: `stala` (paczka z importu / „+ Nowa grupa stała”) albo `partyjka` (gry ze znajomymi, etap 5) */
+export type TypGrupy = 'stala' | 'partyjka'
+
 export interface Grupa extends Rekord {
   nazwa: string
   progi: ProgiPunktow
+  /**
+   * Brak pola (rekordy sprzed etapu 5, import, stare wiersze arkusza) znaczy to samo co `'stala'`.
+   * Partyjka to grupa z `typ: 'partyjka'` – docs/partyjka.md.
+   */
+  typ?: TypGrupy
 }
 
 export interface Gracz extends Rekord {

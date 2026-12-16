@@ -15,7 +15,16 @@ export const TABELE_ARKUSZA = [
 ] as const
 export type NazwaTabeli = (typeof TABELE_ARKUSZA)[number]
 
-type TypPola = 'tekst' | 'tekstNull' | 'dataNull' | 'liczba' | 'liczbaNull' | 'logiczna' | 'logicznaNull' | 'progi'
+type TypPola =
+  | 'tekst'
+  | 'tekstNull'
+  | 'dataNull'
+  | 'liczba'
+  | 'liczbaNull'
+  | 'logiczna'
+  | 'logicznaNull'
+  | 'progi'
+  | 'typGrupy'
 
 const WSPOLNE: Record<string, TypPola> = {
   id: 'tekst',
@@ -26,7 +35,8 @@ const WSPOLNE: Record<string, TypPola> = {
 
 /** Pola każdej tabeli (bez wspólnych) – zgodne z src/model/typy.ts */
 const SCHEMAT: Record<NazwaTabeli, Record<string, TypPola>> = {
-  grupy: { nazwa: 'tekst', progi: 'progi' },
+  // typ: brak kolumny / pusta komórka (wiersze sprzed etapu 5) = pole pominięte, czyli grupa stała
+  grupy: { nazwa: 'tekst', progi: 'progi', typ: 'typGrupy' },
   gracze: { imie: 'tekst' },
   grupa_gracze: { grupaId: 'tekst', graczId: 'tekst', kolejnosc: 'liczba' },
   lokalizacje: { nazwa: 'tekst' },
@@ -100,6 +110,11 @@ function odczytajPole(typ: TypPola, tekst: string, pole: string): unknown {
       if (t === 'false') return false
       throw new BladPola(`pole „${pole}”: oczekiwano TRUE albo FALSE, jest „${tekst}”`)
     }
+    case 'typGrupy':
+      // Nieznana wartość = błąd wiersza: błędnie „stała” partyjka mieszałaby się ze statystykami grup
+      if (pusty) return undefined
+      if (tekst === 'stala' || tekst === 'partyjka') return tekst
+      throw new BladPola(`pole „${pole}”: oczekiwano „stala” albo „partyjka”, jest „${tekst}”`)
     case 'progi': {
       let obiekt: unknown
       try {
@@ -128,7 +143,8 @@ export function wierszNaRekord(tabela: NazwaTabeli, wiersz: Record<string, strin
     for (const [pole, typ] of Object.entries({ ...WSPOLNE, ...SCHEMAT[tabela] })) {
       const tekst = wiersz[pole] ?? ''
       if (typeof tekst !== 'string') throw new BladPola(`pole „${pole}” nie jest tekstem`)
-      rekord[pole] = odczytajPole(typ, tekst, pole)
+      const wartosc = odczytajPole(typ, tekst, pole)
+      if (wartosc !== undefined) rekord[pole] = wartosc
       const dozwolone = DOZWOLONE_WARTOSCI[tabela]?.[pole]
       if (dozwolone && !dozwolone.includes(tekst)) {
         throw new BladPola(`pole „${pole}”: niedozwolona wartość „${tekst}”`)

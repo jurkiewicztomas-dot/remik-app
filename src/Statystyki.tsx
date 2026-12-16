@@ -1,7 +1,7 @@
 // Ekran „Wyniki” (docs/wyniki.md): pasek zakresu (grupy i miejsce), a pod nim pulpit albo ekran szczegółów.
 // Zakres liczy zakres.ts, statystyki – silnik (model/statystyki/silnik.ts).
 import { useEffect, useMemo, useState } from 'react'
-import { domyslnaGrupa } from './model/nowaGra.ts'
+import { domyslnaGrupaStala, grupyStale } from './model/partyjka.ts'
 import { policzForme } from './model/statystyki/forma.ts'
 import { listaLokali } from './model/statystyki/lokale.ts'
 import { czasyZbioru } from './model/statystyki/czasy.ts'
@@ -42,11 +42,11 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
   const setGraczId = (id: string) => setStan((s) => ({ ...s, graczId: id }))
   useEffect(() => onStan?.(stan), [stan, onStan])
 
-  const grupy = useMemo(() => [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')), [dane])
+  const grupy = useMemo(() => grupyStale(dane), [dane]) // partyjki: osobny wybór (etap 5-3)
   const wszystkie = useMemo(() => przygotujGry(dane), [dane])
 
-  // Zanim coś zmienisz – sama grupa ostatniej gry (jak w „Nowej grze”)
-  const domyslna = useMemo(() => domyslnaGrupa(dane), [dane])
+  // Zanim coś zmienisz – sama grupa stała ostatniej gry (jak w „Nowej grze”)
+  const domyslna = useMemo(() => domyslnaGrupaStala(dane), [dane])
   const zaznaczone = wybrany?.grupaIds.filter((id) => grupy.some((g) => g.id === id)) ?? []
   const grupaIds = zaznaczone.length ? zaznaczone : grupy.filter((g) => g.id === domyslna).map((g) => g.id)
   const klucz = grupaIds.join()

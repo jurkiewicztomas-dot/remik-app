@@ -135,7 +135,7 @@ wartości logiczne = `TRUE`/`FALSE`.
 Progi są **globalne** (decyzja z 16.12.2026): `DOMYSLNE_PROGI`, bez wyboru w aplikacji; `Grupa.progi` zostaje w modelu
 i arkuszu (każda grupa ma kopię domyślnych), a kod gry czyta `grupa.progi`. Ekran progów – lista życzeń po 1.0.
 
-**PLAN (etap 5, PARTYJKA – [`partyjka.md`](partyjka.md)), dziś tego pola nie ma:** `Grupa.typ?: 'stala' | 'partyjka'`
+**Od 5-1 (PARTYJKA – [`partyjka.md`](partyjka.md)):** `Grupa.typ?: 'stala' | 'partyjka'`
 (brak pola = `'stala'`). Bez podbijania wersji IndexedDB; kolumna `typ` w arkuszu dokłada się sama; konwersja z arkusza:
 pusta komórka = `stala`, nieznana wartość = odrzucony wiersz.
 

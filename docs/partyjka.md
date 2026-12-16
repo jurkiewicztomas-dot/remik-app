@@ -83,7 +83,7 @@ niewidoczni przy zakładaniu gry grupy stałej.
 | Krok | Zakres | Wersja | Stan |
 |---|---|---|---|
 | 5-0 | Dokumentacja: numeracja, decyzje, `synchronizacja.md` rozdz. 10 i 11. Bez kodu. | 0.18.8 | ✅ |
-| 5-1 | Model (`typ`), konwersja, `remik-api.gs`, `model/partyjka.ts` (`graczeDoWyboru` itd.), testy; instrukcja wdrożenia skryptu (arkusz TEST, potem „Remik”). Bez zmian widocznych. | 0.18.8 | |
+| 5-1 | Model (`typ`), konwersja, `remik-api.gs`, `model/partyjka.ts` (`graczeDoWyboru` itd.), testy; instrukcja wdrożenia skryptu (`apps-script/README.md`, sekcja K: arkusz TEST, potem „Remik”). Bez zmian widocznych. | 0.18.8 | ✅ |
 | 5-2 | NOWA GRA: przełącznik, partyjka (nowa / kontynuacja), nowi gracze, KOLEJNA GRA. | 0.18.9 | |
 | 5-3 | WYNIKI („Partyjki ▾”), HISTORIA (sekcja Partyjki), Udostępnij wynik. | 0.18.10 | |
 | 5-4 | „+ Nowa grupa stała”, zamknięcie etapu, dokumentacja, ewentualnie scenariusze Laboratorium. | 0.19.0 | |

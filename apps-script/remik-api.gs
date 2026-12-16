@@ -82,7 +82,7 @@ const SCHEMAT_KART = {
 
 /** Zakładki tabel i ich pola – kolejność kolumn przy tworzeniu (później kolumny szukamy po nazwie) */
 const TABELE = {
-  grupy: ['id', 'nazwa', 'progi', 'utworzono', 'zmieniono', 'usunieto'],
+  grupy: ['id', 'nazwa', 'progi', 'typ', 'utworzono', 'zmieniono', 'usunieto'],
   gracze: ['id', 'imie', 'utworzono', 'zmieniono', 'usunieto'],
   grupa_gracze: ['id', 'grupaId', 'graczId', 'kolejnosc', 'utworzono', 'zmieniono', 'usunieto'],
   lokalizacje: ['id', 'nazwa', 'utworzono', 'zmieniono', 'usunieto'],

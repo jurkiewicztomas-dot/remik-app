@@ -7,7 +7,6 @@ import {
   MAX_GRACZY,
   MIN_GRACZY,
   czyPoprawnaData,
-  domyslnaGrupa,
   dzisiaj,
   graczeGrupy,
   miejscaDlaGrupy,
@@ -15,6 +14,7 @@ import {
   zbudujNowaGre,
 } from './model/nowaGra.ts'
 import type { WejscieNowejGry, WyborMiejsca } from './model/nowaGra.ts'
+import { domyslnaGrupaStala, graczeDoWyboru, grupyStale } from './model/partyjka.ts'
 import type { DaneRemika } from './model/typy.ts'
 import Chip from './wyglad/Chip.tsx'
 import Ekran from './wyglad/Ekran.tsx'
@@ -32,24 +32,22 @@ interface Props {
 }
 
 export default function NowaGra({ dane, onWroc, onUtworzono }: Props) {
-  const [grupaId, setGrupaId] = useState<string | null>(() => domyslnaGrupa(dane))
+  const [grupaId, setGrupaId] = useState<string | null>(() => domyslnaGrupaStala(dane))
   const [data, setData] = useState(() => dzisiaj(new Date()))
   const [wyborMiejsca, setWyborMiejsca] = useState(WYBOR_BRAK)
   const [nowaNazwa, setNowaNazwa] = useState('')
-  const [gracze, setGracze] = useState<string[]>(() => graczeGrupy(dane, domyslnaGrupa(dane)))
+  const [gracze, setGracze] = useState<string[]>(() => graczeGrupy(dane, domyslnaGrupaStala(dane)))
   const [zapisuje, setZapisuje] = useState(false)
   const [blad, setBlad] = useState<string | null>(null)
   const wToku = useRef(false) // zabezpieczenie przed podwójnym kliknięciem (stan Reacta odświeża się z opóźnieniem)
 
-  const grupy = useMemo(() => [...dane.grupy].sort((a, b) => a.nazwa.localeCompare(b.nazwa, 'pl')), [dane.grupy])
+  const grupy = useMemo(() => grupyStale(dane), [dane]) // partyjki mają własny tryb (etap 5)
   const imiona = useMemo(() => new Map(dane.gracze.map((g) => [g.id, g.imie])), [dane.gracze])
   const miejsca = useMemo(() => miejscaDlaGrupy(dane, grupaId), [dane, grupaId])
+  // Znajomi z partyjek nie są oferowani przy grze grupy stałej
   const dostepni = useMemo(
-    () =>
-      dane.gracze
-        .filter((g) => !gracze.includes(g.id))
-        .sort((a, b) => a.imie.localeCompare(b.imie, 'pl')),
-    [dane.gracze, gracze],
+    () => graczeDoWyboru(dane, 'grupa').filter((g) => !gracze.includes(g.id)),
+    [dane, gracze],
   )
 
   const miejsce: WyborMiejsca =
