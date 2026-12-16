@@ -48,7 +48,7 @@
   right: 0;
   bottom: 0;
   z-index: 10;
-  background: var(--tlo-naglowka);
+  background: var(--pasek-powrotu-tlo);
   padding: var(--odstep-duzy) calc(env(safe-area-inset-right) + 16px)
     calc(env(safe-area-inset-bottom) + var(--odstep-duzy)) calc(env(safe-area-inset-left) + 16px);
 }
@@ -58,18 +58,16 @@
   margin: 0 auto;
 }
 
-/* Przycisk paska: granatowy, biały tekst o połowę mniejszy niż w przycisku głównym (1.4rem) */
+/* Przycisk paska: wariant drugorzędny (jak „Porównanie graczy” w Wynikach), tylko ramka w kolorze paska */
 .w-pasek-powrotu .w-przycisk {
   width: 100%;
-  background: var(--granat);
-  color: var(--bialy);
-  font-size: 0.7rem;
+  border-color: var(--pasek-powrotu-ramka);
 }
 
 /* Odstęp na dole ekranu równy wysokości paska, żeby nie zasłaniał ostatnich elementów */
 .ma-pasek-powrotu .ekran {
   padding-bottom: calc(
-    env(safe-area-inset-bottom) + var(--wysokosc-przycisku) + 2 * var(--odstep-duzy) + var(--odstep-duzy)
+    env(safe-area-inset-bottom) + var(--wysokosc-pola) + 2 * var(--odstep-duzy) + var(--odstep-duzy)
   );
 }
 

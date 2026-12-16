@@ -27,7 +27,7 @@ export default function PasekPowrotu({ onClick }: { onClick: () => void }) {
   return (
     <nav className="w-pasek-powrotu" aria-label="Powrót do gry">
       <div className="w-pasek-powrotu-wnetrze">
-        <Przycisk onClick={onClick}>Wróć do gry</Przycisk>
+        <Przycisk wariant="drugorzedny" onClick={onClick}>Wróć do gry</Przycisk>
       </div>
     </nav>
   )
