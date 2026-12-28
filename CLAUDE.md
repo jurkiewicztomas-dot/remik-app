@@ -137,12 +137,10 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - **Laboratorium wyglądu (etap 8L):** `npm run lab` (to `vite --host`), adres `http://localhost:5173/remik-app/#lab`
   (z iPhone'a: adres `Network` z terminala + `#lab`; Windows pyta o zaporę dla Node.js – „Sieci prywatne”). Działa tylko lokalnie
   (kod pod `import.meta.env.DEV`, nie trafia do buildu) i **wyłącznie na fikcyjnych danych** (`src/lab/daneLab.ts`, baza w pamięci,
-  synchronizacja wyłączona, żadnych prawdziwych danych). Trzy zakładki: **Ekrany** (ok. 40 scenariuszy w ramkach telefonu, lista w
+  synchronizacja wyłączona, żadnych prawdziwych danych). Trzy zakładki: **Ekrany** (29+ scenariuszy w ramkach telefonu, lista w
   `src/lab/scenariusze.ts`), **Tokeny** (zapis do `tokeny.css`), **Inspektor** (wskazanie elementu, edycja klasy `w-…` „wszędzie”
   albo „tylko na tym ekranie”, zapis do `komponenty.css`; „Notatka do elementu” dla zmian struktury). Zapis tylko z `localhost`,
   zawsze z listą zmian; cofanie = `git checkout`. Kolory w inspektorze tylko z tokenów. Szczegóły: [`docs/etap-8l.md`](docs/etap-8l.md).
-  **Nowy ekran lub stan w aplikacji = zaktualizuj laboratorium** (`RamkaEkranu.tsx` to lustro `App.tsx`, scenariusz, dane, opis tokenu) –
-  lista kontrolna w `docs/etap-8l.md`, rozdz. 8.
 - Świadome odstępstwa od specyfikacji: [`docs/etap-4w.md`](docs/etap-4w.md), rozdz. 9.
 - Widoki przełącza `widok` w `App.tsx` – przed zmianą nawigacji pytaj.
 - **Pasek WRÓĆ DO GRY** (`src/wyglad/PasekPowrotu.tsx`, 0.18.1): przyklejony na dole każdego ekranu, gdy trwa gra; ukryty

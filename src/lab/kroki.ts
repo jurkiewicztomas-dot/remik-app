@@ -28,11 +28,6 @@ export async function wykonajKroki(kroki: Krok[]): Promise<string | null> {
       // React nasłuchuje na natywnym setterze – zwykłe `el.value = …` nie wywołałoby onChange
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(el, krok.wpisz)
       el.dispatchEvent(new Event('input', { bubbles: true }))
-    } else if (krok.wybierz !== undefined && el instanceof HTMLSelectElement) {
-      const cel = [...el.options].find((o) => normalizuj(o.text).includes(normalizuj(krok.wybierz!)))
-      if (!cel) return `Brak pozycji „${krok.wybierz}” na liście`
-      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set?.call(el, cel.value)
-      el.dispatchEvent(new Event('change', { bubbles: true }))
     } else {
       el.click()
     }

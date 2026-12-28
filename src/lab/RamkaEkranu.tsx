@@ -4,8 +4,6 @@
 import { useEffect, useState } from 'react'
 import { naZmianieDanych, pobierzDane } from '../db/baza.ts'
 import { graDlaPaska } from '../model/graDoPowrotu.ts'
-import { propozycjaZGry } from '../model/partyjka.ts'
-import type { PropozycjaNowejGry } from '../model/partyjka.ts'
 import type { DaneRemika } from '../model/typy.ts'
 import EkranGlowny from '../EkranGlowny.tsx'
 import EkranGry from '../EkranGry.tsx'
@@ -15,7 +13,7 @@ import Statystyki from '../Statystyki.tsx'
 import Ustawienia from '../Ustawienia.tsx'
 import PasekPowrotu from '../wyglad/PasekPowrotu.tsx'
 import { pobierzZArkusza } from '../sync/synchronizacja.ts'
-import { ID_GRY_PARTYJKI, ID_GRY_W_TOKU, ID_GRY_ZAKONCZONEJ, zbudujDaneLab } from './daneLab.ts'
+import { ID_GRY_W_TOKU, ID_GRY_ZAKONCZONEJ, zbudujDaneLab } from './daneLab.ts'
 import { wykonajKroki } from './kroki.ts'
 import { ustawStanSync, wpiszDane } from './przygotuj.ts'
 import type { Scenariusz, Widok } from './scenariusze.ts'
@@ -40,16 +38,8 @@ export default function RamkaEkranu({ scenariusz }: { scenariusz: Scenariusz }) 
   const [gotowe, setGotowe] = useState(false)
   const [widok, setWidok] = useState<Widok>(scenariusz.widok)
   const [graId, setGraId] = useState<string | null>(
-    scenariusz.gra === 'wToku'
-      ? ID_GRY_W_TOKU
-      : scenariusz.gra === 'zakonczona'
-        ? ID_GRY_ZAKONCZONEJ
-        : scenariusz.gra === 'partyjka'
-          ? ID_GRY_PARTYJKI
-          : null,
+    scenariusz.gra === 'wToku' ? ID_GRY_W_TOKU : scenariusz.gra === 'zakonczona' ? ID_GRY_ZAKONCZONEJ : null,
   )
-  // Wypełnienie „Nowej gry” po KOLEJNEJ GRZE (jak w App.tsx)
-  const [propozycja, setPropozycja] = useState<PropozycjaNowejGry | null>(null)
   const [powrot, setPowrot] = useState<Exclude<Widok, 'gra'>>('start')
   const [grupaId, setGrupaId] = useState<string | null>(null)
   const [blad, setBlad] = useState<string | null>(null)
@@ -89,12 +79,6 @@ export default function RamkaEkranu({ scenariusz }: { scenariusz: Scenariusz }) 
     setWidok('gra')
   }
 
-  const kolejnaGra = (id: string) => {
-    if (!dane) return
-    setPropozycja(propozycjaZGry(dane, id))
-    setWidok('nowaGra')
-  }
-
   const zawartosc = () => {
     // 'brak' = ekran główny „przed wczytaniem bazy” (dane = null)
     const daneEkranu = scenariusz.dane === 'brak' ? null : dane
@@ -102,20 +86,10 @@ export default function RamkaEkranu({ scenariusz }: { scenariusz: Scenariusz }) 
     if (widok === 'ustawienia') return <Ustawienia onWroc={naStart} />
     if (widok === 'statystyki' && daneEkranu) return <Statystyki dane={daneEkranu} onWroc={naStart} />
     if (widok === 'nowaGra' && daneEkranu) {
-      return (
-        <NowaGra
-          dane={daneEkranu}
-          propozycja={propozycja}
-          onWroc={naStart}
-          onUtworzono={(id) => {
-            setPropozycja(null)
-            otworzGre(id, 'start')
-          }}
-        />
-      )
+      return <NowaGra dane={daneEkranu} onWroc={naStart} onUtworzono={(id) => otworzGre(id, 'start')} />
     }
     if (widok === 'gra' && daneEkranu && graId) {
-      return <EkranGry dane={daneEkranu} graId={graId} onWroc={() => setWidok(powrot)} onKolejnaGra={kolejnaGra} />
+      return <EkranGry dane={daneEkranu} graId={graId} onWroc={() => setWidok(powrot)} />
     }
     if (widok === 'historia') {
       return (
@@ -135,10 +109,7 @@ export default function RamkaEkranu({ scenariusz }: { scenariusz: Scenariusz }) 
     return (
       <EkranGlowny
         dane={daneEkranu}
-        onNowaGra={() => {
-          setPropozycja(null)
-          setWidok('nowaGra')
-        }}
+        onNowaGra={() => setWidok('nowaGra')}
         onWrocDoGry={(id) => otworzGre(id, 'start')}
         onWyniki={() => setWidok('statystyki')}
         onHistoria={() => setWidok('historia')}
