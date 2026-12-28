@@ -272,6 +272,7 @@ Obowiązuje stan z kodu; powody w dzienniku decyzji (rozdz. 8).
 | Marginesy boczne | `clamp(16px, 8vw, 40px)` | w widokach z danymi 16 px; ze specyfikacji tylko ekran główny |
 | Logo | krój (Anton / Archivo Black) zamieniony na ścieżki | ścieżki obrysowane wprost ze wzoru |
 | Błąd formularza | komunikat pod polem | w „Nowej grze” jedna lista błędów nad przyciskiem |
-| Ustawienia | nagłówek podstrony, karty, hierarchia przycisków | bez zmian (stary wygląd) do etapu 8 |
+| Ustawienia | nagłówek podstrony, karty, hierarchia przycisków | od 0.20.0 kolory i ramki jak w reszcie aplikacji; układ sprzed etapu 4W (własny nagłówek z „Wróć”, bez kart) |
+| Karty, przyciski, pola | do 0.19.x: białe z zielonym tekstem | od 0.20.0 przezroczyste, biała ramka 1 px, biały tekst; złoty zamiast granatu, jasna czerwień zamiast czerwieni (specyfikacja zaktualizowana; wcześniejsze wpisy dziennika opisują stary wygląd) |
 | Import pliku | przycisk-pigułka | dodatkowy komponent `PrzyciskPliku` |
 | Zębatka | ok. 28 px | ikona 32 px (strefa dotyku 48 px) |

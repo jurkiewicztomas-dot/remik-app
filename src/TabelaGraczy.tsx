@@ -10,7 +10,7 @@ import type { Szczegoly } from './SzczegolyStatystyki.tsx'
 import Karta from './wyglad/Karta.tsx'
 
 /**
- * Granat dla najlepszej wartości, czerwień dla najgorszej, szary poniżej progu. Co jest „najlepsze”,
+ * Złoty dla najlepszej wartości, jasna czerwień dla najgorszej, blady tekst poniżej progu. Co jest „najlepsze”,
  * zależy od kierunku statystyki (mniej lub więcej lepiej, neutralne bez kolorów) – `opisy.ts`.
  */
 const klasa = (g: KartaGracza, k: Komorka) =>

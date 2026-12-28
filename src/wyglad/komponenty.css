@@ -58,12 +58,19 @@
   margin: 0 auto;
 }
 
-/* Przycisk paska: wariant drugorzędny (jak „Porównanie graczy” w Wynikach), wypełnienie i ramka 6 px (tokeny `--pasek-powrotu-…`) */
+/* Przycisk paska: wariant drugorzędny (jak „Porównanie graczy” w Wynikach), ale wypełniony i z ramką 6 px
+   (tokeny `--pasek-powrotu-…`) – leży nad przewijaną treścią, więc nie może być przezroczysty */
 .w-pasek-powrotu .w-przycisk {
   width: 100%;
   background: var(--pasek-powrotu-tlo);
-  border-width: 6px; /* 3 × zwykłe 2 px */
+  border-width: 6px;
   border-color: var(--pasek-powrotu-ramka);
+}
+
+/* Wciśnięty zostaje kryjący (zwykły przycisk dostaje wtedy półprzezroczyste tło) */
+.w-pasek-powrotu .w-przycisk:active:not(:disabled):not(.w-przycisk--wylaczony) {
+  background: var(--pasek-powrotu-tlo);
+  filter: brightness(0.9);
 }
 
 /* Odstęp na dole ekranu równy wysokości paska, żeby nie zasłaniał ostatnich elementów */
@@ -164,8 +171,9 @@
 
 .w-start-stan--alarm {
   padding: 3px 10px;
-  background: var(--bialy);
-  color: var(--czerwien);
+  border: var(--grubosc-ramki) solid var(--element-ramka);
+  background: var(--element-tlo);
+  color: var(--ostatni);
   font-weight: 700;
 }
 
@@ -212,7 +220,7 @@
   min-width: 44px;
   min-height: 44px;
   margin: 0;
-  border: 2px solid transparent;
+  border: var(--grubosc-ramki) solid transparent;
   font-family: var(--czcionka-wyswietlacz);
   font-weight: 800;
   text-transform: uppercase;
@@ -222,34 +230,34 @@
   -webkit-tap-highlight-color: transparent;
   transition:
     transform 0.12s,
-    filter 0.12s;
+    background-color 0.12s;
 }
 
 .w-przycisk--glowny,
 .w-przycisk--niebezpieczny {
   min-height: var(--wysokosc-przycisku);
   padding: 8px 20px;
+  border-color: var(--element-ramka);
   border-radius: var(--promien-karty);
-  background: var(--bialy);
-  box-shadow: var(--cien);
+  background: var(--element-tlo);
   font-size: 1.4rem;
 }
 
 .w-przycisk--glowny {
-  color: var(--zielen-tekst);
+  color: var(--element-tekst);
 }
 
 .w-przycisk--niebezpieczny {
-  color: var(--czerwien);
+  color: var(--ostatni);
 }
 
 .w-przycisk--drugorzedny {
   min-height: var(--wysokosc-pola);
   padding: 8px 18px;
-  border-color: var(--bialy);
+  border-color: var(--element-ramka);
   border-radius: var(--promien-karty);
-  background: transparent;
-  color: var(--bialy);
+  background: var(--element-tlo);
+  color: var(--element-tekst);
   font-size: 1.1rem;
 }
 
@@ -258,10 +266,10 @@
   position: relative;
   min-height: 32px;
   padding: 4px 14px;
-  border-color: var(--bialy);
+  border-color: var(--element-ramka);
   border-radius: var(--promien-pigulki);
-  background: transparent;
-  color: var(--bialy);
+  background: var(--element-tlo);
+  color: var(--element-tekst);
   font-size: var(--rozmiar-drobny);
 }
 
@@ -271,22 +279,26 @@
   inset: -8px 0;
 }
 
+/* Wypełniona: wybrana opcja (np. SUPER WIN) albo ważniejsza akcja („Otwórz grę”) */
+.w-przycisk--maly.w-przycisk--pelny {
+  background: var(--wybrane);
+}
+
 .w-przycisk--ikona {
   padding: 0;
   border-radius: var(--promien-pigulki);
   background: transparent;
-  color: var(--bialy);
+  color: var(--element-tekst);
 }
 
 .w-przycisk:active:not(:disabled):not(.w-przycisk--wylaczony) {
   transform: scale(0.97);
-  filter: brightness(0.9);
+  background: var(--wcisniete);
 }
 
 .w-przycisk:disabled,
 .w-przycisk--wylaczony {
   opacity: 0.4;
-  box-shadow: none;
   cursor: default;
 }
 
@@ -300,54 +312,43 @@
 
 .w-karta {
   padding: var(--odstep-karty);
+  border: var(--grubosc-ramki) solid var(--element-ramka);
   border-radius: var(--promien-karty);
-  background: var(--bialy);
-  color: var(--zielen-tekst);
-  box-shadow: var(--cien);
+  background: var(--element-tlo);
+  color: var(--element-tekst);
 }
 
 /* --- Chip --- */
+
+/* Domyślnie biała obwódka i biały tekst (`kolor` „granat” i „zielen” nie mają już własnych kolorów);
+   „czerwien” = jasna czerwień. Wypełniony: SUPER WIN, „J” wylosowany, „w toku” w Historii. */
 
 .w-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 2px 8px;
-  border: 1.5px solid currentColor;
+  border: var(--grubosc-ramki) solid currentColor;
   border-radius: var(--promien-pigulki);
+  color: var(--element-tekst);
   font-size: var(--rozmiar-podpisu);
   font-weight: 700;
   line-height: 1.3;
   white-space: nowrap;
 }
 
-.w-chip--granat {
-  color: var(--granat);
-}
-
-.w-chip--zielen {
-  color: var(--zielen-tekst);
-}
-
 .w-chip--czerwien {
-  color: var(--czerwien);
+  color: var(--ostatni);
 }
 
 .w-chip--wypelniony {
-  color: var(--bialy);
   border-color: transparent;
-}
-
-.w-chip--wypelniony.w-chip--granat {
-  background: var(--granat);
-}
-
-.w-chip--wypelniony.w-chip--zielen {
-  background: var(--zielen-tekst);
+  background: var(--element-tekst);
+  color: var(--znacznik-tekst);
 }
 
 .w-chip--wypelniony.w-chip--czerwien {
-  background: var(--czerwien);
+  background: var(--ostatni);
 }
 
 .w-chip--kolko {
@@ -362,8 +363,9 @@
   display: flex;
   gap: 4px;
   padding: 4px;
+  border: var(--grubosc-ramki) solid var(--element-ramka);
   border-radius: var(--promien-pigulki);
-  background: var(--bialy);
+  background: var(--element-tlo);
 }
 
 .w-segmenty button {
@@ -373,7 +375,7 @@
   border: none;
   border-radius: var(--promien-pigulki);
   background: transparent;
-  color: var(--zielen-tekst);
+  color: var(--element-tekst);
   font-family: var(--czcionka-wyswietlacz);
   font-size: var(--rozmiar-naglowka);
   font-weight: 800;
@@ -383,8 +385,7 @@
 }
 
 .w-segmenty button[aria-pressed='true'] {
-  background: var(--zielen-tekst);
-  color: var(--bialy);
+  background: var(--wybrane);
 }
 
 .w-segmenty button:disabled {
@@ -392,30 +393,32 @@
   cursor: default;
 }
 
-/* --- Przycisk i pole na białej karcie / formularzu (rozdz. 8 i 9) --- */
-
-/* Mała pigułka na białej karcie: biała obwódka by znikła, więc zielona */
-.w-karta .w-przycisk--maly {
-  border-color: var(--zielen-tekst);
-  color: var(--zielen-tekst);
-}
-
-.w-karta .w-przycisk--maly.w-przycisk--pelny {
-  background: var(--zielen-tekst);
-  color: var(--bialy);
-}
+/* --- Pole formularza (rozdz. 9) --- */
 
 /* 16px – mniejsza czcionka powoduje automatyczne powiększanie strony na iPhonie */
 .w-pole {
   min-width: 0;
   min-height: var(--wysokosc-pola);
   padding: 8px 12px;
-  border: none;
+  border: var(--grubosc-ramki) solid var(--element-ramka);
   border-radius: var(--promien-pola);
-  background-color: var(--bialy);
-  color: var(--zielen-tekst);
+  background-color: var(--element-tlo);
+  color: var(--element-tekst);
+  color-scheme: dark; /* jasna strzałka listy i ikona kalendarza */
   font-family: var(--czcionka-tresc);
   font-size: var(--rozmiar-pola);
+}
+
+.w-pole::placeholder,
+.w-us-formularz input::placeholder {
+  color: var(--element-tekst-blady);
+}
+
+/* Rozwinięta lista na Windows bierze kolory z pozycji – bez tego biały tekst byłby na białym tle */
+.w-pole :is(option, optgroup),
+.w-pigulka :is(option, optgroup) {
+  background: var(--kryjace-tlo);
+  color: var(--element-tekst);
 }
 
 /* --- Teksty wprost na zielonym tle --- */
@@ -475,7 +478,7 @@
 }
 
 .w-gra--klikalna:active {
-  background: var(--szary-wiersz);
+  background: var(--wcisniete);
 }
 
 .w-gra-opis {
@@ -503,16 +506,16 @@
 }
 
 .w-gra-wyniki li:nth-child(even) {
-  background: var(--szary-wiersz);
+  background: var(--wiersz-parzysty);
 }
 
 .w-gra-wyniki .w-lider {
-  color: var(--granat);
+  color: var(--lider);
   font-weight: 700;
 }
 
 .w-gra-wyniki .w-ostatni {
-  color: var(--czerwien);
+  color: var(--ostatni);
 }
 
 .w-gra-stol {
@@ -553,7 +556,7 @@
 }
 
 .w-pole[aria-invalid='true'] {
-  box-shadow: inset 0 0 0 2px var(--czerwien);
+  border-color: var(--ostatni);
 }
 
 /* iOS: pole daty ma własną minimalną szerokość i wystaje poza ekran – wyrównujemy je do pozostałych */
@@ -585,10 +588,10 @@
   color: var(--bialy-60);
 }
 
-/* Błędy formularza: czerwony tekst na białej karcie (na zielonym tle byłby nieczytelny) */
+/* Błędy formularza: jasnoczerwony tekst w karcie */
 .w-bledy {
   margin-top: 8px;
-  color: var(--czerwien);
+  color: var(--ostatni);
   font-size: var(--rozmiar-tekstu);
   overflow-wrap: anywhere;
 }
@@ -619,7 +622,7 @@
 }
 
 .w-sklad li + li {
-  border-top: 1px solid var(--szary-wiersz);
+  border-top: 1px solid var(--linia);
 }
 
 .w-sklad-imie {
@@ -628,11 +631,6 @@
   gap: var(--odstep);
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-/* Ikony na białej karcie: biały znak by znikł */
-.w-karta .w-przycisk--ikona {
-  color: var(--zielen-tekst);
 }
 
 /* Nowa gra → PARTYJKA: pole z imieniem znajomego i przycisk „Dodaj” w jednym wierszu */
@@ -657,14 +655,6 @@
   font-size: var(--rozmiar-tekstu);
 }
 
-.w-pole--na-karcie {
-  border: 1.5px solid var(--zielen-tekst);
-}
-
-.w-pole--na-karcie[aria-invalid='true'] {
-  border-color: var(--czerwien);
-}
-
 .w-chip.w-chip--mini {
   margin-left: 3px;
   width: 16px;
@@ -673,7 +663,7 @@
   vertical-align: 1px;
 }
 
-/* --- Tabele na białej karcie (rozdz. 7): przewijanie w bok wewnątrz karty, pierwsza kolumna stoi --- */
+/* --- Tabele w karcie (rozdz. 7): przewijanie w bok wewnątrz karty, pierwsza kolumna stoi --- */
 
 /* Bez bocznego marginesu karty: przewijane liczby prześwitywałyby w nim obok przyklejonej kolumny.
    Odstęp od krawędzi dają skrajne komórki (niżej). */
@@ -703,16 +693,31 @@
   text-align: right;
   font-weight: 400;
   white-space: nowrap;
-  background: var(--bialy);
 }
 
 .w-tabela thead th {
   font-weight: 700;
-  border-bottom: 2px solid var(--zielen-tekst);
+  border-bottom: var(--grubosc-ramki) solid var(--element-ramka);
 }
 
 .w-tabela tbody tr:nth-child(even) > * {
-  background: var(--szary-wiersz);
+  background: var(--wiersz-parzysty);
+}
+
+/* Tabele przewijane w bok (Porównanie, Podsumowanie, Przebieg gry): tło kryjące, bo liczby przesuwają się
+   pod przyklejoną kolumną i nagłówkiem */
+:is(.w-tabela--przewijana, .w-ekran-gra .w-tabela),
+:is(.w-tabela--przewijana, .w-ekran-gra .w-tabela) :is(th, td) {
+  background: var(--kryjace-tlo);
+}
+
+:is(.w-tabela--przewijana, .w-ekran-gra .w-tabela) tbody tr:nth-child(even) > * {
+  background: var(--kryjace-wiersz);
+}
+
+/* Runda poprawiana w formularzu */
+:is(.w-tabela--przewijana, .w-ekran-gra .w-tabela) tbody tr.w-edytowana > * {
+  background: var(--kryjace-edycja);
 }
 
 .w-tabela tr > :first-child {
@@ -737,17 +742,17 @@
 }
 
 .w-tabela .w-lider {
-  color: var(--granat);
+  color: var(--lider);
   font-weight: 700;
 }
 
 .w-tabela .w-ostatni {
-  color: var(--czerwien);
+  color: var(--ostatni);
 }
 
-/* Sam tekst bledszy – opacity wyblakłoby też tło przyklejonej komórki */
+/* Sam tekst bledszy – opacity prześwitywałoby przyklejoną komórkę */
 .w-tabela .w-zero {
-  color: color-mix(in srgb, var(--zielen-tekst) 45%, transparent);
+  color: var(--element-tekst-blady);
 }
 
 .w-tabela .w-chip {
@@ -762,10 +767,6 @@
   font-family: var(--czcionka-wyswietlacz);
   font-size: 1.25rem;
   font-weight: 800;
-}
-
-.w-tabela tbody tr.w-edytowana > * {
-  background: var(--granat-jasny);
 }
 
 .w-tabela td.w-komorka-poprawki {
@@ -785,11 +786,6 @@
   font-size: var(--rozmiar-tekstu);
 }
 
-/* Chip na zielonym tle: biały */
-.w-gra-naglowek .w-chip {
-  color: var(--bialy);
-}
-
 /* Po dotknięciu ✎ ekran przewija się do formularza – nie może schować się pod przyklejonym nagłówkiem */
 .w-runda {
   scroll-margin-top: calc(env(safe-area-inset-top) + 76px);
@@ -799,7 +795,7 @@
 .w-runda--poprawka {
   margin-top: 12px;
   padding: 0 8px 12px;
-  border: 3px solid var(--bialy);
+  border: 3px solid var(--element-ramka);
   border-radius: var(--promien-karty);
 }
 
@@ -816,10 +812,10 @@
   padding: 10px 12px;
 }
 
+/* Grubsza ramka, o tyle mniejszy margines – karta nie skacze po wybraniu WIN */
 .w-karta.w-wpis-karta--wygrana {
-  box-shadow:
-    inset 0 0 0 3px var(--granat),
-    var(--cien);
+  padding: 9px 11px;
+  border: 2px solid var(--lider);
 }
 
 .w-wpis-gracz {
@@ -849,16 +845,9 @@
   width: 0;
 }
 
-/* SUPER WIN / WIN: granat jak chipy statusów, pełna wysokość dotyku */
+/* SUPER WIN / WIN: pełna wysokość dotyku */
 .w-karta .w-przycisk--maly.w-wygrana {
   min-height: var(--wysokosc-pola);
-  border-color: var(--granat);
-  color: var(--granat);
-}
-
-.w-karta .w-przycisk--maly.w-wygrana.w-przycisk--pelny {
-  background: var(--granat);
-  color: var(--bialy);
 }
 
 .w-karta.w-joker {
@@ -875,9 +864,30 @@
 
 .w-joker input {
   flex: none;
+  display: grid;
+  place-items: center;
   width: 24px;
   height: 24px;
-  accent-color: var(--granat);
+  margin: 0;
+  appearance: none;
+  border: var(--grubosc-ramki) solid var(--element-ramka);
+  border-radius: var(--promien-maly);
+  background: var(--element-tlo);
+}
+
+.w-joker input:checked {
+  background: var(--element-tekst);
+}
+
+/* „Ptaszek”: dwa boki prostokąta obrócone o 45° */
+.w-joker input:checked::after {
+  content: '';
+  width: 6px;
+  height: 11px;
+  margin-top: -3px;
+  border: solid var(--znacznik-tekst);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
 }
 
 .w-akcje {
@@ -893,14 +903,15 @@
 
 /* --- Chipy wyboru (np. grupa) --- */
 
-/* Kolory jak w przełączniku segmentowym: biała pigułka, wybrana pozycja zielona. Pozycje się zawijają. */
+/* Kolory jak w przełączniku segmentowym: biała ramka, wybrana pozycja wypełniona. Pozycje się zawijają. */
 .w-chipy {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
+  border: var(--grubosc-ramki) solid var(--element-ramka);
   border-radius: 26px;
-  background: var(--bialy);
+  background: var(--element-tlo);
 }
 
 .w-chipy button {
@@ -911,7 +922,7 @@
   border: none;
   border-radius: var(--promien-pigulki);
   background: transparent;
-  color: var(--zielen-tekst);
+  color: var(--element-tekst);
   font-family: var(--czcionka-tresc);
   font-size: var(--rozmiar-tekstu);
   font-weight: 700;
@@ -921,8 +932,7 @@
 }
 
 .w-chipy button[aria-pressed='true'] {
-  background: var(--zielen-tekst);
-  color: var(--bialy);
+  background: var(--wybrane);
 }
 
 /* Opcja niedostępna (np. passa przy filtrze miejsca) – powód pokazuje ekran pod chipami */
@@ -952,9 +962,10 @@
   max-width: 100%;
   min-height: 44px;
   padding: 6px 16px;
+  border: var(--grubosc-ramki) solid var(--element-ramka);
   border-radius: var(--promien-pigulki);
-  background: var(--bialy);
-  color: var(--zielen-tekst);
+  background: var(--element-tlo);
+  color: var(--element-tekst);
   font-size: var(--rozmiar-tekstu);
   overflow-wrap: anywhere;
 }
@@ -965,11 +976,12 @@
   inset: 0;
   width: 100%;
   opacity: 0;
+  color-scheme: dark;
   font-size: var(--rozmiar-pola);
   cursor: pointer;
 }
 
-/* Pigułki w trybie „chip” (PARTYJKA, MIEJSCA): odznaczona = zielony napis na bieli, wybrana = biały napis na zieleni */
+/* Pigułki w trybie „chip” (PARTYJKA, MIEJSCA): odznaczona = sama ramka, wybrana = wypełniona */
 .w-pigulki {
   display: flex;
   gap: var(--odstep);
@@ -990,9 +1002,7 @@
 }
 
 .w-pigulka--wybrana {
-  background: var(--zielen-tekst);
-  color: var(--bialy);
-  box-shadow: inset 0 0 0 2px var(--bialy); /* pigułka leży na zielonym tle ekranu – ramka odcina ją od niego */
+  background: var(--wybrane);
 }
 
 /* --- Pulpit: ranking z formą --- */
@@ -1033,7 +1043,7 @@
 
 /* Gracz poniżej progu porównań */
 .w-ranking tr.w-szary {
-  color: color-mix(in srgb, var(--zielen-tekst) 55%, transparent);
+  color: var(--element-tekst-blady);
 }
 
 .w-forma {
@@ -1047,20 +1057,20 @@
   justify-content: center;
   width: 22px;
   height: 22px;
-  border: 1.5px solid color-mix(in srgb, var(--zielen-tekst) 35%, transparent);
+  border: var(--grubosc-ramki) solid color-mix(in srgb, var(--element-ramka) 50%, transparent);
   border-radius: var(--promien-pigulki);
   font-size: var(--rozmiar-podpisu);
   font-weight: 700;
 }
 
 .w-forma > .w-forma-pierwsza {
-  border-color: var(--granat);
-  background: var(--granat);
-  color: var(--bialy);
+  border-color: var(--lider);
+  background: var(--lider);
+  color: var(--znacznik-tekst);
 }
 
 .w-forma > .w-forma-ostatnia {
-  border: 2px solid var(--czerwien);
+  border: 2px solid var(--ostatni);
 }
 
 .w-forma > .w-forma-brak {
@@ -1150,7 +1160,7 @@
 
 .w-kafelek .w-tempo-podpis {
   font-size: var(--rozmiar-podpisu);
-  color: color-mix(in srgb, var(--zielen-tekst) 55%, transparent);
+  color: var(--element-tekst-blady);
 }
 
 .w-linki {
@@ -1209,8 +1219,7 @@
 /* Nagłówek sekcji na całą szerokość; napis stoi w miejscu przy przewijaniu w bok */
 .w-porownanie .w-sekcja th {
   padding: 0;
-  border-bottom: 1.5px solid var(--zielen-tekst);
-  background: var(--bialy);
+  border-bottom: var(--grubosc-ramki) solid var(--element-ramka);
 }
 
 .w-porownanie .w-sekcja button {
@@ -1220,7 +1229,7 @@
   padding: 8px 12px 2px;
   border: none;
   background: transparent;
-  color: var(--zielen-tekst);
+  color: var(--element-tekst);
   font-family: var(--czcionka-wyswietlacz);
   font-size: var(--rozmiar-naglowka);
   font-weight: 800;
@@ -1229,9 +1238,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Gracz poniżej progu porównań: sam tekst bledszy (opacity wyblakłoby też tło) */
+/* Gracz poniżej progu porównań: sam tekst bledszy (opacity prześwitywałoby też tło) */
 .w-porownanie .w-szary {
-  color: color-mix(in srgb, var(--zielen-tekst) 55%, transparent);
+  color: var(--element-tekst-blady);
 }
 
 /* --- Karta gracza --- */
@@ -1302,7 +1311,7 @@
 }
 
 .w-gracz-sekcja dl > div:nth-child(even) {
-  background: var(--szary-wiersz);
+  background: var(--wiersz-parzysty);
 }
 
 .w-gracz-sekcja dd {
@@ -1337,12 +1346,12 @@
 }
 
 .w-gracz-sekcja .w-lider {
-  color: var(--granat);
+  color: var(--lider);
   font-weight: 700;
 }
 
 .w-gracz-sekcja .w-ostatni {
-  color: var(--czerwien);
+  color: var(--ostatni);
 }
 
 /* --- Bilans z rywalami (Pojedynki i Karta gracza) --- */
@@ -1378,7 +1387,7 @@
 }
 
 .w-rywale li:nth-child(even) {
-  background: var(--szary-wiersz);
+  background: var(--wiersz-parzysty);
 }
 
 .w-rywale li > span {
@@ -1397,15 +1406,15 @@
 }
 
 .w-rywale .w-lider {
-  color: var(--granat);
+  color: var(--lider);
 }
 
 .w-rywale .w-ostatni {
-  color: var(--czerwien);
+  color: var(--ostatni);
 }
 
 .w-rywale .w-szary {
-  color: color-mix(in srgb, var(--zielen-tekst) 55%, transparent);
+  color: var(--element-tekst-blady);
 }
 
 .w-pojedynki .w-rywale-uwaga {
@@ -1507,7 +1516,7 @@
 .w-skrajnosci section + section {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 2px solid var(--szary-wiersz);
+  border-top: 1px solid var(--linia);
 }
 
 /* Dwie równe kolumny: ▲ po lewej, ▼ po prawej */
@@ -1549,11 +1558,11 @@
 }
 
 .w-skrajnosci .w-lider {
-  color: var(--granat);
+  color: var(--lider);
 }
 
 .w-skrajnosci .w-ostatni {
-  color: var(--czerwien);
+  color: var(--ostatni);
 }
 
 /* --- Okno ze szczegółami --- */
@@ -1563,10 +1572,15 @@
   max-width: 440px;
   max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px);
   padding: 0;
-  border: none;
+  border: var(--grubosc-ramki) solid var(--element-ramka);
   border-radius: var(--promien-karty);
-  background: var(--bialy);
+  background: var(--kryjace-tlo);
   overscroll-behavior: contain;
+}
+
+/* Ramkę ma okno: ramka karty w środku przewijałaby się razem z treścią */
+.w-okno > .w-karta {
+  border: none;
 }
 
 .w-okno::backdrop {
@@ -1604,7 +1618,7 @@ dl.w-szczegoly,
   width: 100%;
   margin: 0;
   padding: 8px 0;
-  border-top: 2px solid var(--szary-wiersz);
+  border-top: 1px solid var(--linia);
 }
 
 dl.w-szczegoly div {
@@ -1618,7 +1632,7 @@ dl.w-szczegoly div {
 
 dl.w-szczegoly div:nth-child(even),
 .w-szczegoly tbody tr:nth-child(even) > * {
-  background: var(--szary-wiersz);
+  background: var(--wiersz-parzysty);
 }
 
 .w-szczegoly dd {
@@ -1663,9 +1677,9 @@ dl.w-szczegoly div:nth-child(even),
   overflow-wrap: anywhere;
 }
 
-/* --- Ustawienia (wygląd sprzed etapu 4W) ---
-   Style przeniesione z index.css w etapie 8L (krok L4), żeby Laboratorium wyglądu mogło je edytować.
-   Klasy z przedrostkiem „w-us-” (Ustawienia, Pasek stanu, Strefa ryzyka). Wygląd bez zmian; restyling – etap 8. */
+/* --- Ustawienia ---
+   Klasy z przedrostkiem „w-us-” (Ustawienia, Pasek stanu, Strefa ryzyka). Układ sprzed etapu 4W,
+   kolory i ramki jak w reszcie aplikacji; tła komunikatów mają własne tokeny (`--panel`, `--zloty-tlo`, `--alarm-tlo`). */
 
 .w-us-naglowek {
   display: flex;
@@ -1676,33 +1690,25 @@ dl.w-szczegoly div:nth-child(even),
 
 .w-us-przycisk {
   display: inline-block;
+  min-height: 44px;
   padding: 10px 18px;
+  border: var(--grubosc-ramki) solid var(--element-ramka);
   border-radius: 10px;
-  background: var(--bialy);
-  color: var(--zielen-tekst);
+  background: var(--element-tlo);
+  color: var(--element-tekst);
+  font: inherit;
   font-weight: 600;
   cursor: pointer;
   user-select: none;
 }
 
-.w-us-przycisk.w-us-przycisk--wylaczony,
+.w-us-przycisk:active:not(:disabled) {
+  background: var(--wcisniete);
+}
+
 .w-us-przycisk:disabled {
   opacity: 0.6;
   cursor: default;
-}
-
-/* <button> ma własne obramowanie i czcionkę – ujednolicamy z <label class="przycisk"> */
-button.w-us-przycisk {
-  border: none;
-  font: inherit;
-  font-weight: 600;
-}
-
-/* Przycisk drugorzędny: obrys zamiast wypełnienia */
-.w-us-przycisk.w-us-przycisk--drugi {
-  background: transparent;
-  color: var(--bialy);
-  box-shadow: inset 0 0 0 2px var(--bialy);
 }
 
 .w-us-przyciski {
@@ -1746,10 +1752,14 @@ button.w-us-przycisk {
 .w-us-formularz input {
   width: 100%;
   min-width: 0;
+  min-height: 44px;
   font-size: var(--rozmiar-pola);
   padding: 10px 12px;
+  border: var(--grubosc-ramki) solid var(--element-ramka);
   border-radius: 10px;
-  border: none;
+  background: var(--element-tlo);
+  color: var(--element-tekst);
+  color-scheme: dark;
 }
 
 /* Klucz ukryty kropkami, ale bez type="password" (iPhone nie proponuje zapisu hasła) */
@@ -1876,12 +1886,12 @@ button.w-us-przycisk {
   margin-top: 28px;
   padding: 12px;
   border-radius: 12px;
-  box-shadow: inset 0 0 0 2px var(--alarm-obwodka);
+  box-shadow: inset 0 0 0 1px var(--ostatni);
 }
 
 .w-us-przycisk.w-us-przycisk--niebezpieczny {
-  background: var(--alarm);
-  color: var(--bialy);
+  border-color: var(--ostatni);
+  color: var(--ostatni);
 }
 
 /* --- Zdjęcie kart (etap 4K): przycisk aparatu i okno „Karty do poprawy” --- */
@@ -1893,11 +1903,8 @@ button.w-us-przycisk {
   padding: 0;
 }
 
-/* Na białej karcie okna główny przycisk (biały) by zniknął */
 .w-okno .w-przycisk--glowny {
   align-self: stretch;
-  background: var(--zielen-tekst);
-  color: var(--bialy);
 }
 
 .w-karty-gracz {
@@ -1920,7 +1927,7 @@ button.w-us-przycisk {
 }
 
 .w-karty-blad {
-  color: var(--czerwien);
+  color: var(--ostatni);
   font-weight: 700;
 }
 
@@ -1930,8 +1937,8 @@ button.w-us-przycisk {
   top: 0;
   z-index: 1;
   padding: 6px 0;
-  border-bottom: 2px solid var(--zielen-tekst);
-  background: var(--bialy);
+  border-bottom: var(--grubosc-ramki) solid var(--element-ramka);
+  background: var(--kryjace-tlo);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1962,12 +1969,12 @@ button.w-us-przycisk {
 }
 
 .w-karty-lista li + li {
-  border-top: 1px solid var(--szary-wiersz);
+  border-top: 1px solid var(--linia);
 }
 
 .w-karty-lista li.w-karty-niepewna {
   padding: 4px;
-  border: 2px solid var(--czerwien);
+  border: var(--grubosc-ramki) solid var(--ostatni);
   border-radius: var(--promien-pola);
 }
 
@@ -1996,7 +2003,7 @@ button.w-us-przycisk {
 }
 
 .w-karty-kolor--czerwony {
-  color: var(--czerwien);
+  color: var(--ostatni);
 }
 
 .w-karty-znaczki {
@@ -2034,7 +2041,7 @@ button.w-us-przycisk {
   gap: 12px;
   margin-top: 8px;
   padding: 8px 0;
-  background: var(--bialy);
+  background: var(--kryjace-tlo);
 }
 
 .w-karty-stopka .w-przycisk--glowny {

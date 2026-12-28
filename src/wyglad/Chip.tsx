@@ -1,5 +1,6 @@
-// Mała etykieta na białej karcie: status rundy albo znaczek „R” / „J” (specyfikacja, rozdz. 7).
-// SUPER WIN: granat wypełniony, WIN: granat obwódka, WYJŚCIE: zieleń, BEZ WYJŚCIA: czerwień.
+// Mała etykieta: status rundy albo znaczek „R” / „J” (specyfikacja, rozdz. 7).
+// SUPER WIN: wypełniony na biało, WIN i WYJŚCIE: biała obwódka, BEZ WYJŚCIA: jasna czerwień.
+// Nazwy „granat” i „zielen” zostały po poprzednim wyglądzie – oba dają dziś to samo (biel).
 import type { HTMLAttributes } from 'react'
 
 type Props = HTMLAttributes<HTMLSpanElement> & {

@@ -1,4 +1,4 @@
-// Okienko ze szczegółami nad ekranem: biała karta z tytułem i ✕. Korzysta z <dialog> przeglądarki –
+// Okienko ze szczegółami nad ekranem: kryjąca karta z tytułem i ✕. Korzysta z <dialog> przeglądarki –
 // ona sama przyciemnia tło i nie pozwala klikać pod spodem. Zamyka je ✕, dotknięcie tła albo Esc.
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'

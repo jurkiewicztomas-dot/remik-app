@@ -187,7 +187,7 @@ export default function EkranGry({ dane, graId, onWroc, onKolejnaGra }: Props) {
   const wznow = () => void wykonaj('akcje', 'Nie udało się wznowić gry', () => wznowGre(dane, graId), () => {})
   const usun = () => void wykonaj('akcje', 'Nie udało się usunąć gry', () => usunGre(dane, graId), onWroc)
 
-  // Mniej punktów = lepiej: granat dla lidera, czerwień dla ostatniego miejsca (gdy nie ma remisu wszystkich)
+  // Mniej punktów = lepiej: złoty dla lidera, jasna czerwień dla ostatniego miejsca (gdy nie ma remisu wszystkich)
   const ostatnieMiejsce = Math.max(...widok.gracze.map((g) => g.miejsce))
   const klasaMiejsca = (miejsce: number) =>
     miejsce === 1 ? 'w-lider' : miejsce === ostatnieMiejsce ? 'w-ostatni' : undefined

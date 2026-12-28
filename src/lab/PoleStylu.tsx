@@ -121,7 +121,6 @@ function PoleCien({ wartosc, onZmien }: Props) {
   const sklej = (c: NonNullable<typeof wlasny>) => `${c.x}px ${c.y}px ${c.rozmycie}px ${c.kolor}`
   const opcje = [
     { wartosc: 'none', etykieta: 'brak cienia' },
-    { wartosc: 'var(--cien)', etykieta: 'token: cien' },
     { wartosc: 'var(--cien-logo)', etykieta: 'token: cien-logo' },
     { wartosc: 'wlasny', etykieta: 'własny cień' },
   ]

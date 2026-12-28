@@ -1,4 +1,4 @@
-// Wybór z listy „chipami” na białej pigułce, np. grupy w WYNIKACH: jedna pozycja (`wartosc` = tekst) albo
+// Wybór z listy „chipami” w pigułce z białą ramką, np. grupy w WYNIKACH: jedna pozycja (`wartosc` = tekst) albo
 // kilka (`wartosc` = lista; o tym, co zrobi dotknięcie, decyduje `onZmiana`). Chipy zawijają się
 // do kolejnych wierszy. (`Chip` to tylko etykieta – te są przyciskami.)
 interface Props {

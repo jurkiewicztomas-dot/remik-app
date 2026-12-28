@@ -70,7 +70,7 @@ describe('wartości', () => {
     expect(czyDozwolonaWartosc('flex-direction', 'diagonal')).toBe(false)
     expect(czyDozwolonaWartosc('order', '-1')).toBe(true)
     expect(czyDozwolonaWartosc('order', '1.5')).toBe(false)
-    expect(czyDozwolonaWartosc('box-shadow', 'var(--cien)')).toBe(true)
+    expect(czyDozwolonaWartosc('box-shadow', 'var(--cien-logo)')).toBe(true)
     expect(czyDozwolonaWartosc('box-shadow', '0 4px 14px var(--granat)')).toBe(true)
     expect(czyDozwolonaWartosc('box-shadow', '0 4px 14px rgba(0,0,0,.3)')).toBe(false)
     expect(czyDozwolonaWartosc('font-family', 'var(--czcionka-tresc)')).toBe(true)

@@ -4,7 +4,7 @@ import type { StanSynchronizacji } from './synchronizacja.ts'
 
 export interface StanStopki {
   tekst: string
-  /** true = wymaga uwagi: czerwony napis na białej pigułce */
+  /** true = wymaga uwagi: jasnoczerwony napis w pigułce z białą ramką */
   alarm: boolean
 }
 

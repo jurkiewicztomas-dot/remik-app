@@ -148,7 +148,7 @@ export default function Kreator({ dane, gry, szkic, onSzkic, onOdNowa }: Props) 
         {szkic.kierunekReczny
           ? `Wybrany ręcznie; podpowiedź: ${NAZWY_KIERUNKOW[podpowiedzKierunku(szkic)].toLowerCase()}.`
           : 'Podpowiedź – zmienia się razem z definicją, dopóki nie wybierzesz sam.'}{' '}
-        Kierunek decyduje o kolejności, pozycjach i kolorach (granat – najlepszy, czerwień – najgorszy).
+        Kierunek decyduje o kolejności, pozycjach i kolorach (złoty – najlepszy, jasna czerwień – najgorszy).
       </p>
 
       <h3 className="w-kreator-sekcja">Podgląd</h3>

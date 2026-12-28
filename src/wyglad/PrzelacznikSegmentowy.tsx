@@ -1,4 +1,4 @@
-// Biała „pigułka” podzielona na segmenty, np. Globalne | Grupowe (specyfikacja, rozdz. 6).
+// „Pigułka” z białą ramką podzielona na segmenty, np. Globalne | Grupowe (specyfikacja, rozdz. 6).
 import type { ReactNode } from 'react'
 
 interface Props<T extends string> {

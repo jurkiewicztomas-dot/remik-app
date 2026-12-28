@@ -170,7 +170,7 @@ function KartaGry({
           {g.wyniki.map((w) => (
             <li
               key={w.graczId}
-              // Mniej punktów = lepiej: granat dla lidera, czerwień dla ostatniego miejsca
+              // Mniej punktów = lepiej: złoty dla lidera, jasna czerwień dla ostatniego miejsca
               className={w.miejsce === 1 ? 'w-lider' : w.miejsce === ostatnieMiejsce ? 'w-ostatni' : undefined}
             >
               <span>{w.miejsce}.</span>

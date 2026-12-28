@@ -10,19 +10,37 @@
   --zielen-tekst: #0a3e17;
   --czerwien: #b81d18;
   --granat: #1c2e6b;
-  --szary-wiersz: #eef3ef;
   --bialy-60: rgba(255, 255, 255, 0.6);
+
+  /* Elementy (karty, tabele, przyciski, przełączniki, pigułki, pola): przezroczyste z białą ramką i białym tekstem */
+  --element-tlo: rgba(255, 255, 255, 0);
+  --element-ramka: #ffffff;
+  --element-tekst: #ffffff;
+  --element-tekst-blady: rgba(255, 255, 255, 0.7); /* zera, gracz poniżej progu, podpisy w kartach, podpowiedź w polu */
+  --wiersz-parzysty: rgba(255, 255, 255, 0.08); /* co drugi wiersz na przezroczystym tle */
+  --linia: rgba(255, 255, 255, 0.25); /* cienkie linie między wierszami i sekcjami */
+  --wybrane: rgba(255, 255, 255, 0.25); /* wybrana opcja, przycisk wypełniony */
+  --wcisniete: rgba(255, 255, 255, 0.15); /* przycisk w chwili dotknięcia */
+
+  /* Tła kryjące: okna i tabele z przyklejoną kolumną (pod nimi przesuwa się treść, więc bez przezroczystości) */
+  --kryjace-tlo: #0a3d17;
+  --kryjace-wiersz: #1e4d2a; /* co drugi wiersz */
+  --kryjace-edycja: #47642b; /* poprawiana runda w Przebiegu gry */
+
+  /* Znaczenie: mniej punktów = lepiej */
+  --lider: #ffd866; /* 1. miejsce, „lepiej”, wygrana runda */
+  --ostatni: #ffa8a0; /* ostatnie miejsce, „gorzej”, błędy, akcje niebezpieczne */
+  --znacznik-tekst: #0a3e17; /* tekst na wypełnionych znacznikach (SUPER WIN, „J”, „w toku”, kropka 1. miejsca) */
 
   /* Pochodne powyższych */
   --tlo-naglowka: rgba(4, 34, 11, 0.9); /* --tlo-brzeg, krycie 90% */
   --tlo-wzor-krycie: 0.6;
-  --granat-jasny: #dde1ef; /* tło poprawianej rundy; nieprzezroczyste, bo kolumna jest przyklejona */
   --pasek-powrotu-tlo: #094eb9; /* wypełnienie przycisku na pasku WRÓĆ DO GRY */
   --pasek-powrotu-ramka: #da25b5; /* obramowanie przycisku na pasku */
-  --cien: 0 4px 14px rgba(0, 0, 0, 0.3);
   --cien-logo: 0 6px 8px rgba(0, 0, 0, 0.55); /* parametry drop-shadow pod logo */
 
   /* Kształty */
+  --grubosc-ramki: 1px; /* ramka kart, przycisków, pól i znaczników */
   --promien-karty: 18px;
   --promien-pola: 12px;
   --promien-pigulki: 999px; /* chipy, pigułki, przyciski-ikony: pełne zaokrąglenie */
@@ -38,7 +56,7 @@
   /* Odstępy i wysokości (strefa dotyku nie mniejsza niż 44 px) */
   --odstep: 8px; /* typowy odstęp między elementami */
   --odstep-duzy: 12px; /* odstęp między większymi blokami */
-  --odstep-karty: 16px; /* wewnętrzny margines białej karty */
+  --odstep-karty: 16px; /* wewnętrzny margines karty */
   --wysokosc-przycisku: 56px; /* przycisk główny i niebezpieczny */
   --wysokosc-pola: 48px; /* pola, przyciski drugorzędne, wiersze składu */
 
@@ -46,11 +64,9 @@
   --czcionka-wyswietlacz: 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
   --czcionka-tresc: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
 
-  /* „Tymczasowe” – już tylko dla Ustawień (index.css), które zostają w starym wyglądzie. */
+  /* Komunikaty w Ustawieniach (też Pasek stanu i Strefa ryzyka): tła szare, żółte i czerwone */
   --panel: rgba(255, 255, 255, 0.09);
   --zloty: #ffd866;
   --zloty-tlo: rgba(255, 216, 102, 0.18);
-  --alarm: #dc3545;
   --alarm-tlo: rgba(220, 53, 69, 0.3);
-  --alarm-obwodka: rgba(220, 53, 69, 0.6);
 }

@@ -119,15 +119,20 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 ## Wygląd
 
 - Specyfikacja: [`docs/design/specyfikacja_wizualna.md`](docs/design/specyfikacja_wizualna.md); jeden motyw.
+- **Zasada (od 0.20.0):** elementy (karty, tabele, przyciski, przełączniki, pigułki, pola) mają **przezroczyste tło, białą ramkę 1 px
+  i biały tekst**, bez cieni i bez białych teł (tokeny `--element-…`). Wybrane = `--wybrane` (biel 25%), wciśnięte = `--wcisniete`.
+  Złoty `--lider` = 1. miejsce, „lepiej”, wygrana runda; jasna czerwień `--ostatni` = ostatni, „gorzej”, błędy, akcje niebezpieczne.
+  Tło kryjące (`--kryjace-…`) tylko tam, gdzie pod spodem przesuwa się treść: okna, Porównanie, Podsumowanie, Przebieg gry.
+  `--czerwien` i `--granat` służą już tylko logo i ikonie. Wartości `kolor="granat"` / `"zielen"` w `Chip` to dawne nazwy (oba = biel).
 - Kolory i czcionki tylko jako zmienne w `src/wyglad/tokeny.css`; style komponentów: `komponenty.css` (klasy `w-`).
 - Komponenty wspólne w `src/wyglad/`: `Ekran` (tło + strefy bezpieczne), `NaglowekPodstrony`,
   `Przycisk` / `PrzyciskPliku`, `Karta`, `Chip`, `ChipStatusu`, `ChipyWyboru`, `PrzelacznikSegmentowy`,
   `PigulkaWyboru` (pigułka z listą rozwijaną), `Okno` (szczegóły nad ekranem). Opcje `ChipyWyboru` i `PrzelacznikSegmentowy` mogą być
   `wylaczona` (wyszarzone).
 - Nowe ekrany tylko z komponentów wspólnych, bez kolorów na sztywno.
-- **Ustawienia zostają w starym wyglądzie** (decyzja właściciela) – ich restyling dopiero w etapie 7 (wersja 1.0). Od 8L (krok L4)
-  ich style (klasy `w-us-…`: Ustawienia, Pasek stanu, Strefa ryzyka) są w `komponenty.css` (sekcja na końcu pliku),
-  na tokenach, więc Laboratorium może je edytować. `index.css` ma tylko style bazowe (reset, tło, `h1`/`h2`) – nic tam nie dodajemy.
+- **Ustawienia** (klasy `w-us-…`: Ustawienia, Pasek stanu, Strefa ryzyka; sekcja w `komponenty.css`) od 0.20.0 mają kolory i ramki
+  jak reszta aplikacji (zastępuje to decyzję o starym wyglądzie do etapu 7); układ i tła komunikatów (`--panel`, `--zloty-tlo`,
+  `--alarm-tlo`) bez zmian. `index.css` ma tylko style bazowe (reset, tło, `h1`/`h2`) – nic tam nie dodajemy.
 - Rozmiary tekstu, odstępy, wysokości i zaokrąglenia powtarzane w wielu klasach to tokeny w `tokeny.css`
   (`--rozmiar-…`, `--odstep…`, `--wysokosc-…`, `--promien-…`); nowy token trzeba opisać w `src/lab/tokenyMeta.ts` (pilnuje tego test).
 - Każdy ekran ma klasę na korzeniu (`w-start`, `w-ekran-historia`, `-nowa-gra`, `-gra`, `-wyniki`, `-ustawienia`) – na niej opiera
@@ -478,8 +483,8 @@ Decyzje właściciela z 16.12.2026. Plan krok po kroku i rejestr decyzji: [`docs
 - **Seria:** partyjka ma jedną lub kilka gier, statystyki łączne dla wszystkich jej gier.
 - **Liczy się tylko w sobie:** partyjki nie wchodzą do zakresów grup stałych w WYNIKACH (chipy = tylko grupy stałe;
   partyjkę wybiera osobna pigułka i jest jedynym zakresem). Od 0.18.11 (decyzja 17.12.2026): pigułki PARTYJKA i MIEJSCA ALL są
-  w jednej linii i wyglądają jak chipy – odznaczona = sam napis „PARTYJKA” / „MIEJSCA ALL” (zielony na bieli), wybrana = sama nazwa
-  (biały napis na zieleni z białą ramką); domyślnie obie odznaczone, zakres startowy = grupa stała ostatniej gry; po wybraniu
+  w jednej linii i wyglądają jak chipy – odznaczona = sam napis „PARTYJKA” / „MIEJSCA ALL” (sama ramka), wybrana = sama nazwa
+  (wypełniona `--wybrane`); domyślnie obie odznaczone, zakres startowy = grupa stała ostatniej gry; po wybraniu
   partyjki chipy grup stałych znikają (powrót: „brak (grupy stałe)” na liście pigułki).
 - **Gracze:** znajomi wpisywani samym imieniem – nowe rekordy `gracze` + `grupa_gracze` tylko tej partyjki. Nie pojawiają
   się w NOWEJ GRZE grup stałych ani innych partyjek (`graczeDoWyboru`). Do partyjki można dodać też graczy grup stałych.
@@ -580,7 +585,7 @@ Pełny projekt, format JSON, przykłady i pytania otwarte: [`docs/kreator.md`](d
    grup, wyniki i statystyki tylko dla nich; „+ Nowa grupa stała”. Rozdział „Partyjka (etap 5)”, kroki 5-0…5-4.
 6. **Kreator statystyk** (w tym filtr po okresie) – w toku: 6-0 dokumentacja ✅, 6-1 silnik ✅ (oba bez zmian widocznych, 0.19.0), 6-2 formularz ✅ (0.19.1), 6-3…6-5 do zrobienia.
    Rozdział „Kreator statystyk (etap 6)”, `docs/kreator.md`.
-7. Wersja 1.0 (dawny etap 8): dopieszczenie, „Pobierz kopię”, poprawki wyglądu, Ustawienia w nowym stylu;
+7. Wersja 1.0 (dawny etap 8): dopieszczenie, „Pobierz kopię”, poprawki wyglądu (kolory Ustawień zrobione w 0.20.0);
    wykresy opcjonalnie na końcu
 8. Gra na wielu telefonach (role Admin / Gracz) + eksport CSV/JSON (dawny etap 7, **po** wersji 1.0)
 
