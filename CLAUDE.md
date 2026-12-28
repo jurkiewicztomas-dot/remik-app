@@ -593,3 +593,4 @@ Lista życzeń po 1.0: ekran progów (progi są globalne), edycja lokalizacji, z
 Dzienniki sprzed 16.12.2026 (`docs/etap-4w.md` itd.) używają starej numeracji: ich „etap 8” = dzisiejszy etap 7.
 8L. Laboratorium wyglądu ✅ (L1 tablica ekranów, L2 panel tokenów, L3 inspektor, L4 porządki; `docs/etap-8l.md`) –
    narzędzie do zmian wyglądu przez właściciela; robione przed etapem 5.
+Zmiana ogólnego wyglądu ✅ (0.20.0; sprawdzona na iPhonie 28.12.2026) – elementy przezroczyste z białą ramką, zasada w rozdziale „Wygląd”.
