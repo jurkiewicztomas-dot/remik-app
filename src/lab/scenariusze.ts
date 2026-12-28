@@ -15,6 +15,8 @@ export interface Krok {
   tekst?: string
   /** Gdy podane: wpisuje tę wartość w znalezione pole zamiast klikać */
   wpisz?: string
+  /** Gdy podane: w znalezionej liście (`<select>`) wybiera pozycję, której napis zawiera ten tekst */
+  wybierz?: string
 }
 
 export interface Scenariusz {
@@ -24,7 +26,7 @@ export interface Scenariusz {
   tytul: string
   widok: Widok
   /** Którą grę otwiera widok „gra” */
-  gra?: 'wToku' | 'zakonczona'
+  gra?: 'wToku' | 'zakonczona' | 'partyjka'
   /** 'brak' = ekran dostaje `dane = null` (jak tuż po starcie, przed wczytaniem bazy) */
   dane?: OpcjeDanych | 'brak'
   sync?: StanSync
@@ -66,6 +68,17 @@ export const SCENARIUSZE: Scenariusz[] = [
   { id: 'pasek-wyniki', ekran: 'Pasek WRÓĆ DO GRY', tytul: 'Na ekranie Wyniki', widok: 'statystyki', dane: WTOKU, sync: 'ok' },
   { id: 'pasek-ustawienia', ekran: 'Pasek WRÓĆ DO GRY', tytul: 'Na ekranie Ustawienia', widok: 'ustawienia', dane: WTOKU, sync: 'ok' },
 
+  {
+    id: 'historia-partyjka',
+    ekran: 'Historia',
+    tytul: 'Filtr: partyjka',
+    widok: 'historia',
+    dane: WTOKU,
+    sync: 'ok',
+    kroki: [{ w: 'select', tekst: 'Wszystkie', wybierz: 'Partyjka' }],
+  },
+
+
   // --- Nowa gra ---
   { id: 'nowa-gra', ekran: 'Nowa gra', tytul: 'Formularz', widok: 'nowaGra', dane: BEZ_GRY_W_TOKU, sync: 'ok' },
   {
@@ -82,6 +95,26 @@ export const SCENARIUSZE: Scenariusz[] = [
     ],
   },
   { id: 'nowa-gra-brak-grup', ekran: 'Nowa gra', tytul: 'Brak grup', widok: 'nowaGra', dane: { bezGier: true, bezGrup: true }, sync: 'ok' },
+
+  {
+    id: 'nowa-gra-partyjka',
+    ekran: 'Nowa gra',
+    tytul: 'Tryb PARTYJKA',
+    widok: 'nowaGra',
+    dane: BEZ_GRY_W_TOKU,
+    sync: 'ok',
+    kroki: [{ tekst: 'PARTYJKA' }],
+  },
+  {
+    id: 'nowa-gra-nowa-grupa',
+    ekran: 'Nowa gra',
+    tytul: '+ Nowa grupa stała',
+    widok: 'nowaGra',
+    dane: BEZ_GRY_W_TOKU,
+    sync: 'ok',
+    kroki: [{ w: '#ng-grupa', tekst: 'Nowa grupa', wybierz: 'Nowa grupa' }],
+  },
+
 
   // --- Gra ---
   { id: 'gra-w-toku', ekran: 'Gra', tytul: 'W toku', widok: 'gra', gra: 'wToku', dane: WTOKU, sync: 'ok' },
@@ -129,6 +162,28 @@ export const SCENARIUSZE: Scenariusz[] = [
     kroki: [{ tekst: 'Usuń grę' }],
     przewinNaDol: true,
   },
+
+  {
+    id: 'gra-partyjka',
+    ekran: 'Gra',
+    tytul: 'Koniec gry partyjki (czas, KOLEJNA GRA, udostępnianie)',
+    widok: 'gra',
+    gra: 'partyjka',
+    dane: BEZ_GRY_W_TOKU,
+    sync: 'ok',
+    przewinNaDol: true,
+  },
+  {
+    id: 'gra-kolejna',
+    ekran: 'Gra',
+    tytul: 'KOLEJNA GRA: nowa gra z propozycją',
+    widok: 'gra',
+    gra: 'partyjka',
+    dane: BEZ_GRY_W_TOKU,
+    sync: 'ok',
+    kroki: [{ tekst: 'KOLEJNA GRA' }],
+  },
+
 
   // --- Wyniki ---
   { id: 'wyniki-pulpit', ekran: 'Wyniki', tytul: 'Pulpit', widok: 'statystyki', dane: BEZ_GRY_W_TOKU, sync: 'ok' },
@@ -187,6 +242,17 @@ export const SCENARIUSZE: Scenariusz[] = [
     kroki: [{ tekst: 'Kreator statystyk' }],
   },
   { id: 'wyniki-brak-gier', ekran: 'Wyniki', tytul: 'Brak gier w zakresie', widok: 'statystyki', dane: { bezGier: true }, sync: 'ok' },
+
+  {
+    id: 'wyniki-partyjka',
+    ekran: 'Wyniki',
+    tytul: 'Wybrana partyjka',
+    widok: 'statystyki',
+    dane: BEZ_GRY_W_TOKU,
+    sync: 'ok',
+    kroki: [{ w: 'select', tekst: 'brak (grupy stałe)', wybierz: 'Partyjka' }],
+  },
+
 
   // --- Ustawienia ---
   { id: 'ustawienia', ekran: 'Ustawienia', tytul: 'Skonfigurowane', widok: 'ustawienia', dane: WTOKU, sync: 'kolejka' },

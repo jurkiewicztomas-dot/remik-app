@@ -106,7 +106,20 @@ Start ×7 (stany stopki, „dane się wczytują”), Historia ×3, Nowa gra ×3,
 zakończenia / cofnięcia / usunięcia, zakończona), Wyniki ×7 (pulpit, Karta gracza, Porównanie, Rekordy i passy,
 Pojedynki, okno szczegółów, brak gier), Ustawienia ×6. Nowy scenariusz = jeden wpis w `src/lab/scenariusze.ts`.
 
-## 8. Dziennik
+## 8. Utrzymanie laboratorium (przy nowym ekranie albo stanie w aplikacji)
+
+Laboratorium to lustro aplikacji, więc zmiana w aplikacji może wymagać zmiany tutaj. Lista kontrolna:
+
+1. **Nowy widok w `App.tsx`** → dodaj go do `RamkaEkranu.tsx` (te same propsy co w `App.tsx`; brak propsa = brak funkcji na ekranie,
+   np. bez `onKolejnaGra` nie ma przycisku KOLEJNA GRA) i do typu `Widok` w `scenariusze.ts`.
+2. **Nowy ekran** dostaje klasę korzenia: `<Ekran klasa="w-ekran-…">` (zakres „tylko na tym ekranie”).
+3. **Scenariusz** w `src/lab/scenariusze.ts`: jeden wpis na stan, który chcesz oglądać (`kroki` klikają, wpisują albo wybierają z listy).
+   Identyfikator musi być unikalny (pilnuje tego test).
+4. **Dane** w `src/lab/daneLab.ts`, gdy ekran potrzebuje nowego rodzaju danych (np. partyjka, czasy gier) – tylko fikcyjne.
+5. **Nowy token** w `tokeny.css` → opis w `src/lab/tokenyMeta.ts` (pilnuje test).
+6. Sprawdź: `npm test`, a potem `npm run lab` i obejrzyj nowe ramki.
+
+## 9. Dziennik
 
 - 12.12.2026: L1 zrobiony. Wszystkie 29 scenariuszy sprawdzone Playwrightem (bez błędów w konsoli, kroki
   skryptów działają); zmiana telefonu (iPhone / SE / Pro Max) aktualizuje ramki; zwykła aplikacja bez `#lab`
@@ -127,3 +140,10 @@ Pojedynki, okno szczegółów, brak gier), Ustawienia ×6. Nowy scenariusz = jed
 - 13.12.2026: L3 sprawdzony przez właściciela.
 - 13.12.2026: L4 zrobiony (patrz rozdz. 6). Inspektor widzi teraz Ustawienia (klasy `w-us-…`). **Etap 8L zamknięty**:
   `CLAUDE.md` zaktualizowany (sekcja „Wygląd”, struktura plików, etapy).
+- 28.12.2026: przegląd po etapach 4i, 5 (PARTYJKA) i 6-2 (Kreator). Aplikacja nadal ma 6 widoków, ale laboratorium nie odtwarzało
+  nowych funkcji. Dodane: partyjka w danych (grupa `typ: 'partyjka'`, znajomi, 3 gry), czasy gier (`zakonczono`, zapisy rund) dla
+  „Tempa gry” i „Czasu gry”, przekazywanie `propozycja` i `onKolejnaGra` w `RamkaEkranu`, krok `wybierz` (lista `<select>`) w
+  skrypcie scenariuszy oraz 6 scenariuszy: filtr partyjki w Historii, Nowa gra w trybie PARTYJKA i „+ Nowa grupa stała”, koniec gry
+  partyjki (czas, KOLEJNA GRA, Udostępnij), KOLEJNA GRA → Nowa gra z propozycją, Wyniki z wybraną partyjką. Razem 42 scenariusze.
+  Naprawiony zdublowany identyfikator `wyniki-kreator` (dwie ramki); dodany test unikalności. Sprawdzone Playwrightem: wszystkie
+  scenariusze bez błędów, inspektor na nowych ekranach.

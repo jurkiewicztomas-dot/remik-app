@@ -42,9 +42,67 @@ export interface OpcjeDanych {
   bezGrup?: boolean
 }
 
-/** ID gry w toku i ostatniej zakończonej – ekrany gry z tych dwóch korzystają */
+/** ID gry w toku, ostatniej zakończonej i ostatniej gry partyjki – ekrany gry z tych korzystają */
 export const ID_GRY_W_TOKU = 'ga_lab_w_toku'
 export const ID_GRY_ZAKONCZONEJ = 'ga_lab_dzis'
+export const ID_GRY_PARTYJKI = 'ga_lab_p1_2'
+const ID_PARTYJKI = 'gr_lab_p1'
+
+const MINUTA = 60_000
+const plusMinuty = (iso: string, minuty: number) => new Date(Date.parse(iso) + minuty * MINUTA).toISOString()
+
+/**
+ * Czasy jak z aplikacji (etap 4i): rundy zapisywane co kilka minut od założenia gry, zakończenie chwilę po ostatniej rundzie.
+ * Tylko gry z kolejnością przy stole (gry z importu nie mają czasów – „—”). Bez tego karta „Tempo gry” i „Czas gry” są puste.
+ */
+function zCzasami(dane: DaneRemika): DaneRemika {
+  const zApki = new Set(dane.graGracze.filter((gg) => gg.miejscePrzyStole !== null).map((gg) => gg.graId))
+  const zapis = (start: string, nr: number) => plusMinuty(start, 4 + 6 * nr + (nr % 3) * 2)
+  const ostatniaRunda = new Map<string, number>()
+  for (const r of dane.rundyWyniki) ostatniaRunda.set(r.graId, Math.max(ostatniaRunda.get(r.graId) ?? 0, r.nrRundy))
+  const poczatek = new Map(dane.gry.map((g) => [g.id, g.utworzono]))
+  return {
+    ...dane,
+    rundyWyniki: dane.rundyWyniki.map((r) => {
+      const start = poczatek.get(r.graId)
+      if (!start || !zApki.has(r.graId)) return r
+      const t = zapis(start, r.nrRundy)
+      return { ...r, utworzono: t, zmieniono: t }
+    }),
+    gry: dane.gry.map((g) => {
+      const n = ostatniaRunda.get(g.id)
+      if (!zApki.has(g.id) || g.status !== 'zakonczona' || !n) return g
+      const zakonczono = plusMinuty(zapis(g.utworzono, n), 2)
+      return { ...g, zakonczono, zmieniono: zakonczono }
+    }),
+  }
+}
+
+/** Partyjka ze znajomymi spoza grup (etap 5): trzy zakończone gry, jeden gracz stałej grupy */
+function partyjka(teraz: Date, losuj: () => number): { gry: OpisGry[]; dane: (d: DaneRemika) => DaneRemika } {
+  const gracze = ['gc_z1', 'gc_a', 'gc_z2']
+  const dniTemu = [20, 8, 1]
+  const gry = dniTemu.map((d, i): OpisGry => ({
+    id: `ga_lab_p1_${i}`,
+    grupa: ID_PARTYJKI,
+    data: dzien(teraz, d),
+    miejsce: i === 1 ? 'lk_y' : 'lk_x',
+    gracze: [...gracze.slice(i), ...gracze.slice(0, i)],
+    rundy: rundy(3, 5 + i, losuj),
+    przyStole: true,
+    joker: Array.from({ length: 8 }, () => losuj() < 0.3),
+  }))
+  const dane = (d: DaneRemika): DaneRemika => {
+    const c = { utworzono: `${gry[0].data}T17:00:00.000Z`, zmieniono: `${gry[0].data}T17:00:00.000Z`, usunieto: false }
+    return {
+      ...d,
+      grupy: [...d.grupy, { id: ID_PARTYJKI, nazwa: `Partyjka ${gry[0].data.split('-').reverse().join('.')}`, progi: d.grupy[0].progi, typ: 'partyjka', ...c }],
+      gracze: [...d.gracze, { id: 'gc_z1', imie: 'Znajomy 1', ...c }, { id: 'gc_z2', imie: 'Znajomy 2', ...c }],
+      grupaGracze: [...d.grupaGracze, ...gracze.map((g, i) => ({ id: `${ID_PARTYJKI}:${g}`, grupaId: ID_PARTYJKI, graczId: g, kolejnosc: i + 1, ...c }))],
+    }
+  }
+  return { gry, dane }
+}
 
 export function zbudujDaneLab(opcje: OpcjeDanych = {}, teraz = new Date()): DaneRemika {
   const losuj = generator(20261212)
@@ -106,6 +164,7 @@ export function zbudujDaneLab(opcje: OpcjeDanych = {}, teraz = new Date()): Dane
     })
   }
 
-  const dane = zbudujDane(opcje.bezGier ? [] : gry)
-  return opcje.bezGrup ? { ...dane, grupy: [], gracze: [], grupaGracze: [], lokalizacje: [] } : dane
+  const znajomi = partyjka(teraz, losuj)
+  const dane = opcje.bezGier ? zbudujDane([]) : znajomi.dane(zbudujDane([...gry, ...znajomi.gry]))
+  return opcje.bezGrup ? { ...dane, grupy: [], gracze: [], grupaGracze: [], lokalizacje: [] } : zCzasami(dane)
 }
