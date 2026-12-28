@@ -9,11 +9,12 @@ Rekordy i passy, **MIEJSCE** = filtr miejsca.
 
 ## 1. Struktura ekranu
 
-- Nagłówek podstrony: ‹ i tytuł WYNIKI. Stan wewnątrz widoku `statystyki`: podekran = `pulpit` | `karta` |
-  `porownanie` | `rekordy` | `pojedynki`, oraz zakres i miejsce. ‹ z podekranu wraca na pulpit (zakres
+- Nagłówek podstrony: ‹ i tytuł. Na pulpicie i w Kreatorze WYNIKI, na Karcie GRACZ, dalej PORÓWNANIE
+  oraz REKORDY I PASSY (od 0.20.1; osobnego tytułu nad treścią nie ma). Stan wewnątrz widoku `statystyki`: podekran = `pulpit` | `karta` |
+  `porownanie` | `rekordy` | `kreator`, oraz zakres i miejsce. ‹ z podekranu wraca na pulpit (zakres
   i miejsce zostają), z pulpitu na ekran startowy.
 - Chipy grup, pigułka Miejsce i linia „N gier · M rund · od–do” są widoczne **na każdym podekranie**
-  (decyzja z 4P-2). Pod linią podekran ma swoją nazwę.
+  (decyzja z 4P-2; Kreator ma własny zakres).
 - **Pasek zakresu:** chipy wszystkich grup z bazy, wielokrotny wybór. Co najmniej jedna zaznaczona
   (ostatniej nie da się odznaczyć). Domyślnie zaznaczona tylko grupa ostatniej gry. Wszystkie zaznaczone =
   dawne Globalne. Wybór nie jest zapamiętywany po wyjściu z WYNIKI (aplikacja nie przechowuje „bieżącej
@@ -116,7 +117,7 @@ Karta, gracze w wierszach (2–8 wierszy, bez przewijania w bok):
 
 ### Linki
 
-Porównanie graczy, Rekordy i passy, Pojedynki.
+Porównanie graczy, Rekordy i passy, Kreator statystyk.
 
 ## 5. Karta gracza
 
@@ -135,7 +136,7 @@ Porównanie graczy, Rekordy i passy, Pojedynki.
   zmiana gracza nie przewija ekranu; ‹ w nagłówku zawsze wraca na pulpit (także po wejściu z Porównania);
   gracz bez gier w nowym zakresie → komunikat zamiast Karty.
 - Od 4h-2 karta ma: formę, trend, średnią pozycję, regularność, sekcję Przy stole i liczbę comebacków.
-  Od 4h-3 na końcu karta „Bilans z rywalami” (jak w Pojedynkach, rozdz. 7a).
+  Od 4h-3 na końcu karta „Bilans z rywalami” (rozdz. 7a).
 
 ## 6. Porównanie (dawna tabela GRACZ)
 
@@ -160,29 +161,28 @@ Trzy sekcje z nagłówkami (bez zwijania; do decyzji po 4h):
   [`statystyki.md`](statystyki.md), rozdz. 3.
 - **Najdłuższe passy:** karta jak w 0.15.0; ukryta przy filtrze lokalu.
 
-## 7a. Pojedynki (4h-3)
+## 7a. Bilans z rywalami (4h-3)
 
-- Chipy z imionami (kolejność rankingu), jeden wybrany. Domyślnie pierwszy z rankingu; wybór jest wspólny
-  z Kartą gracza (po wyjściu z czyjejś Karty Pojedynki pokazują tę samą osobę).
-- Pod chipami karta „… kontra”: wiersz na rywala – imię, liczba wspólnych gier, remisy (gdy są) i bilans
-  „wyżej : niżej”. Granat, gdy wybrany gracz prowadzi, czerwień, gdy przegrywa, bez koloru przy równym.
+- Od 0.20.1 nie ma osobnego ekranu Pojedynki (decyzja z 28.12.2026) – bilans jest tylko na Karcie gracza.
+- Wiersz na rywala – imię, liczba wspólnych gier, remisy (gdy są) i bilans „wyżej : niżej”. Złoty, gdy gracz
+  prowadzi, czerwień, gdy przegrywa, bez koloru przy równym.
 - Rywale w kolejności rankingu; pary poniżej 5 wspólnych gier szare, bez kolorów, na końcu, z dopiskiem.
 - Definicja liczenia: [`statystyki.md`](statystyki.md), rozdz. 6.
 
 ## 8. Przydział statystyk
 
-| Statystyka | Pulpit | Karta gracza | Porównanie | Rekordy i passy | Pojedynki |
-|---|---|---|---|---|---|
-| Średnia, suma, pozycja w rankingu | ✔ ranking | ✔ | ✔ | — | — |
-| Forma z 3 gier (pozycje, wygrane rundy, suma) — 4P-1 | ✔ kropki i kafelki | ✔ | ✔ (sekcja Forma od 4h) | — | — |
-| Rekordy i ciekawostki z 4g | losowa ciekawostka | ✔ | ✔ | ✔ | — |
-| Passy | losowa ciekawostka | ✔ | ✔ | ✔ | — |
-| Liderzy (8 par ▲▼) | — | — | — | ✔ | — |
-| Pozycje w grach | — | ✔ | ✔ | — | — |
-| 4h: rozbicie formy, średnia pozycja, trend, regularność, gdy rozdawał | trend ▲▼ | ✔ | ✔ | skrajności (opcjonalnie) | — |
-| 4h: bilans każdy z każdym | — | ✔ (bilans z rywalami) | — | — | ✔ |
-| 4h: comeback | — | liczba | liczba | lista | — |
-| 4h: najdłuższa i najkrótsza gra | — | — | — | ✔ | — |
+| Statystyka | Pulpit | Karta gracza | Porównanie | Rekordy i passy |
+|---|---|---|---|---|
+| Średnia, suma, pozycja w rankingu | ✔ ranking | ✔ | ✔ | — |
+| Forma z 3 gier (pozycje, wygrane rundy, suma) — 4P-1 | ✔ kropki i kafelki | ✔ | ✔ (sekcja Forma od 4h) | — |
+| Rekordy i ciekawostki z 4g | losowa ciekawostka | ✔ | ✔ | ✔ |
+| Passy | losowa ciekawostka | ✔ | ✔ | ✔ |
+| Liderzy (8 par ▲▼) | — | — | — | ✔ |
+| Pozycje w grach | — | ✔ | ✔ | — |
+| 4h: rozbicie formy, średnia pozycja, trend, regularność, gdy rozdawał | trend ▲▼ | ✔ | ✔ | skrajności (opcjonalnie) |
+| 4h: bilans każdy z każdym | — | ✔ (bilans z rywalami) | — | — |
+| 4h: comeback | — | liczba | liczba | lista |
+| 4h: najdłuższa i najkrótsza gra | — | — | — | ✔ |
 
 ## 9. Kroki
 

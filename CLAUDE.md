@@ -72,7 +72,7 @@ Projekt hobbystyczny. Właściciel zna podstawy programowania, pracuje na Window
 - `src/Statystyki.tsx` – ekran „Wyniki” (chipy grup, pigułka „Miejsce”, przełączanie podekranów; domyślna
   grupa = grupa ostatniej gry); `src/Pulpit.tsx` – ranking z formą, kafelki, linki; `src/TabelaGraczy.tsx` –
   ekran Porównanie; `src/KartaGracza.tsx` – Karta gracza;
-  `src/Kreator.tsx` – Kreator statystyk (podekran WYNIKÓW, etap 6); `src/Pojedynki.tsx` – ekran Pojedynki, `src/ListaRywali.tsx` – bilans z rywalami (Pojedynki i Karta); `src/SzczegolyStatystyki.tsx` – okno szczegółów
+  `src/Kreator.tsx` – Kreator statystyk (podekran WYNIKÓW, etap 6); `src/ListaRywali.tsx` – bilans z rywalami (Karta gracza); `src/SzczegolyStatystyki.tsx` – okno szczegółów
   rekordu, passy i gier na pozycji (wspólne dla obu); `src/KropkiFormy.tsx` – kropki formy; `src/Ogolne.tsx` – ekran Rekordy i passy.
 - `src/NowaGra.tsx` – ekran zakładania gry: przełącznik GRUPA | PARTYJKA (logika: `src/model/nowaGra.ts` dla grupy,
   `src/model/nowaPartyjka.ts` dla partyjki – nowa albo kontynuowana, znajomi wpisywani imieniem; tryb GRUPA nie oferuje
@@ -304,7 +304,8 @@ Pełne definicje: [`docs/statystyki.md`](docs/statystyki.md). Projekt ekranu WYN
 [`docs/wyniki.md`](docs/wyniki.md).
 
 - **WYNIKI v2 (układ gotowy od 0.16.0):** pulpit (chipy grup z wielokrotnym wyborem, filtr „Miejsce”, ranking
-  z formą, kafelki) i ekrany szczegółów: Karta gracza, Porównanie, Rekordy i passy, Pojedynki (od 4h).
+  z formą, kafelki) i ekrany szczegółów: Karta gracza, Porównanie, Rekordy i passy. Od 0.20.1 ekranu Pojedynki
+  nie ma (bilans z rywalami zostaje na Karcie), a nagłówek podekranu to GRACZ / PORÓWNANIE / REKORDY I PASSY.
   Chipy grup i „Miejsce” są na każdym
   podekranie. Podekran, zakres i miejsce to stan wewnątrz widoku `statystyki` – przełączanie widoków w `App.tsx` bez
   zmian.
@@ -527,7 +528,7 @@ Pełny projekt, format JSON, przykłady i pytania otwarte: [`docs/kreator.md`](d
   przesuwa pozycje innych – zachowanie silnika sprzed etapu 6) – rozdz. 17.
 - **Format i progi** jak w `docs/statystyki.md` (przecinek, minus „−”, 1 miejsce po przecinku, „—”, próg porównań 20% rund najaktywniejszego gracza);
   kierunek wybiera użytkownik (z podpowiedzią).
-- **Poza kreatorem (wbudowane):** Pojedynki, rekordy jednej gry (z datą i miejscem), comebacki; Pojedynki w kreatorze = lista życzeń.
+- **Poza kreatorem (wbudowane):** Pojedynki, rekordy jednej gry (z datą i miejscem), comebacki; pojedynki w kreatorze = lista życzeń.
 - **Zapis:** IndexedDB, `meta`, klucz `statystykiWlasne` (tablica definicji, `wersja: 1`); baza zostaje w wersji 1. Od etapu 7 definicje wchodzą do
   „Pobierz kopię”; synchronizacja z arkuszem = lista życzeń. Filtr okresu tylko w kreatorze (bez pigułki w WYNIKACH przed 1.0).
 - **Kod (6-1):** `src/model/statystyki/definicja.ts` (typy, `bledyDefinicji` z polem i komunikatem, `podpowiedzKierunku`, `sprawdzOdwolania`,
@@ -535,7 +536,7 @@ Pełny projekt, format JSON, przykłady i pytania otwarte: [`docs/kreator.md`](d
   `okres`), `ostatnieGry` (też w `policzForme`), `liczPasse`, `wyroznieniaWartosci` / `pozycjeWartosci` (`opisy.ts`). Przedrostek ID `sd_`.
 - Testy kreatora WYŁĄCZNIE na danych fikcyjnych (jak testy statystyk); `definicje.test.ts` pilnuje kryterium etapu i parytetu z silnikiem
   (każda statystyka liczbowa gracza wyrażalna w kreatorze musi dawać tę samą liczbę co `policzStatystyki`).
-- **Ekran (6-2, 0.19.1):** `src/Kreator.tsx` = podekran WYNIKÓW (`Podekran` `'kreator'`, przycisk „Kreator statystyk” pod Pojedynkami na pulpicie),
+- **Ekran (6-2, 0.19.1):** `src/Kreator.tsx` = podekran WYNIKÓW (`Podekran` `'kreator'`, przycisk „Kreator statystyk” pod „Rekordy i passy” na pulpicie),
   bez zmian w `App.tsx`. Pasek grup i miejsca WYNIKÓW jest na nim schowany – kreator ma własny zakres w formularzu, startujący od zakresu
   WYNIKÓW (`nowySzkic`). Szkic (`SzkicKreatora`, bez ID i nazwy) leży w `StanWynikow.kreator`, więc przeżywa wyjście do gry (pasek WRÓĆ DO GRY);
   „Zacznij od nowa” wraca do zakresu WYNIKÓW. Kolejność: Co liczymy (jednostka, metryka, wartość, warunek) → Zakres (grupy / partyjka, miejsca,

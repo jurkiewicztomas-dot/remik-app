@@ -60,13 +60,13 @@ export function wybierzCiekawostke(kandydaci: Ciekawostka[], los: number, bezPas
 }
 
 /** Podekrany ekranu Wyniki */
-export type Podekran = 'pulpit' | 'karta' | 'porownanie' | 'rekordy' | 'pojedynki' | 'kreator'
+export type Podekran = 'pulpit' | 'karta' | 'porownanie' | 'rekordy' | 'kreator'
 
 /** Stan ekranu Wyniki: podekran, zakres, czyja Karta i los ciekawostki – App go pamięta, gdy ekran znika (pasek WRÓĆ DO GRY) */
 export interface StanWynikow {
   podekran: Podekran
   wybrany: Zakres | null
-  /** Czyja Karta jest otwarta; ten sam gracz jest wybrany w Pojedynkach */
+  /** Czyja Karta jest otwarta */
   graczId: string
   /** Losowane raz, przy pierwszym otwarciu – ciekawostka nie przeskakuje przy odrysowaniu ani po powrocie */
   los: number

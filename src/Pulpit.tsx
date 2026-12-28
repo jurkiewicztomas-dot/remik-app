@@ -28,7 +28,6 @@ interface Props {
   onGracz: (graczId: string) => void
   onPorownanie: () => void
   onRekordy: () => void
-  onPojedynki: () => void
   onKreator: () => void
 }
 
@@ -133,9 +132,6 @@ export default function Pulpit(props: Props) {
         </Przycisk>
         <Przycisk wariant="drugorzedny" onClick={props.onRekordy}>
           Rekordy i passy
-        </Przycisk>
-        <Przycisk wariant="drugorzedny" onClick={props.onPojedynki}>
-          Pojedynki
         </Przycisk>
         <Przycisk wariant="drugorzedny" onClick={props.onKreator}>
           Kreator statystyk

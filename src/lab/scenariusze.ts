@@ -160,15 +160,6 @@ export const SCENARIUSZE: Scenariusz[] = [
     kroki: [{ tekst: 'Rekordy i passy' }],
   },
   {
-    id: 'wyniki-pojedynki',
-    ekran: 'Wyniki',
-    tytul: 'Pojedynki',
-    widok: 'statystyki',
-    dane: BEZ_GRY_W_TOKU,
-    sync: 'ok',
-    kroki: [{ tekst: 'Pojedynki' }],
-  },
-  {
     id: 'wyniki-okno',
     ekran: 'Wyniki',
     tytul: 'Okno szczegółów rekordu',

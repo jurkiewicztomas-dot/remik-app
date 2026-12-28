@@ -1,5 +1,4 @@
-// Bilans z rywalami (docs/wyniki.md, rozdz. 8): wiersz na rywala, „wyżej : niżej”. Wspólne dla ekranu
-// Pojedynki i Karty gracza. Tylko wyświetlanie – liczby i kolejność przygotowuje model/statystyki/karty.ts.
+// Bilans z rywalami (docs/wyniki.md, rozdz. 7a): wiersz na rywala, „wyżej : niżej”. Na Karcie gracza. Tylko wyświetlanie – liczby i kolejność przygotowuje model/statystyki/karty.ts.
 import type { RywalNaKarcie } from './model/statystyki/karty.ts'
 import { MIN_WSPOLNYCH } from './model/statystyki/pojedynki.ts'
 

@@ -20,7 +20,6 @@ import Kreator from './Kreator.tsx'
 import { nowySzkic } from './model/statystyki/kreator.ts'
 import PrzyciskUdostepnij from './PrzyciskUdostepnij.tsx'
 import Ogolne from './Ogolne.tsx'
-import Pojedynki from './Pojedynki.tsx'
 import Pulpit from './Pulpit.tsx'
 import TabelaGraczy from './TabelaGraczy.tsx'
 import ChipyWyboru from './wyglad/ChipyWyboru.tsx'
@@ -28,7 +27,8 @@ import Ekran from './wyglad/Ekran.tsx'
 import NaglowekPodstrony from './wyglad/NaglowekPodstrony.tsx'
 import PigulkaWyboru from './wyglad/PigulkaWyboru.tsx'
 
-const TYTULY = { porownanie: 'Porównanie', rekordy: 'Rekordy i passy', pojedynki: 'Pojedynki', kreator: 'Kreator statystyk' }
+// Napis w nagłówku na podekranach; pulpit i kreator zostają przy „Wyniki”
+const TYTULY: Partial<Record<Podekran, string>> = { karta: 'Gracz', porownanie: 'Porównanie', rekordy: 'Rekordy i passy' }
 
 interface Props {
   dane: DaneRemika
@@ -122,7 +122,7 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
 
   return (
     <Ekran klasa="w-ekran-wyniki">
-      <NaglowekPodstrony tytul="Wyniki" onWroc={podekran === 'pulpit' ? onWroc : () => otworz('pulpit')} />
+      <NaglowekPodstrony tytul={TYTULY[podekran] ?? 'Wyniki'} onWroc={podekran === 'pulpit' ? onWroc : () => otworz('pulpit')} />
 
       <div className="w-wyniki">
         {dane.grupy.length === 0 ? (
@@ -130,7 +130,7 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
         ) : podekran === 'kreator' && kreator ? (
           // Kreator ma własny zakres w formularzu – pasek grup i miejsca WYNIKÓW jest tu schowany
           <>
-            <h2 className="w-podtytul">{TYTULY.kreator}</h2>
+            <h2 className="w-podtytul">Kreator statystyk</h2>
             <Kreator dane={dane} gry={wszystkie} szkic={kreator}               onSzkic={(k) => setStan((s) => ({ ...s, kreator: k }))}
               onOdNowa={() => setStan((s) => ({ ...s, kreator: nowySzkic(grupaIds, lokalId) }))}
             />
@@ -177,7 +177,6 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
               <>
                 <p className="w-podpis">{opisZbioru(gry)}</p>
                 {wyniki.udostepnianie && podekran === 'pulpit' && <PrzyciskUdostepnij tekst={wyniki.udostepnianie} />}
-                {podekran !== 'pulpit' && podekran !== 'karta' && <h2 className="w-podtytul">{TYTULY[podekran]}</h2>}
 
                 {podekran === 'pulpit' ? (
                   <Pulpit
@@ -191,7 +190,6 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
                     onGracz={otworzKarte}
                     onPorownanie={() => otworz('porownanie')}
                     onRekordy={() => otworz('rekordy')}
-                    onPojedynki={() => otworz('pojedynki')}
                     onKreator={otworzKreator}
                   />
                 ) : podekran === 'karta' ? (
@@ -204,8 +202,6 @@ function Statystyki({ dane, onWroc, stanPoczatkowy, onStan }: Props) {
                     tabela={tabela}
                     onGracz={otworzKarte}
                   />
-                ) : podekran === 'pojedynki' ? (
-                  <Pojedynki gracze={tabela.gracze} graczId={graczId} onGracz={setGraczId} />
                 ) : (
                   <Ogolne zestawienie={wyniki.ogolne} bezPassow={bezPassow} />
                 )}
